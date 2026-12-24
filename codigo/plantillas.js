@@ -1,0 +1,360 @@
+// v0.27 · Biblioteca de plantillas (carpeta plantillas/) y programa «Maquetador de cartas».
+//  - plantillas/oficiales/<tipo>.json: una por tipo de carta, con candado. plantillas/mias/<id>.json: copias tuyas.
+//  - Cada proyecto lleva su propia copia en P.tipos[id]; origen.rev = revisión de la biblioteca de la que salió.
+//    Un cambio en la biblioteca no toca el proyecto hasta que se acepta (P.tipos[id].visto = revisión que se decidió no usar).
+//  - Una carta usa P.tipos[card.props.plantilla] o, si no tiene, la oficial de su tipo. P.plantillaDe[tipo] = la de las cartas nuevas.
+let LIB = {}; // id → { id, tipo, oficial, modificada, plantilla: {name,size,faces,defaults}, rev }
+
+// ---------- revisiones: huella del contenido, sin contar los ids de las capas ni el nombre ----------
+function canon(x) {
+  if (Array.isArray(x)) return x.map(canon);
+  if (!x || typeof x !== 'object') return x;
+  const o = {}; Object.keys(x).sort().forEach(k => { if (k !== 'id' && x[k] !== undefined) o[k] = canon(x[k]); }); return o;
+}
+const igualCapas = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+function revPl(p) {
+  const d = { ...p.defaults }; for (const k of ['marco', 'marco_b']) if (MARCOS_INV[d[k]]) d[k] = MARCOS_INV[d[k]]; // v0.67: el juego de marcos se elige aparte, no cuenta como cambio
+  const s = JSON.stringify(canon({ size: p.size, faces: p.faces, defaults: d }));
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+}
+
+async function cargarPlantillas() {
+  if (!SERVER) return;
+  try {
+    const r = await (await fetch('api/plantillas', { cache: 'no-store' })).json(); if (!r.ok) return;
+    const nueva = {}; r.plantillas.filter(p => CARD_TYPES[p.tipo] && p.plantilla?.faces).forEach(p => { nueva[p.id] = { ...p, rev: revPl(p.plantilla) }; });
+    LIB = nueva;
+  } catch (e) { console.warn('plantillas', e); }
+}
+async function postJSON(url, obj) {
+  try { return await (await fetch(url, { method: 'POST', body: JSON.stringify(obj) })).json(); } catch (e) { return { ok: false, error: 'No hay conexión con el programa (¿has cerrado la ventana de Iniciar?)' }; }
+}
+async function guardarEnBiblioteca(datos) { // {id, tipo, oficial, desbloqueada, base, plantilla}
+  const r = await postJSON('api/plantilla', datos);
+  if (r.ok) LIB[r.plantilla.id] = { ...r.plantilla, rev: revPl(r.plantilla.plantilla) };
+  return r;
+}
+const idNuevo = nombre => 'mia-' + (quitaAcentos(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'plantilla') + '-' + Date.now().toString(36);
+const nombrePl = id => P.tipos?.[id]?.props?.name || LIB[id]?.plantilla?.name || CARD_TYPES[id]?.label || id;
+// (un Apoyo Historia también puede usar una plantilla mía de Apoyo)
+const miasDe = kind => kind === 'apoyo_historia' ? [...miasTipo(kind), ...miasTipo('apoyo')] : miasTipo(kind);
+const miasTipo = kind => [...new Set([...Object.values(LIB).filter(b => !b.oficial && b.tipo === kind).map(b => b.id), ...Object.keys(P.tipos || {}).filter(id => !CARD_TYPES[id] && P.tipos[id].tipo === kind)])];
+
+// ---------- la copia del proyecto frente a la biblioteca ----------
+// 'ok' al día · 'cambio' distinta y sin decidir · 'propia' distinta y se decidió mantenerla · 'sola' ya no está en la biblioteca
+function estadoPl(id) {
+  const t = P.tipos?.[id], b = LIB[id]; if (!t) return 'ok'; if (!b) return CARD_TYPES[id] ? 'ok' : 'sola';
+  return revPl(t.props) === b.rev ? 'ok' : t.visto === b.rev ? 'propia' : 'cambio';
+}
+const carasEsp = c => ['a', 'b'].map(s => CARAS[caraDe(c, s)]).filter(x => !x.trasera && !x.icono).map(x => tipoPartida(x.kind));
+const cartasDePl = id => P.nodes.filter(n => isCard(n) && (tipoIdDe(n) === id || n.kind === 'especial' && carasEsp(n).includes(id) || conReversos(n.kind) && REVERSOS[reversoDe(n)].cara && tipoPartida(CARAS[reversoDe(n)].kind) === id));
+// v0.61: los proyectos guardados antes llevan el nombre de las imágenes de prueba, que ya no están en piezas/: pasan a la ilustración de ejemplo de la biblioteca.
+// Solo cambia el ejemplo de la plantilla (lo que sale en una carta sin ilustración), así que no hace falta preguntar.
+const EJEMPLOS_VIEJOS = ['IMAGEN EJEMPLO', 'IMG', 'DEBILIDAD_IMAGEN_EJEMPLO'];
+function ejemplosAlDia() {
+  let tocado = false;
+  for (const t of Object.values(P.tipos)) for (const k of ['ilustracion', 'ilustracion_b']) {
+    const d = t.props.defaults, nueva = (LIB[t.tipo]?.plantilla.defaults || EJEMPLOS[t.tipo])?.[k];
+    if (d && EJEMPLOS_VIEJOS.includes(d[k]) && !assetByName(d[k]) && nueva) { d[k] = nueva; tocado = true; }
+  }
+  return tocado;
+}
+let AVISO_OCULTO = '';
+const pendientesPl = () => Object.keys(P.tipos || {}).filter(id => estadoPl(id) === 'cambio');
+function revisarPlantillas() {
+  if (MAQ || !P.tipos) return;
+  let tocado = ejemplosAlDia();
+  for (const id of Object.keys(P.tipos)) {
+    const t = P.tipos[id], b = LIB[id]; if (!b) continue;
+    const r = revPl(t.props);
+    if (r === b.rev) { if (t.origen?.rev !== r) { t.origen = { rev: r }; tocado = true; } }
+    else if (t.origen?.rev === r && !cartasDePl(id).length) { P.tipos[id] = buildTipo(id); tocado = true; } // sin cartas y sin tocar: se pone al día sola
+  }
+  if (tocado) { lastSnap = snapshot(); save(); }
+  pintaAvisoPl();
+}
+function pintaAvisoPl() {
+  const box = $('#avisoPl'); if (!box || MAQ) return;
+  const ps = pendientesPl(), clave = ps.map(id => id + LIB[id].rev).join();
+  const bt = $('#btnPlant'); if (bt) bt.innerHTML = '▣ Plantillas' + (ps.length ? ` <b class="globo">${ps.length}</b>` : '');
+  if (!ps.length || clave === AVISO_OCULTO) { box.style.display = 'none'; return; }
+  const noms = ps.map(id => `«${esc(nombrePl(id))}»`).join(', ');
+  box.innerHTML = `<span>▣ ${ps.length === 1 ? `La plantilla ${noms} de este proyecto es distinta de la de la biblioteca.` : `${ps.length} plantillas de este proyecto son distintas de las de la biblioteca: ${noms}.`} Tus cartas no han cambiado.</span><button class="primario" data-ver>${ps.length === 1 ? 'Ver antes y después' : 'Ver y actualizar todas'}</button><button data-no>Ahora no</button>`;
+  box.style.display = 'flex';
+  box.querySelector('[data-ver]').onclick = plantillasProyecto;
+  box.querySelector('[data-no]').onclick = () => { AVISO_OCULTO = clave; pintaAvisoPl(); };
+}
+let ultimaRevision = 0;
+async function alVolver() { // al volver a esta ventana (p. ej. después de guardar en el Maquetador)
+  if (MAQ || !SERVER || document.hidden || Date.now() - ultimaRevision < 1500) return;
+  ultimaRevision = Date.now(); await cargarPlantillas(); revisarPlantillas();
+  if (MODE === 'graph' && G.sel && !isTyping()) renderInspector(); // la lista de plantillas de la carta
+}
+window.addEventListener('focus', alVolver); document.addEventListener('visibilitychange', alVolver);
+
+// Miniaturas de las dos caras con unas capas concretas (y los datos de una carta, si la hay)
+function carasHTML(tipo, props, card, ancho = 170) {
+  let ctx; const id = card ? tipoIdDe(card) : null;
+  if (card && P.tipos[id]) { const t = P.tipos[id], old = t.props; t.props = props; try { ctx = resolveCard({ ...card, props: { ...card.props, maq: undefined } }); } finally { t.props = old; } }
+  else ctx = tipoCtx({ tipo, props });
+  const S = sizeOf(props), w = S.w > S.h ? ancho * 1.35 : ancho, k = w / S.w;
+  return ctx.faces.map((f, i) => `<div class="plcara" style="width:${w}px;height:${Math.round(S.h * k)}px"><div class="card" style="width:${S.w}px;height:${S.h}px;transform:scale(${k});transform-origin:0 0;pointer-events:none">${cardHTML(ctx, i).replaceAll('data-id="', `data-id="p${RID}_`)}</div></div>`).join(''); // cada dibujo con sus ids: el estilo de «antes» no se mezcla con el de «después»
+}
+const ajusta = m => m.querySelectorAll('.plcara .card').forEach(autofit);
+
+// Maquetador: los cinco reversos de un Apoyo Historia. Los de Enemigo único y Traición son la cara de esas plantillas
+function verReversos(tipo) {
+  const c = r => ({ id: 'rev_prev', kind: tipo.tipo, props: { data: { reverso: r } } }), S = sizeOf(tipo.props), k = 190 / S.w;
+  const m = modal('Reversos del Apoyo Historia', `<div class="hint">En el Creador de escenarios se elige en cada carta. Los reversos con texto se numeran con a y b.</div><div class="reversos">${Object.entries(REVERSOS).map(([r, o]) => `<div><div class="plcara" style="width:190px;height:${Math.round(S.h * k)}px"><div class="card" style="width:${S.w}px;height:${S.h}px;transform:scale(${k});transform-origin:0 0;pointer-events:none">${cardHTML(resolveCard(c(r)), 1)}</div></div><b>${esc(r)}</b><small>${esc(o.txt)}</small>${o.cara ? `<button data-ir="${CARAS[o.cara].kind}">Abrir su plantilla</button>` : ''}</div>`).join('')}</div>`);
+  m.querySelector('.mbox').classList.add('plancha'); ajusta(m);
+  m.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { m.style.display = 'none'; abrirPlantilla(b.dataset.ir); });
+}
+
+// Ventana «Plantillas de este proyecto»
+function plantillasProyecto() {
+  const ids = Object.keys(P.tipos).filter(id => estadoPl(id) === 'cambio' || cartasDePl(id).length || estadoPl(id) === 'propia');
+  const orden = { cambio: 0, propia: 1, sola: 2, ok: 3 }; ids.sort((a, b) => orden[estadoPl(a)] - orden[estadoPl(b)]);
+  const plural = (n, t) => `${n} ${t}${n === 1 ? '' : 's'}`;
+  const fila = id => {
+    const e = estadoPl(id), t = P.tipos[id], cs = cartasDePl(id), propias = cs.filter(c => c.props.maq).length, usan = cs.length - propias;
+    const cuenta = cs.length ? `${plural(cs.length, 'carta')}${propias ? ` (${propias} con ajustes propios, que no cambia${propias === 1 ? '' : 'n'})` : ''}` : 'sin cartas';
+    if (e === 'ok' || e === 'sola') return `<li class="plok"><b>${esc(t.props.name)}</b> <span class="suave">${cuenta} · ${e === 'ok' ? '✓ al día' : 'solo está en este proyecto'}</span></li>`;
+    const c = cs.find(x => !x.props.maq && x.kind !== 'especial'), porMaq = t.origen && t.origen.rev === revPl(t.props);
+    return `<li class="plcambio" data-id="${esc(id)}"><div><label title="Marcada: se actualiza con el botón de arriba"><input type="checkbox" data-marca="${esc(id)}" ${e === 'cambio' ? 'checked' : ''}> <b>${esc(t.props.name)}</b></label> <span class="suave">${cuenta}</span></div>
+      <div class="hint">${porMaq ? 'La plantilla se ha cambiado en el Maquetador después de usarla aquí.' : 'Este proyecto lleva una versión propia de la plantilla, distinta de la de la biblioteca (por ejemplo, cambiada con el antiguo modo Experto).'}${e === 'propia' ? ' <b>Has decidido mantener la de este proyecto.</b>' : ''}</div>
+      <div class="plpar"><div><h4>Ahora, en este proyecto</h4><div class="plcaras">${carasHTML(t.tipo, t.props, c)}</div></div><div><h4>En la biblioteca</h4><div class="plcaras">${carasHTML(t.tipo, LIB[id].plantilla, c)}</div></div></div>
+      <div class="row"><button class="primary" data-act title="Pone la de la biblioteca en este proyecto (se puede deshacer con Ctrl+Z)">Usar la de la biblioteca${usan ? ` (cambia ${plural(usan, 'carta')})` : ''}</button>${e === 'cambio' ? '<button data-man>Mantener la de este proyecto</button>' : ''}${CARD_TYPES[id] && id !== 'especial' ? '<button data-mia title="Guarda la de este proyecto en plantillas/mias/ y la siguen usando las mismas cartas">Guardarla como plantilla mía…</button>' : ''}</div></li>`;
+  };
+  const distintas = ids.filter(id => ['cambio', 'propia'].includes(estadoPl(id)));
+  const m = modal('Plantillas de este proyecto', `<p class="suave">El proyecto guarda una copia de cada plantilla que usa. Las plantillas se diseñan en el <b>Maquetador de cartas</b>; aquí decides si este proyecto usa los cambios.</p>${distintas.length ? `<div class="plbarra"><button class="primary" data-todas></button><button data-marcar="1">Marcar todas</button><button data-marcar="">Desmarcar todas</button><span class="suave">Desmarca las que no quieras cambiar. Se deshace todo junto con Ctrl+Z.</span></div>` : ''}<ul class="pllista">${ids.map(fila).join('')}</ul>`);
+  m.querySelector('.mbox').classList.add('plancha'); ajusta(m);
+  const marcas = () => [...m.querySelectorAll('[data-marca]')], elegidas = () => marcas().filter(x => x.checked).map(x => x.dataset.marca);
+  const cuentaMarcas = () => { // cartas que cambian de verdad: sin las de ajustes propios y sin contar dos veces la misma
+    const b = m.querySelector('[data-todas]'); if (!b) return; const s = elegidas(), n = new Set(s.flatMap(id => cartasDePl(id).filter(c => !c.props.maq))).size;
+    b.disabled = !s.length; b.textContent = s.length ? `Actualizar ${plural(s.length, 'plantilla')} (cambia ${plural(n, 'carta')})` : 'Ninguna plantilla marcada';
+  };
+  cuentaMarcas(); m.querySelector('.mbody').onchange = cuentaMarcas;
+  m.querySelector('.mbody').onclick = async e => {
+    const bt = e.target.closest('button');
+    if (bt?.dataset.marcar != null) { marcas().forEach(x => { x.checked = !!bt.dataset.marcar; }); return cuentaMarcas(); }
+    if (bt?.dataset.todas != null) {
+      const s = elegidas(); s.forEach(id => { P.tipos[id] = buildTipo(id); }); trasCambioPl();
+      if (pendientesPl().length) plantillasProyecto(); else m.style.display = 'none';
+      return status(s.length === 1 ? 'Actualizada 1 plantilla. Se puede deshacer con Ctrl+Z' : `Actualizadas ${s.length} plantillas. Se puede deshacer con Ctrl+Z`);
+    }
+    const b = e.target.closest('button'), id = b?.closest('[data-id]')?.dataset.id; if (!id) return;
+    if (b.dataset.act != null) { P.tipos[id] = buildTipo(id); status(`Plantilla «${nombrePl(id)}» actualizada en este proyecto`); }
+    else if (b.dataset.man != null) P.tipos[id].visto = LIB[id].rev;
+    else if (b.dataset.mia != null) { if (!await guardarComoMia(id)) return; }
+    trasCambioPl(); if (pendientesPl().length) plantillasProyecto(); else m.style.display = 'none';
+  };
+}
+function trasCambioPl() { G.thumbCache.clear(); BD.cache.clear(); invalidate(); commit(); refresh(); pintaAvisoPl(); }
+// La versión de este proyecto pasa a ser una plantilla mía; las mismas cartas la siguen usando, así que no cambia ninguna
+async function guardarComoMia(id) {
+  if (!SERVER) { alert('Abre el programa con Iniciar para guardar plantillas.'); return false; }
+  const t = P.tipos[id], kind = t.tipo, nombre = (prompt('Nombre de la plantilla:', t.props.name + ' (mía)') || '').trim(); if (!nombre) return false;
+  const nid = idNuevo(nombre), r = await guardarEnBiblioteca({ id: nid, tipo: kind, plantilla: { ...clone(t.props), name: nombre } });
+  if (!r.ok) { modal('No se pudo guardar', esc(r.error)); return false; }
+  const usan = P.nodes.filter(n => isCard(n) && tipoIdDe(n) === id);
+  P.tipos[nid] = { id: 'tipo_' + nid, kind: 'tipo', tipo: kind, origen: { rev: LIB[nid].rev }, props: { ...clone(t.props), name: nombre } };
+  usan.forEach(n => { n.props.plantilla = nid; });
+  if (tipoPartida(kind) === id) (P.plantillaDe = P.plantillaDe || {})[kind] = nid; // también para las cartas nuevas y las caras de «Otras»
+  P.tipos[id] = buildTipo(id);
+  status(`Guardada como «${nombre}» en plantillas/mias/`); return true;
+}
+// Qué plantilla usa una carta (solo si hay alguna mía de ese tipo)
+function ponPlantilla(c, id) {
+  if (id !== c.kind && !P.tipos[id]) P.tipos[id] = buildTipo(id);
+  if (id === c.kind) delete c.props.plantilla; else c.props.plantilla = id;
+  delete c.props.maq;
+}
+function plantillaPanel(n, row) {
+  if (n.kind === 'especial') return; const mias = miasDe(n.kind); if (!mias.length) return;
+  const cur = tipoIdDe(n);
+  const d = row(`<div class="field"><label>Plantilla</label><select style="width:100%"><option value="${n.kind}">🔒 ${esc(CARD_TYPES[n.kind].label)} (oficial)</option>${mias.map(id => `<option value="${esc(id)}" ${id === cur ? 'selected' : ''}>${esc(LIB[id]?.plantilla.name || nombrePl(id))}</option>`).join('')}</select><div class="row"><button data-todas title="Todas las cartas de este tipo, y las que añadas después, usarán esta plantilla">Usarla en todas las de tipo ${esc(CARD_TYPES[n.kind].label)}</button></div></div>`);
+  d.querySelector('select').onchange = e => {
+    if (n.props.maq && !confirm('Esta carta tiene ajustes propios de capas. Al cambiar de plantilla se pierden. ¿Seguir?')) { e.target.value = cur; return; }
+    ponPlantilla(n, e.target.value); trasCambioPl();
+  };
+  d.querySelector('[data-todas]').onclick = () => {
+    const cs = P.nodes.filter(c => c.kind === n.kind), aj = cs.filter(c => c.props.maq && tipoIdDe(c) !== cur).length;
+    if (!confirm(`¿Usar «${nombrePl(cur)}» en las ${cs.length} cartas de tipo ${CARD_TYPES[n.kind].label} y en las que añadas después?${aj ? ` ${aj} tiene${aj === 1 ? '' : 'n'} ajustes propios de capas, que se pierden.` : ''}`)) return;
+    cs.forEach(c => { if (tipoIdDe(c) !== cur) ponPlantilla(c, cur); });
+    P.plantillaDe = P.plantillaDe || {}; if (cur === n.kind) delete P.plantillaDe[n.kind]; else P.plantillaDe[n.kind] = cur;
+    trasCambioPl();
+  };
+}
+
+// ---------- editor de una carta: resetear a la plantilla (toda o una capa) ----------
+const cartaL = () => cardMode() ? gnode(L.cardId) : null;
+function capaBase(n) {
+  const c = cartaL(), f = c && facesBase(c)[L.face]; if (!f || !n) return null;
+  return f.nodes.find(x => x.id === n.id) || f.nodes.find(x => x.type === n.type && x.name === n.name) || null;
+}
+const capaCambiada = n => { const b = capaBase(n); return !!b && !igualCapas(b, n); };
+const cartaCambiada = () => { const c = cartaL(); return !!c && !!c.props.maq && !igualCapas(c.props.maq.faces, facesBase(c)); };
+function resetCapa() {
+  const n = lsel(), b = capaBase(n); if (!b) return;
+  const f = lface(); f.nodes[f.nodes.indexOf(n)] = Object.assign(clone(b), { id: n.id });
+  commit(); renderLayout(); status(`Capa «${b.name}» como en la plantilla`);
+}
+// Se llama después de cada cambio: botones de resetear, marcas de la lista de capas y barra del Maquetador
+function trasCommit() {
+  if (MODE !== 'layout') return;
+  if (MAQ) { barraMaq(); return; }
+  const b = $('#comps [data-cx="tipo"]'); if (b) b.disabled = !cartaCambiada();
+  const r = $('#resetCapa'); if (r) r.style.display = capaCambiada(lsel()) ? '' : 'none';
+  $$('#layers li').forEach(li => { const n = lface().nodes.find(x => x.id === li.dataset.id); li.classList.toggle('cambiada', !!n && capaCambiada(n)); });
+}
+
+// =====================================================================
+// Programa «Maquetador de cartas»: solo plantillas, sin proyecto
+// =====================================================================
+const ABIERTAS = new Set(); // oficiales desbloqueadas ahora mismo
+const plActual = () => MAQ && typeof L.tplId === 'string' && L.tplId.startsWith('tipo_') ? L.tplId.slice(5) : null;
+const esOficial = id => !!CARD_TYPES[id];
+const bloqueada = () => { const id = plActual(); return !!id && esOficial(id) && !ABIERTAS.has(id); };
+const sinGuardarPl = id => { const t = P.tipos?.[id], b = LIB[id]; return !!t && (!b || revPl(t.props) !== b.rev || t.props.name !== b.plantilla.name); };
+const algoSinGuardar = () => MAQ && Object.keys(P.tipos || {}).some(id => LIB[id] && sinGuardarPl(id));
+window.arkhamSinGuardar = algoSinGuardar; // la ventana Qt lo pregunta al cerrar
+
+function abrirBiblioteca() {
+  P = { version: 9, cap01: 1, library: {}, nodes: [], links: [], view: { x: 0, y: 0, z: 1 }, tipos: {} };
+  ensureTipos(); Object.keys(LIB).forEach(id => { if (!P.tipos[id]) P.tipos[id] = buildTipo(id); });
+  let id = ''; try { id = localStorage.getItem('arkham.maq.ultima') || ''; } catch (e) {}
+  lastSnap = snapshot(); history = []; future = []; L.tab = 'props'; abrirPlantilla(P.tipos[id] ? id : 'traicion', true);
+}
+function abrirPlantilla(id, forzar) {
+  const antes = plActual(); if (!forzar && id === antes) return;
+  closeInPlace(true); if (antes && !sinGuardarPl(antes)) ABIERTAS.delete(antes); // al salir de una oficial se vuelve a bloquear
+  history = []; future = []; L.sel = null; L.face = 0; L.cardId = null; L.tplId = 'tipo_' + id; MODE = 'layout';
+  try { localStorage.setItem('arkham.maq.ultima', id); } catch (e) {}
+  setMode('layout');
+}
+function cintaMaq() {
+  const bt = id => { const t = P.tipos[id]; return `<button class="comp ${plActual() === id ? 'activo' : ''}" data-tipo="${esc(id)}" style="--c:${KINDS[t.tipo].color}" title="${esc(KINDS[t.tipo].hint)}"><span class="ico">${COMP_ICO[t.tipo]}</span>${esc(t.props.name)}${LIB[id] && sinGuardarPl(id) ? ' •' : ''}</button>`; };
+  const mias = Object.keys(P.tipos).filter(id => !esOficial(id));
+  return `<span class="plgrupo">🔒<br>Oficiales</span>${Object.keys(CARD_TYPES).map(bt).join('')}<span class="plgrupo">✎<br>Mías</span>${mias.map(bt).join('') || '<span class="suave plvacio">Duplica una oficial<br>para hacer la tuya</span>'}`;
+}
+// ---------- v0.67: elegir entre los marcos de Shoggoth y los propios ----------
+// Cuál se ve ahora ('' = mezcla: unos tipos con uno y otros con otro)
+const tiposMarcos = () => Object.keys(MARCOS_TIPOS).filter(k => !INV || /^(apoyo|evento|habilidad|debilidad.*|personaje)$/.test(k)); // en el Creador de investigadores solo cambian los tipos de carta de jugador
+function marcosEnUso(tipos = tiposMarcos()) {
+  const v = tipos.map(k => P.tipos?.[k]).filter(Boolean).map(t => !!MARCOS_INV[marcoVisto(CARD_TYPES[t.tipo]?.inv ? tipoCtx(t).data.marco : t.props.defaults.marco)]);
+  return !v.length ? '' : v.every(Boolean) ? 'propios' : v.some(Boolean) ? '' : 'shoggoth';
+}
+function marcosBotones(tipos) {
+  const j = marcosEnUso(tipos), lista = [...new Set(tiposMarcos().map(k => MARCOS_TIPOS[k]))].join(', ').replace(/, ([^,]*)$/, INV ? ' e $1' : ' y $1'); // acaba en «Investigador» o en «Carta de Escenario»
+  const b = (id, txt, tit) => `<button data-marcos="${id}" class="${j === id ? 'on' : ''}" aria-pressed="${j === id}" title="${esc(tit)}">${txt}</button>`;
+  const c = capituloMarcos(), bc = n => `<button data-capitulo="${n}" class="${c === n ? 'on' : ''}" aria-pressed="${c === n}" title="${n === '1' ? 'El modelo de carta del Capítulo 1' : 'El modelo de carta del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad; los demás son iguales'}">Capítulo ${n}</button>`;
+  const caps = j === 'propios' && (!tipos || tipos.some(k => CAP2_TIPOS.includes(P.tipos[k]?.tipo))) ? `<span class="fuver caps" role="group" aria-label="Capítulo de los marcos propios">${bc('1')}${bc('2')}</span>` : '';
+  if (!hayOtrosMarcos()) return `${caps}${MAQ ? '' : reversosBotones()}`;
+  return `<span class="suave">Marcos</span>${b('shoggoth', 'Shoggoth', 'Los marcos de antes, los de Shoggoth')}${b('propios', 'Propios', `Tus marcos nuevos: ${lista}. ${INV ? 'Los demás tipos siguen con los de Shoggoth' : 'Los reversos de Encuentros y Jugador se eligen aparte, en «Reversos»'}`)}${caps}${MAQ ? '' : reversosBotones()}`;
+}
+// v0.77 · Los reversos comunes de Encuentros y Jugador, aparte de los marcos. Un proyecto nuevo empieza siempre con los oficiales
+function reversosBotones() {
+  if (!hayOtrosReversos()) return '';
+  const j = juegoReversos(), b = (id, txt, tit) => `<button data-reversos="${id}" class="${j === id ? 'on' : ''}" aria-pressed="${j === id}" title="${tit}">${txt}</button>`;
+  return `<span class="fuver caps" role="group" aria-label="Reversos de Encuentros y Jugador"><span class="suave">Reversos</span>${b('oficiales', 'Oficiales', 'Los reversos de siempre: sirven para mezclar tus cartas con las oficiales')}${b('propios', 'Propios', 'Tus reversos nuevos. Junto a cartas oficiales se notan: usa fundas opacas si las mezclas')}</span>`;
+}
+const pintaMarcos = () => { const el = $('#marcos'); if (el && !MAQ) el.innerHTML = marcosBotones(); };
+function cambiaMarcos(clave, valor) {
+  if (clave !== 'reversos') try { localStorage.setItem(`arkham.${clave}${MAQ ? 'Maq' : ''}`, valor); } catch (e) {}
+  closeInPlace(true); if (!MAQ) P[clave] = valor;
+  G.thumbCache.clear(); BD.cache.clear(); invalidate(); if (!MAQ) commit(); refresh();
+}
+function ponMarcos(j) {
+  cambiaMarcos('marcos', j);
+  status(j === 'propios' ? INV ? 'Marcos propios en Apoyo, Evento, Habilidad, Debilidades e Investigador. Los demás tipos siguen con los de Shoggoth' : 'Marcos propios en Plan, Acto, Lugar, Traición, Enemigo, Enemigo único, Habilidad, Apoyo, Apoyo Historia, Evento, Debilidades, Investigador, Referencia y Carta de Escenario. Los reversos de Encuentros y Jugador se eligen aparte, en «Reversos»' : 'Marcos de Shoggoth en todas las cartas');
+}
+function ponCapitulo(n) {
+  cambiaMarcos('capitulo', n);
+  status(n === '2' ? 'Marcos propios del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad. Los demás son iguales en los dos capítulos' : 'Marcos propios del Capítulo 1');
+}
+function ponReversos(j) {
+  cambiaMarcos('reversos', j);
+  status(j === 'propios' ? 'Reversos propios en Encuentros y Jugador. Si mezclas estas cartas con las oficiales, usa fundas opacas' : 'Reversos oficiales en Encuentros y Jugador');
+}
+// Un clic en cualquiera de los botones de marcos (true si era uno de ellos)
+function clicMarcos(e) {
+  const b = e.target.closest('[data-marcos], [data-capitulo], [data-reversos]'); if (!b) return false;
+  b.dataset.reversos ? ponReversos(b.dataset.reversos) : b.dataset.capitulo ? ponCapitulo(b.dataset.capitulo) : ponMarcos(b.dataset.marcos); return true;
+}
+function barraMaq() {
+  const box = $('#maqbar'), id = plActual(); if (!box || !id) return;
+  const t = P.tipos[id], bl = bloqueada(), of = esOficial(id), sg = sinGuardarPl(id);
+  $('#vlayout').classList.toggle('bloqueada', bl);
+  box.innerHTML = `<b>${esc(t.props.name)}</b><span class="chip ${bl ? 'cerrada' : of ? 'abierta' : 'mia'}">${bl ? '🔒 Oficial, bloqueada' : of ? '🔓 Oficial, desbloqueada' : '✎ Plantilla mía'}</span>${sg ? '<span class="chip sin">Cambios sin guardar</span>' : ''}
+    <span class="crece"></span>${MARCOS_TIPOS[t.tipo] ? `<span class="fuver" role="group" aria-label="Marcos con los que se ve la plantilla">${marcosBotones([id])}</span>` : ''}${fuBotones()}
+    ${bl ? '' : `<button data-m="guardar" class="primary" ${sg ? '' : 'disabled'}>💾 Guardar plantilla</button><button data-m="descartar" ${sg ? '' : 'disabled'}>↺ Descartar cambios</button>`}
+    <button data-m="duplicar" ${bl ? 'class="primary"' : ''} title="Crea una plantilla tuya a partir de esta">⧉ Duplicar</button>
+    ${of ? `<button data-m="candado">${bl ? '🔓 Desbloquear…' : '🔒 Bloquear'}</button>` : ''}
+    <button data-m="versiones" title="Versiones anteriores de esta plantilla">↶ Versiones</button>
+    ${of ? '' : '<button data-m="borrar" class="danger">🗑 Borrar</button>'}`;
+  const bts = $$('#left button, #btnCopyFace, #btnBackImg, #ltitle, #lpanel input, #lpanel textarea, #lpanel select, #lpanel button');
+  bts.forEach(b => { if (bl) { if (!b.disabled) { b.disabled = true; b.dataset.candado = '1'; } } else if (b.dataset.candado) { b.disabled = false; delete b.dataset.candado; } });
+}
+const avisaBloqueo = () => status('🔒 Plantilla oficial bloqueada: duplícala para hacer la tuya, o pulsa «Desbloquear»');
+async function accionMaq(a) {
+  const id = plActual(); if (!id) return; const t = P.tipos[id];
+  if (['guardar', 'duplicar', 'versiones', 'borrar'].includes(a) && !SERVER) return alert('Abre el programa con Iniciar para poder guardar plantillas.');
+  closeInPlace(true);
+  if (a === 'guardar') return guardarPlantilla();
+  if (a === 'descartar') { if (!confirm(`¿Descartar los cambios sin guardar de «${t.props.name}»?`)) return; P.tipos[id] = buildTipo(id); L.sel = null; commit(); return renderLayout(); }
+  if (a === 'duplicar') {
+    const nombre = (prompt('Nombre de la plantilla nueva:', t.props.name + ' (mía)') || '').trim(); if (!nombre) return;
+    const r = await guardarEnBiblioteca({ id: idNuevo(nombre), tipo: t.tipo, plantilla: { ...clone(t.props), name: nombre } });
+    if (!r.ok) return modal('No se pudo duplicar', esc(r.error));
+    P.tipos[r.plantilla.id] = buildTipo(r.plantilla.id); lastSnap = snapshot(); abrirPlantilla(r.plantilla.id); return status(`Creada «${nombre}». Ya puedes cambiarla.`);
+  }
+  if (a === 'candado') {
+    if (!bloqueada()) { if (sinGuardarPl(id)) return modal('Hay cambios sin guardar', '<p>Guarda la plantilla o descarta los cambios antes de bloquearla.</p>'); ABIERTAS.delete(id); history = []; future = []; return renderLayout(); }
+    const m = modal('Desbloquear una plantilla oficial', `<p>Vas a poder cambiar la plantilla oficial <b>«${esc(t.props.name)}»</b>.</p><p>Al guardarla, la usarán los proyectos nuevos. En los que ya tienes no cambia nada hasta que lo aceptes en cada uno. La versión anterior se guarda en «Versiones».</p><div class="row"><button class="danger" data-si>🔓 Desbloquear</button><button data-dup>⧉ Mejor hacer una copia mía</button></div>`);
+    m.querySelector('[data-si]').onclick = () => { m.style.display = 'none'; ABIERTAS.add(id); history = []; future = []; renderLayout(); status(`«${t.props.name}» desbloqueada. Se vuelve a bloquear al cambiar de plantilla.`); };
+    m.querySelector('[data-dup]').onclick = () => { m.style.display = 'none'; accionMaq('duplicar'); };
+    return;
+  }
+  if (a === 'versiones') return versionesMaq(id);
+  if (a === 'borrar') {
+    if (!confirm(`¿Borrar la plantilla «${t.props.name}»? Los proyectos que la usan conservan su copia. Se guarda en plantillas/versiones/ por si la necesitas.`)) return;
+    const r = await postJSON('api/plantilla-borrar', { id }); if (!r.ok) return modal('No se pudo borrar', esc(r.error));
+    delete P.tipos[id]; delete LIB[id]; lastSnap = snapshot(); abrirPlantilla(t.tipo, true); status('Plantilla borrada');
+  }
+}
+async function guardarPlantilla() {
+  const id = plActual(); if (!id) return; if (bloqueada()) return avisaBloqueo();
+  if (!sinGuardarPl(id)) { status('No hay cambios que guardar'); return avisoGuardado('Ya estaba guardada: no hay cambios nuevos', P.tipos[id].props.name); }
+  const t = P.tipos[id], r = await guardarEnBiblioteca({ id, tipo: t.tipo, oficial: esOficial(id), desbloqueada: ABIERTAS.has(id), base: LIB[id]?.modificada ?? null, plantilla: t.props });
+  if (!r.ok) return noGuardado('La plantilla', r.error);
+  avisoGuardado('Plantilla guardada con éxito', t.props.name);
+  renderLayout(); status(`Guardada «${t.props.name}». Los proyectos que la usan te avisarán.`);
+}
+async function versionesMaq(id) {
+  const r = await (await fetch('api/plantilla-versiones?id=' + encodeURIComponent(id), { cache: 'no-store' })).json();
+  const t = P.tipos[id];
+  const m = modal(`Versiones de «${t.props.name}»`, r.versiones?.length ? `<p class="suave">Cada vez que guardas, la versión anterior queda aquí. Elige una para verla.</p><div class="plver"><ul class="plist">${r.versiones.map(v => `<li data-v="${esc(v.archivo)}">${esc(v.fecha)}</li>`).join('')}</ul><div class="plvista"></div></div>` : '<p>Todavía no hay versiones anteriores: aparecen al guardar cambios.</p>');
+  m.querySelector('.mbox').classList.add('plancha');
+  const ul = m.querySelector('.plist'); if (!ul) return;
+  ul.onclick = async e => {
+    const li = e.target.closest('[data-v]'); if (!li) return;
+    const v = await (await fetch(`plantillas/versiones/${encodeURIComponent(id)}/${encodeURIComponent(li.dataset.v)}`, { cache: 'no-store' })).json();
+    ul.querySelectorAll('li').forEach(x => x.classList.toggle('on', x === li));
+    const box = m.querySelector('.plvista');
+    box.innerHTML = `<h4>${esc(li.textContent)}</h4><div class="plcaras">${carasHTML(t.tipo, v.plantilla)}</div><h4>Ahora</h4><div class="plcaras">${carasHTML(t.tipo, t.props)}</div><div class="row">${bloqueada() ? '<span class="hint">Desbloquea la plantilla para poder recuperarla.</span>' : '<button class="primary" data-rec>Recuperar esta versión</button>'}</div>`; ajusta(box);
+    const b = box.querySelector('[data-rec]'); if (b) b.onclick = () => { t.props = clone(v.plantilla); L.sel = null; m.style.display = 'none'; commit(); renderLayout(); status('Versión recuperada. Pulsa «Guardar plantilla» para que quede.'); };
+  };
+}
+function bindMaq() {
+  $('#btnMaq').onclick = () => window.open('maquetador.html', 'arkham-maquetador');
+  $('#btnCreador').onclick = () => window.open('/', 'arkham-creador');
+  $('#btnPlant').onclick = plantillasProyecto;
+  $('#marcos').onclick = clicMarcos;
+  if (!MAQ) return;
+  $('#maqbar').onclick = e => { if (clicMarcos(e)) return; const v = e.target.closest('[data-fuver]'); if (v) return fuVer(v.dataset.fuver); const b = e.target.closest('[data-m]'); if (b) accionMaq(b.dataset.m); };
+  window.addEventListener('beforeunload', e => { if (algoSinGuardar()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); document.activeElement?.blur?.(); guardarPlantilla(); } });
+}

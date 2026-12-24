@@ -1,0 +1,26 @@
+[
+  {
+    "familia": "Teutonic",
+    "archivo": "Teutonic.ttf",
+    "peso": 400,
+    "estilo": "normal"
+  },
+  {
+    "familia": "Iconos Lugares",
+    "archivo": "IconosLugares-Regular.otf",
+    "peso": 400,
+    "estilo": "normal"
+  },
+  {
+    "familia": "Simbolos",
+    "archivo": "Simbolos-Regular.otf",
+    "peso": 400,
+    "estilo": "normal"
+  },
+  {
+    "familia": "AHIcons",
+    "archivo": "SimbolosPropios.ttf",
+    "peso": 400,
+    "estilo": "normal"
+  }
+]

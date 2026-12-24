@@ -1,0 +1,21 @@
+# Lo que crea cada persona al usar el programa
+/.cache/
+/.venv/
+/.crear_exe/
+/proyectos/
+/salida/
+/perfiles/
+/listas/
+/plantillas/mias/
+/plantillas/versiones/
+/Arkham-Nodos.exe
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Material que no se puede repartir
+Arno*
+Bolton*
+AH_LCG*
+arkham-icons*
+/piezas/Marco_Tipo/CAP01/

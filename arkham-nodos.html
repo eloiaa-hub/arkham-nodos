@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="app/icono.png">
+<title>Arkham-Nodos · Creador de escenarios</title>
+<style id="fontcss"></style>
+<script>try{const t=localStorage.getItem('arkham.tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="app/arkham-nodos.css">
+<style id="pagesize">@page { size: 62.6mm 88.8mm; margin: 0 }</style>
+</head>
+<body data-prog="creador">
+<div id="banner"></div>
+<div id="modal"></div>
+<div id="app">
+  <header class="barra">
+    <div class="marca"><span class="logo">⬡</span><b class="soloEsc">Creador de escenarios</b><b class="soloMaq">Maquetador de cartas</b><b class="soloInv">Creador de investigadores</b><span class="vers">v0.78</span></div>
+    <input id="pname" class="nombreProy noMaq" spellcheck="false" title="Nombre del proyecto (se usa al guardar)" placeholder="Nombre del proyecto">
+    <div class="grupo">
+      <span class="grupo noMaq">
+      <button id="btnNewP" title="Empezar un proyecto nuevo">🗋 Nuevo</button>
+      <button id="btnLoad" title="Abrir un proyecto">📂 Abrir</button>
+      <button id="btnSave" title="Guardar el proyecto en la carpeta proyectos/">💾 Guardar</button>
+      <button id="btnRespaldo" title="Guarda el proyecto con sus imágenes y fuentes en un solo archivo, para un USB o la nube, o recupera uno">🗄 Copia</button>
+      <button id="btnComparar" title="Qué cartas y textos cambian entre dos versiones de un proyecto">⇄ Comparar</button>
+      <button id="btnExample" class="soloEsc" title="Cargar el proyecto de ejemplo">🃏 Ejemplo</button>
+      <span class="sep"></span>
+      </span>
+      <button id="btnUndo" title="Deshacer · Ctrl+Z">↶</button><button id="btnRedo" title="Rehacer · Ctrl+Y">↷</button>
+      <span class="sep"></span>
+      <button id="btnReload" title="Vuelve a leer fuentes/ y piezas/">⟳ Carpetas</button><button id="btnLib" class="noMaq" title="Añadir imágenes solo a este proyecto">⇪ Piezas</button><button id="btnTipos" title="Editor de tipografías: diseña tus propias fuentes y símbolos">Aa Tipos</button><button id="btnFuentes" title="Qué fuente usa cada texto: la libre que trae el programa o la oficial, si la tienes instalada">Fuentes</button>
+      <span class="grupo noMaq">
+      <span class="sep"></span>
+      <select id="scale" title="Resolución"><option value="1">300 ppp</option><option value="2">600 ppp</option></select>
+      <span id="idioma" class="fuver" title="Idioma del programa y de los textos de las cartas: lo que ves, lo que escribes y lo que se exporta"><button data-i="es" class="on">ES</button><button data-i="en">EN</button></span>
+      <button id="btnHoja" title="Todas las cartas del escenario en una hoja, con su número (y PDF de prueba)">▦ Hoja</button>
+      <button id="btnImport" class="soloEsc" title="Crear o actualizar cartas desde un Excel o CSV, o exportar los textos a Excel">⇪ Importar</button>
+      <button id="btnRevisar" title="Cartas (textos que no caben, piezas que faltan, números repetidos), textos de juego y control antes de imprenta">⚠ Revisar</button>
+      <button id="btnResumen" class="soloEsc" title="Cuántas cartas hay de cada tipo y las medias de combate, vida, velo y pistas">📊 Resumen</button>
+      <button id="btnRobar" class="soloEsc" title="Baraja el mazo de Encuentros y roba cartas en pantalla, para probar el escenario sin imprimir">🎴 Robar</button>
+      <button id="btnTTS" class="soloEsc" title="Crea el escenario para probarlo en Tabletop Simulator, con sus traseras">🎲 TTS</button>
+      <button id="btnCaos" class="soloEsc" title="Bolsa del caos: qué probabilidad hay de superar cada prueba del escenario">☠ Bolsa</button>
+      <button id="btnNotas" class="soloEsc" title="Notas de partida: lo que has apuntado en cada carta al probar el escenario">📝 Notas</button>
+      <span class="sep"></span>
+      <button id="btnPrint" title="PNG o PDF en RGB: cartas sueltas u hojas A4 para imprimir a doble cara">🖨 Prueba</button>
+      <button id="btnPack" title="Genera TIFF y PDF CMYK en la carpeta salida/">⇩ Exportar CMYK</button>
+      </span>
+      <span class="sep"></span>
+      <span id="marcos" class="fuver noMaq" role="group" title="Los marcos con los que se ven y se exportan las cartas de este proyecto"></span>
+      <button id="btnPlant" class="noMaq" title="Plantillas que usa este proyecto y si han cambiado en el Maquetador">▣ Plantillas</button>
+      <button id="btnMaq" class="noMaq" title="Abre el Maquetador de cartas: el diseño de las plantillas, aparte de tus escenarios">Maquetador ↗</button>
+      <button id="btnInv" class="noInv" title="Abre el Creador de investigadores: cartas por clase con niveles, e investigadores con sus cartas y debilidades">Investigadores ↗</button>
+      <button id="btnCreador" class="noEsc" title="Abre el Creador de escenarios">Creador de escenarios ↗</button>
+      <button id="btnTheme" title="Tema claro u oscuro">🌓</button>
+      <button id="btnManual" title="Manual">? Ayuda</button>
+    </div>
+  </header>
+  <nav class="cinta">
+    <div id="gtabs" class="pestanasCinta noMaq"><button data-tab="clases" class="soloInv" title="Apoyo, Evento, Habilidad y Debilidad, con sus niveles">Cartas por clase</button><button data-tab="invest" class="soloInv" title="Cada investigador con su carta, sus cartas propias y sus debilidades">Investigadores</button><button data-tab="nodos" class="soloEsc activo">Nodos</button><button data-tab="historia" class="soloEsc">Plan y Acto</button><button data-tab="mapa" class="soloEsc">Lugares</button><button data-tab="traiciones" class="soloEsc">Traiciones</button><button data-tab="enemigos" class="soloEsc">Enemigos</button><button data-tab="apoyos" class="soloEsc" title="Apoyos Historia: personajes y objetos que se encuentran durante la historia y ayudan a los investigadores">Ap. Historia</button><button data-tab="otros" class="soloEsc" title="Debilidades de todos los tipos: Traición, Apoyo, Evento, Habilidad y Enemigo">Debilidad</button><button data-tab="investigador" class="soloEsc" title="Cartas de investigador: Apoyo, Evento, Habilidad y la carta del Investigador">Investigador</button><button data-tab="otras" class="soloEsc" title="Cartas especiales que no salen en todos los escenarios: la Portada, la Carta de Escenario y cualquier combinación de anverso y reverso">Otras</button><button data-tab="registro" class="soloEsc" title="Hoja de registro de campaña: A4 imprimible y editable">📜 Registro</button><button data-tab="guia" class="soloEsc" title="Guía de campaña: en A4 o en tamaño carta, con introducción, preparación y resoluciones">📖 Guía</button><button data-tab="col" id="tabCol" class="soloEsc" style="display:none">◈ Colección</button><button data-tab="carta" id="tabCarta" style="display:none">✎ Carta</button><div class="buscar"><input id="buscar" type="search" spellcheck="false" autocomplete="off" placeholder="🔍 Buscar carta (título o texto)…" title="Busca en todas las pestañas por título, rasgos o texto"><div id="buscaRes"></div></div></div>
+    <div id="comps" class="compsCinta"></div>
+    <div id="maqbar" class="soloMaq"></div>
+  </nav>
+  <div id="avisoPl" style="display:none"></div>
+
+  <div id="vgraph" class="view">
+    <div id="gleft">
+    <div id="inv" class="soloInv"></div>
+    <div id="board" style="display:none">
+      <div id="bworld"></div>
+      <div id="btools"><span class="badd"></span><span class="bface"></span><button id="bfit" title="Ver todas las cartas">⤢</button><button id="bauto" style="display:none" title="Vuelve a colocar las cartas solas, en filas por colección y en el orden de numeración">▤ Recolocar en filas</button><button id="bnumera" style="display:none" title="Numera las cartas según cómo están colocadas: de izquierda a derecha y de arriba abajo, montón a montón. Enseña los cambios antes de aplicarlos">№ Numerar así</button><button id="bdel" class="danger" disabled title="Borra las cartas seleccionadas (Supr). Mayús + clic para seleccionar varias">🗑 Borrar</button><span id="bzoom"></span></div>
+      <div id="bhelp"></div>
+    </div>
+    <div id="registro" style="display:none"></div>
+    <div id="guia" style="display:none"></div>
+    <div id="graph">
+      <div id="gworld"></div>
+      <div id="addmenu"></div>
+      <div id="gtools"><button id="gadd" title="Añadir (o doble clic en el lienzo)">＋ Añadir</button><button id="gnumera" title="Bloques de numeración, avisos y lista de todas las cartas">№ Numeración</button><button id="gfit" title="Ver todos los nodos">⤢</button><label><input type="checkbox" id="gthumbs" checked> Miniaturas</label><span id="gzoom"></span></div>
+    </div>
+    </div>
+    <div id="inspector" class="panel"></div>
+  </div>
+
+  <div id="vlayout" class="view" style="display:none">
+    <div id="left" class="panel">
+      <div class="soloTipo">
+      <div class="field"><label id="ltitleLbl">Nombre de la plantilla</label><input id="ltitle" type="text" style="width:100%"/></div>
+      </div>
+      <h3>Capas</h3>
+      <div class="row">
+        <button data-add="text">+ Texto</button><button data-add="image">+ Imagen</button>
+        <button data-add="shape">+ Forma</button><button data-add="icon">+ Icono</button>
+      </div>
+      <div class="row">
+        <button id="btnUp" title="Subir">▲</button><button id="btnDown" title="Bajar">▼</button>
+        <button id="btnDup">Duplicar</button><button id="btnDel">Borrar</button>
+      </div>
+      <ul id="layers"></ul>
+      <div class="hint">Arriba de la lista = delante. Arrastra para reordenar. 🔒 = no se selecciona en la carta.</div>
+      <div id="lprops" class="soloCarta"></div>
+      <div class="soloTipo"><h3>Tus piezas</h3>
+      <div id="library" class="library"></div></div>
+    </div>
+    <div id="lancho" title="Arrastra para ensanchar o estrechar el panel · Doble clic: ancho normal"></div>
+    <div id="stage">
+      <div id="facebar"><div id="faces"></div><button id="btnCopyFace">Copiar a la otra cara</button><button id="btnBackImg">Usar trasera de imagen</button>
+        <button id="zout">−</button><span id="zoomv"></span><button id="zin">+</button></div>
+      <div id="cardwrap">
+        <div id="card" class="card"></div>
+        <div id="overlay"><div id="trimbox"></div><div id="selbox"><div class="h"></div></div></div>
+      </div>
+    </div>
+    <div id="lright" class="panel">
+      <div class="tabs"><button data-tab="datos">Datos</button><button data-tab="props">Capa</button></div>
+      <div id="lpanel"></div>
+    </div>
+  </div>
+<footer class="estado"><span id="status"></span><span class="crece"></span><span class="suave soloEsc" id="estadoPista">Doble clic: añadir · Arrastra de un enchufe a otro: conectar · Rueda: zoom · Botón derecho o espacio: mover · Supr: borrar</span></footer>
+</div>
+<div id="hoja"></div>
+<div id="robar" style="display:none"></div>
+<div id="printarea"></div>
+<script src="app/opentype.min.js"></script>
+<script src="app/arkham-nodos.js"></script>
+</body>
+</html>

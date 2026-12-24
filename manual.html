@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual · Arkham Nodos</title>
+<style>
+  body { margin: 0; font: 15px/1.55 Georgia, "Times New Roman", serif; background: #f3ecdd; color: #22201c; }
+  header { background: #2b241e; color: #efe3cb; padding: 18px 28px; }
+  header h1 { margin: 0; font-weight: normal; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  .wrap { display: grid; grid-template-columns: 230px 1fr; max-width: 1150px; margin: 0 auto; }
+  nav { position: sticky; top: 0; align-self: start; padding: 20px 12px; font: 14px/1.5 system-ui, sans-serif; }
+  nav a { display: block; color: #6b4f2a; text-decoration: none; padding: 3px 6px; border-radius: 4px; }
+  nav a:hover { background: #e6dac2; }
+  main { padding: 10px 28px 60px; }
+  h2 { border-bottom: 2px solid #c9b38a; padding-bottom: 4px; margin-top: 34px; color: #4a3520; }
+  h3 { color: #6b4f2a; margin-bottom: 4px; }
+  code, kbd, pre { font: 13px/1.45 Consolas, Menlo, monospace; }
+  code { background: #e6dac2; padding: 1px 5px; border-radius: 3px; }
+  kbd { background: #fff; border: 1px solid #bba; border-bottom-width: 2px; padding: 0 5px; border-radius: 3px; }
+  pre { background: #2b241e; color: #efe3cb; padding: 10px 14px; border-radius: 6px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 14px; }
+  th, td { border: 1px solid #cdbb98; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e6dac2; }
+  .note { background: #fff6dc; border-left: 4px solid #c9a24a; padding: 8px 12px; margin: 10px 0; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>☩ Arkham Nodos · Manual</h1>
+  <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.78)</p>
+</header>
+<p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">Programa no oficial hecho por fans. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. Arkham Horror: El juego de cartas es una marca de Fantasy Flight Games.</p>
+<p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>En la página web</b> no hay que instalar nada: los proyectos, las piezas y las plantillas se guardan en tu navegador, y «⇩ Descargar» baja el proyecto en un archivo. Lo que este manual cuenta de carpetas, TIFF, CMYK, control de tinta, copia completa y Tabletop Simulator es de la versión descargable.</p>
+<div class="wrap">
+<nav>
+  <a href="#inicio">1. Puesta en marcha</a>
+  <a href="#programas">1b. Los tres programas</a>
+  <a href="#creainv">1c. Creador de investigadores</a>
+  <a href="#carpetas">2. Carpetas y formatos</a>
+  <a href="#grafo">3. Pantalla y pestañas</a>
+  <a href="#nodos">4. Tipos de nodo</a>
+  <a href="#maquetacion">5. Maquetación (capas)</a>
+  <a href="#texto">6. Texto: negrita, símbolos y fuentes</a>
+  <a href="#numeracion">7. Numeración</a>
+  <a href="#cmyk">8. Exportar en CMYK</a>
+  <a href="#tts">8b. Tabletop Simulator</a>
+  <a href="#proyectos">9. Guardar y abrir</a>
+  <a href="#hoja">9b. Hoja, importar y revisar</a>
+  <a href="#notas">9b bis. Notas de partida</a>
+  <a href="#tipografias">9c. Editor de tipografías</a>
+  <a href="#registro">9d. Registro de campaña</a>
+  <a href="#guia">9d bis. Guía de campaña</a>
+  <a href="#otras">9f. Pestaña «Otras»</a>
+  <a href="#apoyos">9g. Pestaña «Ap. Historia»</a>
+  <a href="#atajos">10. Atajos de teclado</a>
+  <a href="#problemas">11. Problemas frecuentes</a>
+</nav>
+<main>
+
+<h2 id="inicio">1. Puesta en marcha</h2>
+<p>El programa es una página web que funciona en tu ordenador, sin internet. Necesita un pequeño servidor local (incluido) para poder leer las carpetas.</p>
+<ol>
+  <li>Instala <b>Python 3</b> desde <a href="https://www.python.org/downloads/">python.org</a>. En Windows marca la casilla <i>«Add Python to PATH»</i> al instalarlo.</li>
+  <li>Solo la primera vez: doble clic en <b>Instalar-librerias.bat</b> (Windows) o <b>Instalar-librerias.command</b> (Mac). Instala <code>numpy pillow tifffile imagecodecs</code>.</li>
+  <li>Cada vez que trabajes: doble clic en <b>Iniciar.bat</b> (Windows) o <b>Iniciar.command</b> (Mac). Se abre una ventana negra (déjala abierta) y el navegador con el programa en <code>http://127.0.0.1:8765</code>.</li>
+</ol>
+<div class="note">Usa <b>Chrome</b> o <b>Edge</b>. Si abres <code>arkham-nodos.html</code> con doble clic, sin Iniciar, verás un aviso: el navegador no deja leer las carpetas desde un archivo suelto.</div>
+
+<h3>Arkham-Nodos.exe (Windows)</h3>
+<p>Doble clic en <b>Arkham-Nodos.exe</b>: el maquetador se abre en su propia ventana (sin barra del navegador ni ventana negra) y al cerrarla se cierra todo. No hace falta tener Python. Usa Chrome o Edge del ordenador para dibujar la ventana.</p>
+<p>La carpeta entera se puede copiar a otro disco o a un USB y sigue funcionando: todo (piezas, fuentes, proyectos, salida y la memoria de la ventana en <code>.cache/</code>) va dentro de la carpeta. La primera vez que se abre en un sitio nuevo carga la última copia guardada en <code>proyectos/</code>.</p>
+<p>Para volver a crear el .exe (solo si cambia <code>iniciar.py</code> o <code>exportar_cmyk.py</code>): cierra el programa y ejecuta <b>Crear ejecutable.bat</b> (necesita Python en ese ordenador).</p>
+<h3>En ventana propia con Qt (prueba)</h3>
+<p><b>Abrir en ventana.bat</b> (Windows) o <b>Abrir en ventana.command</b> (Mac) abre el maquetador en una ventana de programa hecha con PySide6 (Qt), sin navegador ni consola. Es el mismo programa: mismo servidor local y mismo exportador CMYK. La primera vez instala PySide6 (unos minutos). Las descargas (PNG, Excel…) van directas a <code>salida/</code>; las impresiones (Hoja, PDF del mapa) piden dónde guardar el PDF y lo abren. Su memoria va en <code>.cache/qt</code>, dentro de la carpeta; la primera vez abre la última copia guardada.</p>
+<h2 id="programas">1b. Tres programas: Creador, Maquetador e Investigadores</h2>
+<table>
+  <tr><th>Programa</th><th>Para qué</th><th>Cómo se abre</th></tr>
+  <tr><td><b>Creador de escenarios</b> (barra azul)</td><td>Tus proyectos: nodos, cartas, numeración, registro y exportar. No puede cambiar las plantillas.</td><td><b>Iniciar</b> (navegador) o <b>Abrir en ventana</b></td></tr>
+  <tr><td><b>Maquetador de cartas</b> (barra granate)</td><td>Solo el diseño de las plantillas, con textos de ejemplo.</td><td><b>Iniciar Maquetador</b> (navegador), <b>Maquetador en ventana</b>, o el botón <b>Maquetador ↗</b> del Creador</td></tr>
+  <tr><td><b>Creador de investigadores</b> (barra verde, v0.59)</td><td>Cartas de jugador por clase, con sus niveles, e investigadores con sus cartas propias y sus debilidades.</td><td><b>Iniciar Investigadores</b> (navegador), <b>Investigadores en ventana</b>, o el botón <b>Investigadores ↗</b></td></tr>
+</table>
+<p>En el navegador los tres usan la misma ventana negra: no la cierres mientras trabajes con cualquiera de ellos.</p>
+<h3>Plantillas</h3>
+<ul>
+  <li><code>plantillas/oficiales/</code>: una por tipo de carta, con candado 🔒. Para corregir una, <b>🔓 Desbloquear…</b> y confirmar. Se vuelve a bloquear al pasar a otra plantilla.</li>
+  <li><code>plantillas/mias/</code>: las tuyas. Se crean con <b>⧉ Duplicar</b> a partir de otra.</li>
+  <li><code>plantillas/versiones/</code>: cada vez que guardas, la versión anterior queda aquí. <b>↶ Versiones</b> las enseña y permite recuperarlas.</li>
+  <li>Nada se guarda solo: <b>💾 Guardar plantilla</b> o <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ul>
+<h3>Plantillas de un proyecto</h3>
+<p>Cada proyecto lleva su propia copia de las plantillas que usa. Si cambias una en el Maquetador, tus cartas no cambian: al volver al Creador sale un aviso amarillo. En <b>▣ Plantillas</b> ves el antes y el después y eliges: <b>usar la de la biblioteca</b>, <b>mantener la de este proyecto</b> o <b>guardarla como plantilla mía</b>. Las cartas con ajustes propios no cambian en ningún caso hasta que las reseteas.</p>
+<p id="actualizar"><b>Actualizar varias a la vez</b> (v0.65): cuando hay plantillas distintas de las de la biblioteca, <b>▣ Plantillas</b> enseña el antes y el después de cada una con una casilla. Quita la marca de las que no quieras y pulsa <b>Actualizar N plantillas</b>; el botón dice también cuántas cartas cambian. <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace todo de una vez. Las plantillas que retocaste dentro del proyecto salen sin marcar, para no perder tus cambios.</p>
+<p>Si tienes plantillas tuyas de un tipo, en el panel de cada carta aparece el desplegable <b>Plantilla</b>, con un botón para usarla en todas las de ese tipo.</p>
+
+<h2 id="creainv">1c. Creador de investigadores (v0.59)</h2>
+<p>Usa las mismas plantillas, piezas y fuentes. Sus proyectos se guardan también en <code>proyectos/</code>, pero cada programa solo enseña los suyos.</p>
+<h3>Cartas por clase</h3>
+<ul>
+  <li>Una columna por clase. «+ Apoyo», «+ Evento» y «+ Habilidad» crean una carta de nivel 0. Arriba se filtra por tipo; «Debilidad» enseña las básicas y las de cada investigador.</li>
+  <li><b>Niveles.</b> «+ Añadir nivel» copia el último nivel. En el bloque amarillo, «Cambia en cada nivel», hay un valor por nivel; en el gris, «Igual en todos los niveles», se escribe una sola vez. «Separar» e «Igualar en todos» pasan un campo de un bloque al otro.</li>
+  <li><b>Puntos.</b> Nivel 0: puntos apagados. Del 1 al 5: un punto blanco por nivel. Sin nivel («–»): sin puntos.</li>
+  <li><b>Iconos de habilidad.</b> Se eligen en cada carta, hasta cinco. En el Maquetador, las plantillas de Apoyo, Evento y Habilidad se ven sin iconos.</li>
+</ul>
+<h3>Investigadores</h3>
+<p>Cada investigador va con su carta (anverso y reverso), sus cartas propias, que no tienen nivel, y sus debilidades. Con «De quién es» una carta pasa a otro investigador; una debilidad también puede ser básica.</p>
+<h3>Numeración</h3>
+<p>Sin ninguna carta elegida, el panel derecho tiene el primer número, el icono de la colección y el orden: «Mejoras al final» o «Cada mejora detrás de su carta básica». Las copias de una carta llevan el mismo número.</p>
+<h2 id="carpetas">2. Carpetas y formatos</h2>
+<table>
+  <tr><th>Carpeta</th><th>Qué va dentro</th><th>Formatos</th></tr>
+  <tr><td><code>piezas/</code></td><td>Todas las imágenes: imágenes de fondo, marcos con hueco transparente, iconos de conjunto y de escenario, traseras… Puedes hacer subcarpetas.</td><td><b>TIFF CMYK</b> (con o sin transparencia, también con capas de Photoshop), TIFF RGB, PNG, JPG, SVG</td></tr>
+  <tr><td><code>fuentes/</code></td><td>Tipografías y el archivo <code>fuentes.json</code> que dice qué archivo es cada familia y grosor.</td><td>OTF, TTF, WOFF, WOFF2</td></tr>
+  <tr><td><code>perfiles/</code></td><td>Perfil de color CMYK de la imprenta (opcional) y perfil RGB de tus imágenes RGB sin perfil (opcional).</td><td>ICC / ICM</td></tr>
+  <tr><td><code>proyectos/</code></td><td>Los proyectos que guardas desde el programa.</td><td>.arkham.json</td></tr>
+  <tr><td><code>salida/</code></td><td>Lo que exporta el botón «Exportar CMYK», en una subcarpeta con fecha y hora.</td><td>TIFF CMYK + PDF</td></tr>
+  <tr><td><code>listas/</code></td><td>Tu lista de términos para revisar los textos (<code>terminos.txt</code>). Se crea al guardarla.</td><td>TXT</td></tr>
+</table>
+<h3>Imágenes</h3>
+<ul>
+  <li><b>No hace falta convertir nada.</b> Pon los TIFF CMYK tal cual en <code>piezas/</code>: el servidor crea sus vistas previas (en <code>.cache/</code>) para verlos en pantalla, y al exportar usa el TIFF original.</li>
+  <li>El <b>nombre del archivo es el nombre de la pieza</b>: <code>Traicion_base.tiff</code> se llama «Traicion_base» en el programa. No distingue mayúsculas, acentos, espacios ni guiones. <b>Evita la ñ en los nombres de archivo</b> (en Windows/Mac/zip se estropea con facilidad): usa <code>ny</code> o cambia la palabra.</li>
+  <li>Si una pieza solo existe en PNG o SVG, se usa esa al exportar, convertida a CMYK con el perfil.</li>
+  <li>Resolución: <b>300 ppp</b> a tamaño real. Una carta de Traición mide <b>813 × 1124 px</b> con sangrado (3,1 mm por lado) y <b>739 × 1049 px</b> al corte. Las imágenes de fondo, a 813 × 1124.</li>
+  <li>Iconos de una sola tinta (p. ej. el del escenario en blanco): mejor en <b>SVG</b>; el programa puede teñirlos (propiedad «Colorear»).</li>
+  <li>Después de añadir o cambiar archivos, pulsa <b>⟳ Carpetas</b>.</li>
+</ul>
+<h3 id="fuentes-libres">Fuentes libres y fuentes oficiales</h3>
+<p>El programa funciona sin fuentes de pago. Trae sustitutas y, si tienes la oficial en tu ordenador, usa la oficial. El botón <b>Fuentes</b> de la barra dice cuál se está usando.</p>
+<table>
+  <tr><th>Para qué</th><th>Oficial</th><th>La que trae el programa</th></tr>
+  <tr><td>Textos</td><td>Arno Pro (comercial, de Adobe)</td><td>Crimson Pro (libre, SIL OFL)</td></tr>
+  <tr><td>Copyright y números de la línea inferior</td><td>Arno Pro Bold Caption (comercial, de Adobe)</td><td>Crimson Pro Bold (libre, SIL OFL)</td></tr>
+  <tr><td>Cifras</td><td>Bolton (© P. J. Lloyd 1995, sin licencia conocida)</td><td>Crimson Pro (libre, SIL OFL)</td></tr>
+  <tr><td>Títulos</td><td>Teutonic (libre, OFL/GPL)</td><td>La misma</td></tr>
+</table>
+<ul>
+  <li><b>Usar la oficial</b>: instálala en el sistema como cualquier otra fuente, o copia sus archivos en <code>fuentes/</code>, y pulsa <b>⟳ Carpetas</b>. De Arno Pro hacen falta al menos Regular, Italic, Bold y Bold Italic; si falta alguna se sigue usando Crimson Pro.</li>
+  <li>El programa no incluye ni descarga las fuentes oficiales. Tener una licencia que permita usarlas es responsabilidad de quien las instala.</li>
+  <li>En <b>Fuentes</b> puedes elegir «Siempre la que trae» aunque tengas la oficial, por ejemplo para ver las cartas como las verá otra persona.</li>
+  <li><b>Comparar en el Maquetador</b>: los botones <b>Oficiales / Gratuitas</b>, encima de la plantilla, la enseñan con un clic con Arno Pro y Bolton o con las que trae el programa. Solo cambia lo que ves en esa ventana: no afecta al Creador, a la exportación ni a la plantilla guardada.</li>
+  <li>Las sustitutas van ajustadas para ocupar casi lo mismo, así que las plantillas valen para las dos. Aun así, algún texto largo puede cambiar de línea: pasa <b>⚠ Revisar</b> al cambiar de fuente.</li>
+  <li>La pantalla, los PNG y el CMYK usan siempre la misma fuente.</li>
+  <li>Las fuentes activadas con Adobe Fonts (Creative Cloud) no se detectan, porque no están instaladas como archivos normales.</li>
+</ul>
+<h3>Ancho de letra y tamaño de la ambientación</h3>
+<p>Las plantillas oficiales siguen los tamaños y anchos medidos en las cartas de FFG. En cada caja de texto del Maquetador hay dos ajustes para ello: <b>Ancho de letra (%)</b> ensancha o estrecha las letras sin cambiar su altura (vacío = 100), y <b>Ambientación: tamaño</b> cambia solo el texto de ambientación (0,88 = un 12 % más pequeño que el resto).</p>
+<h3>Fuentes (<code>fuentes/fuentes.json</code>)</h3>
+<p>Cada línea une un archivo con una familia, un grosor (400 normal, 600 seminegrita, 700 negrita) y un estilo (normal o italic). El programa usa estos nombres de familia: <code>Arno</code>, <code>Arno Caption</code> (línea inferior), <code>Teutonic</code>, <code>Bolton</code> y <code>AHIcons</code> (símbolos). Para añadir una fuente tuya basta con copiarla en <code>fuentes/</code> y pulsar <b>⟳ Carpetas</b>: aparece en el desplegable «Fuente» con el nombre que lleva dentro. Solo hace falta apuntarla en <code>fuentes.json</code> si quieres darle otro nombre, grosor o estilo.</p>
+<pre>[
+  { "familia": "Arno", "archivo": "ArnoPro-Regular.otf", "peso": 400, "estilo": "normal" },
+  { "familia": "Arno", "archivo": "Arno Pro Bold Italic.otf", "peso": 700, "estilo": "italic" },
+  { "familia": "Teutonic", "archivo": "Teutonic.ttf", "peso": 400, "estilo": "normal" }
+]</pre>
+<h3>Perfiles de color</h3>
+<ul>
+  <li><b>CMYK</b>: si pones un .icc CMYK en <code>perfiles/</code> (p. ej. el que te dé la imprenta), se usa para convertir a CMYK los textos de color, las formas y las piezas RGB. Si no hay ninguno, se usa el perfil que llevan incrustado tus TIFF (Coated FOGRA39).</li>
+  <li><b>RGB</b>: si tus PNG/JPG RGB no llevan perfil y no son sRGB (p. ej. Adobe RGB), pon ese perfil en <code>perfiles/</code>.</li>
+  <li>Los TIFF CMYK <b>no se convierten</b>: sus tintas pasan tal cual a la carta final.</li>
+</ul>
+
+<div class="note"><b>Subcarpetas de piezas/</b> (puedes crear más; el programa busca en todas):
+<ul><li><code>Imagenes</code>: ilustraciones de fondo.</li><li><code>Marco_Tipo</code>: el fondo característico de cada tipo de carta (<code>Marco_Tipo/PROPIOS</code>: ver 9e) y las traseras.</li>
+<li><code>ICONOS Lugares</code>: los símbolos de lugar.</li><li><code>Iconos Escenario</code>: iconos de escenario y de colección.</li><li><code>Iconos Referencia</code>: las fichas del caos de la carta de Referencia (Craneo, Sectario, Tablilla, Antiguos).</li></ul>
+Cada desplegable muestra primero las piezas de su carpeta y después «Otras piezas». Una pieza se reconoce por su nombre de archivo, esté en la carpeta que esté: no repitas nombres.</div>
+
+<h2 id="grafo">3. Pantalla y pestañas</h2>
+<p>Arriba está la <b>barra</b> (proyecto, deshacer, carpetas, exportar, tema 🌓 claro/oscuro y Ayuda). Debajo, la <b>cinta</b> con cuatro pestañas y, en cada una, los botones de lo que se puede añadir allí:</p>
+<table>
+  <tr><th>Pestaña</th><th>Qué se hace</th></tr>
+  <tr><td><b>Nodos</b></td><td>El grafo general, <b>de izquierda a derecha</b>: la <b>Referencia</b> (raíz del escenario) a la izquierda; a su derecha los grupos básicos <b>Plan y Acto</b>, <b>Lugares</b>, <b>Traiciones</b>, <b>Enemigos</b>, <b>Debilidades</b> e <b>Investigador</b>; que llevan a sus pestañas. También las <b>Colecciones</b>. Aquí no se añaden cartas: se crean en su pestaña.</td></tr>
+  <tr><td><b>Plan y Acto</b></td><td>Aquí se crean los Planes y los Actos y se encadenan con flechas. En el grafo general aparecen todos juntos en el nodo «Plan y Acto».</td></tr>
+  <tr><td><b>Lugares</b></td><td>Aquí se crean los Lugares, se definen (panel derecho) y se conectan entre sí. En el grafo general aparecen todos juntos en el nodo «Lugares».</td></tr>
+  <tr><td><b>Traiciones · Enemigos · Debilidad</b></td><td>Todas las cartas de ese grupo juntas, aunque sean de distintas colecciones (una fila por colección). Se añaden con el botón de la cinta. La colección se elige en el panel de cada carta y el orden de numeración en el panel derecho (▲▼). La pestaña «Debilidad» (antes «Otros») reúne todas las debilidades y tiene en la cinta un botón por tipo: Traición, Apoyo, Apoyo único, Evento, Habilidad y Enemigo.</td></tr>
+  <tr><td><b>✎ Carta</b></td><td>Aparece cuando abres una carta con <b>✎</b> o con doble clic. <b>Doble clic en un texto</b> de la carta: se escribe ahí mismo (Intro o Ctrl+Intro acepta, Esc cancela). Si la caja muestra un campo ({titulo}, {texto}…) se cambia ese dato de la carta. Editor grande de <b>esa carta sola</b>: a la izquierda las <b>capas</b> (y debajo, la capa elegida); a la derecha sus <b>datos</b>. Lo que cambies aquí no toca a las demás cartas.</td></tr>
+</table>
+<h3>Manejo del lienzo</h3>
+<table>
+  <tr><th>Acción</th><th>Cómo</th></tr>
+  <tr><td>Añadir</td><td>Botón de la cinta (se pone en el centro), <b>＋ Añadir</b> o <b>doble clic</b> en el lienzo</td></tr>
+  <tr><td>Conectar</td><td>Las cartas y los grupos tienen su enchufe a la <b>izquierda</b> de la cabecera; la Referencia y los grupos Traiciones, Enemigos y Debilidades tienen el enchufe <b>«Cartas»</b> a la <b>derecha</b>. Arrastra de uno a otro (en cualquier sentido); los compatibles se iluminan. Puedes soltar sobre la cabecera del nodo. Las cartas que añades con la cinta se enganchan solas a su grupo.</td></tr>
+  <tr><td>Desconectar</td><td>Arrastra desde el enchufe de entrada y suelta en vacío, o haz clic en el cable y pulsa <kbd>Supr</kbd></td></tr>
+  <tr><td>Zoom</td><td>Rueda del ratón. Botón ⤢: ver todo.</td></tr>
+  <tr><td>Seleccionar varias cartas</td><td>En las pestañas de cartas: <b>Mayús + clic</b> añade o quita una carta; <b>Mayús + arrastrar</b> en el fondo selecciona todas las de un área. Clic en el fondo o <b>Esc</b>: quitar la selección. Al arrastrar una de las seleccionadas se mueven todas; en las pestañas de cartas el panel derecho permite además <b>moverlas de colección</b> todas a la vez.</td></tr>
+  <tr><td>Ordenar y agrupar cartas</td><td>En Traiciones, Enemigos, Debilidad, Investigador, Otras y la pestaña de una colección: <b>arrastra</b> una carta a donde quieras (por ejemplo, junta los enemigos con el mismo rasgo). Se alinea sola con las cartas cercanas. La colocación se guarda con el proyecto y <b>no cambia el número</b> de las cartas: para que los números sigan la colocación, pulsa <b>№ Numerar así</b>. <b>▤ Recolocar en filas</b> vuelve a la colocación automática.</td></tr>
+  <tr><td>Borrar cartas</td><td>Botón <b>🗑 Borrar</b> arriba (junto a ⤢) o tecla <b>Supr</b>: borra la carta o las cartas seleccionadas (si son varias, pregunta antes). Ctrl+Z deshace.</td></tr>
+  <tr><td>Mover el lienzo</td><td>Botón derecho, o mantén <kbd>Espacio</kbd> y arrastra, o arrastra en vacío</td></tr>
+  <tr><td>Mover un nodo</td><td>Arrastra su cabecera</td></tr>
+  <tr><td>Abrir</td><td><b>✎</b> o doble clic en una carta: su editor propio (solo esa carta). Doble clic en «Plan y Acto» o «Lugares»: su pestaña.</td></tr>
+</table>
+<p>Al seleccionar un nodo, el panel derecho muestra sus datos y, si es una carta, la vista previa de anverso y reverso.</p>
+
+<h2 id="nodos">4. Tipos de nodo</h2>
+<p>Hay <b>un nodo por cada tipo de carta</b>. Cada tipo trae su maquetación (que se edita una sola vez para todas las cartas de ese tipo) y sus campos propios, separados por cara.</p>
+<table>
+  <tr><th>Nodo</th><th>Dónde</th><th>Lo propio</th></tr>
+  <tr><td><b>Referencia</b></td><td>Nodos</td><td><b>Raíz del escenario.</b> Define el <b>icono de escenario</b>, el copyright, el primer número y las cifras, y <b>cuenta el total de cartas</b> (con copias). Su entrada «Cartas» recibe el resto. Como carta: dificultad (Fácil/Normal · Difícil/Experto) y 4 fichas del caos; número con a/b.</td></tr>
+  <tr><td>Plan y Acto (grupo)</td><td>Nodos</td><td>Representa todos los Planes y Actos de su pestaña. Se enlaza a la Referencia.</td></tr>
+  <tr><td>Traiciones / Enemigos / Debilidades (grupos)</td><td>Nodos</td><td>Grupos de enganche: cada carta se engancha a su enchufe «Cartas». Traiciones acepta Traiciones; Enemigos, Enemigos y Enemigos únicos; Debilidades, las debilidades de todos los tipos. En su panel se ordena la numeración (▲▼).</td></tr>
+  <tr><td>Lugares (grupo)</td><td>Nodos</td><td>Representa todos los Lugares. En su panel se ordena la numeración de los lugares (▲▼).</td></tr>
+  <tr><td>Plan</td><td>Plan y Acto</td><td>Etiqueta y nº (Plan 1a/1b, automático), título, ambientación, texto, perdición. Siempre «a» delante y «b» detrás (la «b» va en la etiqueta de la columna del reverso). El texto rodea el círculo de perdición.</td></tr>
+  <tr><td>Acto</td><td>Plan y Acto</td><td>Igual que el Plan, con pistas para avanzar. El anverso es el espejo del Plan y sigue tu guía del Acto.</td></tr>
+  <tr><td>Lugar</td><td>Lugares</td><td>Símbolo del lugar, velo, pistas, victoria e iconos de conexión (automáticos, desde las flechas). <i>Pendiente: el símbolo propio está provisionalmente arriba a la izquierda.</i></td></tr>
+  <tr><td>Traición</td><td>Nodos</td><td>Rasgos, texto, ambientación. Trasera de encuentros.</td></tr>
+  <tr><td>Enemigo / Enemigo único</td><td>Nodos</td><td>Combate, vida, evitar, herida y horror (nº de iconos). El único lleva estrella y subtítulo.</td></tr>
+  <tr><td>Debilidad</td><td>Nodos</td><td>Tipo, subtipo «Debilidad», rasgos, texto. Fondo blanco y marco <code>DEBILIDAD</code>. Lleva su propio icono de escenario (no coge el de la Referencia); de momento el de prueba, en blanco. Trasera de jugador.</td></tr>
+  <tr><td>Colección</td><td>Nodos</td><td>Nombre e icono (SVG negro). Las cartas enlazadas llevan 1/4, 2/4… Las cartas de las pestañas eligen su colección en su panel (desplegable «Colección»).</td></tr>
+</table>
+<p>Conexiones: <b>grupo → Referencia</b> (enchufe «Cartas»). Las cartas pertenecen a su grupo por su tipo, y su colección se elige en su panel. Un proyecto <b>Nuevo</b> empieza solo con la Referencia y los cinco grupos.</p>
+<p><b>Numeración</b>: por bloques, ver el <a href="#numeracion">apartado 7</a>.</p>
+<p><b>Prioridad de los datos</b> (gana el último): valores por defecto del tipo → colección → referencia → datos propios de la carta → automáticos. En el panel de la carta, una etiqueta indica de dónde viene cada valor.</p>
+<p><b>Iconos de escenario y de colección</b>: se ponen para todo el escenario en la <b>Referencia</b> (icono blanco) y en cada <b>Colección</b> (icono negro). Para cambiarlos solo en una carta, abre el apartado «Iconos de escenario y colección» en sus datos y elige otra pieza; con «— el de la Referencia —» vuelve a heredar.</p>
+<p><b>Tamaño del texto</b> (Plan, Acto y Debilidad): 8,5 pt; si no cabe, baja solo hasta 7 pt como mínimo. Si ni así cabe, la caja se marca con un <b>borde rojo discontinuo</b> en el editor (no sale al exportar): acorta el texto.</p>
+<h3 id="mapa">Pestaña «Lugares»</h3>
+<ul>
+  <li><b>Subtítulo</b> (v0.78): en el panel de un Lugar, pon <b>Con subtítulo: Sí</b> y escribe el texto debajo. El marco cambia solo al que lleva la cartela, en las dos caras. Con «No» vuelve el de siempre y el texto escrito se conserva. No hace falta actualizar las plantillas.</li>
+  <li>Añade lugares con el botón <b>Lugar</b> de la cinta; sus datos se rellenan en el panel derecho. Colócalos como en la mesa.</li>
+  <li>Arrastra el <b>+</b> de un lugar hasta otro para conectarlos (doble sentido). Haz clic en una flecha para dejarla en un solo sentido, invertirla o borrarla.</li>
+  <li>Cada lugar tiene un <b>símbolo</b> (se asigna solo uno libre; cámbialo en sus datos). En los 6 círculos de abajo aparecen solos los símbolos de los lugares a los que se puede ir desde él.</li>
+</ul>
+<h3 id="historia">Pestaña «Plan y Acto»</h3>
+<ul>
+  <li>Añade Planes y Actos con los botones de la cinta. Se leen como un libro abierto: los <b>Planes a la izquierda</b> y los <b>Actos a la derecha</b>, de arriba abajo, con cada número en su fila.</li>
+  <li>Une con flechas cada Plan con el siguiente (y cada Acto con el siguiente). El número 1a/1b, 2a/2b… sigue las flechas, y las cartas se colocan solas en su sitio. Si un Acto lleva a dos Actos alternativos, quedan uno debajo del otro.</li>
+  <li>Si arrastras una carta, todas se quedan donde las pongas. <b>▥ Recolocar en vertical</b> vuelve a colocarlas solas.</li>
+</ul>
+<div class="note">Los proyectos guardados con la v0.6 (con nodo «Escenario» aparte) se convierten solos al abrirlos: los datos del Escenario pasan a la Referencia y aparecen los nodos de grupo.</div>
+
+<h2 id="maquetacion">5. Maquetación (capas)</h2>
+<div class="note"><b>Plantilla o carta.</b> Las <b>plantillas</b> (el diseño de cada tipo de carta) se cambian solo en el <a href="#programas">Maquetador de cartas</a>. En el Creador, el editor de una carta (<b>✎</b> o doble clic) mueve las capas de <b>esa carta sola</b>: sirve para ajustar un texto que se descuadra. Las capas que has cambiado llevan un punto naranja en la lista.
+<br><b>↺ Resetear a la plantilla</b> (en la cinta) quita todos los ajustes de la carta; <b>↺ Resetear esta capa a la plantilla</b> (con la capa elegida) quita solo el de esa capa. Los textos y datos no se tocan, y se puede deshacer con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</div>
+<p>El editor de capas es igual en los dos programas. En los datos de la derecha solo está desplegada la cara que estás viendo; al pulsar <b>Anverso</b> o <b>Reverso</b> se despliega una y se pliega la otra. Arriba de la lista = delante en la carta.</p>
+<ul>
+  <li><b>Capas</b>: Texto, Imagen, Forma, Icono. Arrástralas en la carta; el cuadrado amarillo cambia el tamaño (<kbd>Mayús</kbd> mantiene la proporción). Flechas: mover 1 px (<kbd>Mayús</kbd> 10 px).</li>
+  <li><b>Ancho del panel izquierdo</b>: arrastra el tirador que hay junto a su barra de desplazamiento. Al ensanchar caben más columnas de piezas. Doble clic en el tirador: ancho normal. Se recuerda para la próxima vez.</li>
+  <li>La <b>línea discontinua azul</b> es el corte; lo que queda fuera es el sangrado.</li>
+  <li><b>{campo}</b>: cualquier texto o imagen puede usar un campo, p. ej. <code>{titulo}</code>, <code>{ilustracion}</code>. Los campos aparecen en «Datos» y como entradas del nodo Carta.</li>
+  <li><b>Texto por línea base</b>: con «Vertical = baseline», la primera línea base queda a «Línea base» px del borde superior de la caja, como en InDesign.</li>
+  <li><b>Tamaño en pt</b>: 1 pt = 4,1667 px a 300 ppp.</li>
+  <li><b>Autoajuste</b>: si el texto no cabe, reduce el cuerpo hasta que quepa. <b>Tamaño mínimo autoajuste</b> (px) fija hasta dónde puede bajar (7 pt = 29,17 px); si no cabe ni así, borde rojo.</li>
+  <li><b>Hueco circular</b> (texto): <code>cx,cy,r</code> en px de la carta. El texto rodea ese círculo (p. ej. el de perdición o pistas: <code>562,662,60</code>).</li>
+  <li><b>Tinta CMYK</b> (capas de texto y forma): fija la tinta exacta, p. ej. <code>0,0,0,100</code>. Vacío = automático: el negro sale solo con K y sobreimprime; los demás colores se convierten con el perfil.</li>
+  <li><b>Colorear</b> (iconos): tiñe un SVG/PNG de un color (p. ej. <code>#ffffff</code> para el icono de escenario en blanco).</li>
+  <li><b>Usar trasera de imagen</b>: convierte la cara en una sola imagen <code>{trasera}</code>.</li>
+  <li><b>Contorno</b> (texto): color y grosor en px del trazo alrededor de las letras, por detrás del relleno (las cifras de combate, vida y evitar).</li>
+  <li><b>Símbolos: escala / subir</b> (texto): tamaño y elevación de los símbolos dentro de esa capa. Ej.: en «Vida» escribe <code>6[porinvestigador]</code> y el símbolo sale pequeño y arriba.</li>
+</ul>
+
+<h3 id="enemigos">Enemigos: herida y horror</h3>
+<p>Los nodos <b>Enemigo</b> y <b>Enemigo único</b> usan tus fondos <code>Enemigo_General</code> y <code>E_Unico</code>. El único añade la estrella delante del nombre (<code>[unico]{titulo}</code>) y la línea de <b>Subtítulo</b>.</p>
+<ul>
+  <li>En los datos de la carta, <b>Herida</b> y <b>Horror</b> son el número de iconos (0, 1, 2, 3…). Con 0 no se pone ninguno.</li>
+  <li>Las capas «Herida» (<code>Herida.tiff</code>) y «Horror» (<code>horror.tif</code>) tienen la caja del <b>primer icono</b>, el más cercano al icono de conjunto. Muévela para cambiar dónde empieza la fila.</li>
+  <li><b>Paso X / Paso Y</b>: desplazamiento de cada icono siguiente respecto al anterior. Por defecto herida −43 / −14 (hacia la izquierda y un poco hacia arriba, siguiendo la curva) y horror +46 / −14. Con los dos a 0 los iconos se ponen en fila con «Separación».</li>
+  <li>Repetir, Paso X y Paso Y aceptan <code>{campo}</code>: si una carta concreta necesita otra colocación, pon p. ej. <code>{paso_herida}</code> en la capa y el valor en esa carta.</li>
+  <li>Las cifras (<code>{combate}</code>, <code>{vida}</code>, <code>{evitar}</code>) van en Bolton, color crema con contorno oscuro, como en tu PDF.</li>
+</ul>
+
+<h2 id="texto">6. Texto: negrita, símbolos y fuentes</h2>
+<table>
+  <tr><th>Escribe</th><th>Resultado</th></tr>
+  <tr><td><code>**Revelación**</code></td><td><b>Revelación</b> (negrita)</td></tr>
+  <tr><td><code>*Sectario*</code></td><td><i>Sectario</i> (cursiva)</td></tr>
+  <tr><td><code>[voluntad]</code> <code>[accion]</code> <code>[reaccion]</code> …</td><td>Símbolo de la fuente de iconos en la misma línea</td></tr>
+  <tr><td><code>[rombo:combate]</code></td><td>El rombo de color de la habilidad, dentro de la frase (v0.65). Vale con voluntad, intelecto, combate, agilidad y comodin</td></tr>
+  <tr><td><code>[hab:combate]</code></td><td>El mismo rombo, centrado y solo en su línea</td></tr>
+  <tr><td><code>[img:Craneo]</code></td><td>Una pieza pequeña dentro del texto</td></tr>
+  <tr><td><code>[f=Teutonic]texto[/f]</code></td><td>Otra fuente dentro de la misma línea</td></tr>
+  <tr><td><code>[c=#7a2a1c]texto[/c]</code></td><td>Otro color</td></tr>
+  <tr><td><code>[t=1.2]texto[/t]</code></td><td>Otro tamaño (1.2 = 120 %)</td></tr>
+  <tr><td>Línea que empieza por <code>&gt;</code></td><td>Texto de ambientación (cursiva centrada)</td></tr>
+  <tr><td>Línea que empieza por <code>-- </code></td><td>Viñeta con el bolo (el rombo de las listas de las cartas originales). Desde la v0.32 es la misma en todas las cartas</td></tr>
+  <tr><td><code>[bolo]</code></td><td>El bolo suelto, en cualquier sitio del texto. Es un símbolo de la tipografía «Símbolos»: se puede retocar en <b>Aa Tipos</b></td></tr>
+</table>
+<p>Cada salto de línea es un párrafo. En el panel «Datos», «Iconos y formato» tiene todos los símbolos para insertarlos con un clic.</p>
+<p>Símbolos: voluntad, intelecto, combate, agilidad, comodin, accion, reaccion, libre, porinvestigador, craneo, sectario, tablilla, antiguo, fracaso, bendicion, maldicion, unico, debilidad, guardian, buscador, rebelde, mistico, superviviente, arcano.</p>
+
+<h2 id="numeracion">7. Numeración por bloques (v0.26)</h2>
+<p>Se maneja desde <b>Nodos</b>, con el botón <b>№ Numeración</b> (o sin nada seleccionado) y en el panel de la Referencia. Cada grupo del escenario (Plan y Acto, Lugares, Enemigos…) es un <b>bloque</b>, y cada <b>Colección</b> es otro bloque con todas sus cartas seguidas, aunque sean de tipos distintos. Cada nodo muestra su rango, por ejemplo «nº 24–27».</p>
+<ul>
+  <li><b>Orden</b>: arrastra los bloques o usa ▲▼. La Referencia va siempre la primera. Al añadir o quitar cartas, los bloques siguientes se corren solos.</li>
+  <li><b>Empieza en</b>: escribe un número para fijar el inicio de un bloque (📌). Los siguientes continúan desde ahí. Vacío = sigue al bloque anterior. Una colección que empieza en el 24 con cuatro cartas ocupa del 24 al 27.</li>
+  <li><b>Avisos</b>: ⛔ si dos bloques se pisan y ⚠ si quedan números sin usar. También salen en <b>⚠ Revisar</b>.</li>
+  <li><b>Orden dentro de un bloque</b>: ▲▼ en el panel del grupo o de la Colección, o <b>№ Numerar según la colocación</b>, que sigue el sitio de las cartas en su pestaña: de izquierda a derecha y de arriba abajo; si has separado las cartas en montones, numera cada montón entero. Antes de cambiar nada enseña qué números cambian. En las pestañas es el botón <b>№ Numerar así</b>. Los Planes y Actos siguen siempre sus flechas.</li>
+  <li><b>☰ Lista de todas las cartas</b>: una línea por número, con su posición en la colección, tipo y bloque. Es para consultar; un clic lleva a la carta.</li>
+  <li><b>Número único</b> (<code>{numero}</code>): cada copia ocupa uno; las caras a/b comparten el suyo. «Cifras», en la Referencia, rellena con ceros (3 → 007).</li>
+  <li><b>Número en el conjunto</b> (<code>{posicion}</code>): 1/4, 2/4… dentro de la Colección, en el mismo orden.</li>
+</ul>
+
+<h2 id="cmyk">8. Exportar en CMYK</h2>
+<ol>
+  <li>Pulsa <b>Exportar CMYK</b>. El programa prepara cada cara (los textos se renderizan como máscaras a la resolución elegida: 300 o 600 ppp) y el servidor monta la carta final.</li>
+  <li>Cada capa Imagen se sustituye por el TIFF CMYK original de <code>piezas/</code> con el mismo nombre.</li>
+  <li>El resultado aparece en <code>salida/AAAAMMDD-HHMMSS/</code>: un TIFF CMYK por cara (<code>182-Suenos_de_Rlyeh-a.tif</code>, <code>-b</code> para el reverso) y <code>cartas.pdf</code> con todas las caras, con perfil de salida, caja de corte (TrimBox) y de sangrado (BleedBox).</li>
+</ol>
+<div class="note">Al terminar verás un registro. Si una imagen no tenía TIFF, aparece en «AVISO» y se usó su versión PNG/SVG convertida.</div>
+<h3 id="tinta">Bajar la tinta (v0.50)</h3>
+<p>Con <b>Bajar la tinta a 300 % como máximo</b> marcado (viene así), los puntos que pasan del límite se bajan hasta él: se quita cian, magenta y amarillo y se repone una parte en negro, para que el color casi no cambie. El resto de la carta queda igual. Solo afecta a los archivos exportados: tus TIFF de <code>piezas/</code> no se tocan. Pregunta el límite a tu imprenta y escríbelo ahí; se guarda con el proyecto.</p>
+<h3 id="cambios">Exportar solo lo que ha cambiado (v0.50)</h3>
+<p>El programa recuerda las seis últimas exportaciones. Marca <b>Exportar solo lo que ha cambiado</b>, elige desde cuál y verás la lista de cartas que hay que volver a imprimir y por qué: nueva, texto o diseño, imagen, o solo el número. Si añades una carta, las siguientes cambian de número; puedes dejarlas fuera y seguirán saliendo como pendientes la próxima vez. También dice qué cartas ya no están, para que las retires.</p>
+<ul>
+  <li>La carpeta lleva «cambios» en el nombre y solo contiene esas cartas.</li>
+  <li>Una imagen cuenta como cambiada si su archivo tiene otra fecha u otro tamaño.</li>
+  <li>Guarda el proyecto después de exportar: la lista va dentro de él.</li>
+</ul>
+<p><b>🖨 Prueba</b> es solo para revisar en pantalla o en una impresora doméstica (RGB).</p>
+<h3 id="prueba">🖨 Prueba (v0.38)</h3>
+<p>Pregunta el formato (<b>PNG</b> o <b>PDF</b>) y cómo lo quieres. Los archivos se guardan en <code>salida/prueba-RGB-AAAAMMDD-HHMMSS-proyecto/</code>.</p>
+<ul>
+  <li><b>Cartas sueltas</b>: cada carta en su orientación (planes y actos en horizontal) y con su sangrado. En PNG sale un archivo por cara (<code>-a</code>, <code>-b</code>); en PDF, uno por carta con el reverso en la segunda página. El reverso solo sale si tiene texto; marca <b>Incluir traseras de solo imagen</b> si las quieres todas. Sale una de cada carta; marca <b>Todas las copias</b> si quieres también las repetidas.</li>
+  <li><b>En hojas A4</b>: 9 cartas por hoja a tamaño real, con 1 mm de sangrado y marcas de corte. Detrás de cada hoja de anversos va la de sus reversos, con todas las traseras, colocada para que coincidan al imprimir a doble cara. Los planes y actos van girados. En el margen pone «RGB · NO PARA IMPRESIÓN».</li>
+</ul>
+<div class="note">Al imprimir las hojas elige <b>tamaño real (100 %)</b>, <b>doble cara</b> y <b>girar por el lado largo</b>.</div>
+<p>Sin el servidor, «Exportar CMYK» descarga <code>paquete-impresion.zip</code> y se procesa a mano:</p>
+<pre>python exportar_cmyk.py paquete-impresion.zip --tiff piezas --salida salida --pdf --tinta 300 --bajar-tinta</pre>
+
+<h2 id="tts">8b. Probar en Tabletop Simulator (🎲 TTS, v0.50)</h2>
+<p>Crea el escenario para jugarlo en Tabletop Simulator, con todas las copias y sus traseras. El mazo de Encuentros sale boca abajo; la Referencia, los Planes, los Actos y los Lugares, extendidos; y cada colección, en su propia fila de montones. Las cartas que quitaste del mazo en 🎴 Robar van en un montón aparte.</p>
+<ol>
+  <li>Pulsa <b>🎲 TTS → Crear</b>. Se guarda en <code>salida/tts-fecha-nombre/</code> y, si el juego está en este ordenador, también en sus objetos guardados.</li>
+  <li>En el juego, crea una partida y abre <b>Objects → Saved Objects</b>. Si no aparece, copia el <code>.json</code> y el <code>.png</code> a <code>Documentos\My Games\Tabletop Simulator\Saves\Saved Objects</code>.</li>
+  <li>Las imágenes se leen de <code>salida/</code>: no muevas ni borres esa carpeta.</li>
+  <li>Para jugar con otras personas, sube antes las imágenes desde el juego: <b>Upload → Cloud Manager</b>, la flecha de subir todo, y vuelve a guardar el objeto. Si no, los demás no verán las cartas.</li>
+</ol>
+
+<h2 id="proyectos">9. Guardar y abrir</h2>
+<ul>
+  <li>El proyecto se guarda solo en el navegador mientras trabajas.</li>
+  <li><b>💾 Guardar</b> lo escribe en <code>proyectos/</code> con el nombre escrito en la barra de arriba (si está vacío, lo pregunta). Al terminar sale una ventana que dice <b>Proyecto guardado con éxito</b> y en qué archivo; si algo falla, dice que <b>no se ha guardado</b> y por qué. Si el archivo de tu PC es más nuevo que lo que ves (por ejemplo, porque lo guardaste desde otro navegador), el programa avisa al abrirse, al volver a su ventana y antes de guardar encima (v0.49). <b>Abrir…</b> muestra esa carpeta. El proyecto guarda la configuración y los nombres de las piezas, no las imágenes.</li>
+  <li><b>Ejemplo</b> carga el proyecto de ejemplo con el tipo TRAICIÓN.</li>
+  <li><b>Copias de seguridad automáticas</b>: con el programa abierto desde <b>Iniciar</b>, cada 3 minutos (solo si hay cambios) y al cerrar la pestaña se guarda una copia en <code>proyectos/copias/</code> con el nombre del proyecto y la fecha. Se conservan las 30 últimas de cada proyecto. Para recuperar una: <b>📂 Abrir → Copias de seguridad…</b></li>
+</ul>
+<h3 id="copia">🗄 Copia completa, para guardar fuera del ordenador (v0.65)</h3>
+<p>Las copias automáticas están en este mismo ordenador y no llevan las imágenes. <b>🗄 Copia</b> hace un solo archivo <code>.zip</code> con el proyecto que tienes en pantalla, sus imágenes, tus fuentes y las plantillas. Queda en <code>salida/</code>: cópialo a un USB o a la nube.</p>
+<ul>
+  <li>Puedes guardar <b>solo las imágenes de este proyecto</b> o <b>toda la carpeta de piezas</b>. La ventana dice cuánto ocupa cada opción. El programa comprueba el archivo al terminar y avisa si falta alguna imagen.</li>
+  <li>El programa en sí no va dentro. En un ordenador nuevo, instala primero Arkham-Nodos y recupera después la copia.</li>
+  <li>Las fuentes con licencia, como Arno Pro, van dentro: guarda el archivo para ti.</li>
+  <li><b>Recuperar</b>: <b>📂 Abrir → Recuperar una copia completa…</b> Antes de tocar nada dice qué archivos faltan y cuáles son distintos de los que tienes. Si alguno es distinto, eliges si dejas los tuyos o pones los de la copia; los tuyos se guardan aparte, en <code>salida/antes-de-recuperar-…</code>. Si ya tienes otro proyecto con ese nombre, no se toca: el recuperado se guarda como «(recuperado…)».</li>
+</ul>
+<h3 id="comparar">⇄ Comparar dos versiones (v0.65)</h3>
+<p>Elige <b>Antes</b> y <b>Después</b>: lo que tienes abierto, otro proyecto, una copia de seguridad u otro archivo. Salen las cartas que cambian, con lo quitado tachado y lo nuevo marcado, las nuevas, las quitadas, los textos de la guía, los caminos entre lugares y las plantillas con otro diseño. <b>Ver las dos cartas</b> las enseña juntas. Las que solo cambian de número van aparte. Comparar no cambia ninguno de los dos proyectos.</p>
+
+<h2 id="hoja">9b. Hoja, importar y revisar</h2>
+<h3>▦ Hoja</h3>
+<p>Muestra todas las cartas del escenario en miniatura con su número (y ×2, ×3 si llevan copias), en el orden de la numeración. Puedes ver el anverso, el reverso o las dos caras y cambiar el tamaño con − / +. Doble clic en una carta la abre en su editor.</p>
+<p><b>🖨 PDF de prueba</b> abre la impresión con 9 cartas por hoja A4 a tamaño real, con línea de corte y su número debajo. Elige «Guardar como PDF» en el diálogo. Es una prueba en RGB; para imprenta usa <b>Exportar CMYK</b>.</p>
+<h3>⇪ Importar</h3>
+<p>Crea cartas desde un Excel (<code>.xlsx</code>, primera hoja) o un CSV. Una carta por fila; la primera fila lleva los nombres de las columnas:</p>
+<ul>
+  <li><b>tipo</b> (obligatorio): Traición, Enemigo, Enemigo único, Debilidad, Plan, Acto, Lugar, Carta de Historia, Plan a carta completa o Acto a carta completa. En un Lugar, si hay columna <b>subtitulo</b>, el subtítulo se activa solo.</li>
+  <li><b>titulo</b> (obligatorio), <b>texto</b>, <b>rasgos</b>, <b>ambientacion</b>, <b>coleccion</b> (se crea si no existe) y <b>copias</b>.</li>
+  <li>Cualquier otro dato con el nombre de su campo: <code>combate</code>, <code>vida</code>, <code>evitar</code>, <code>herida</code>, <code>horror</code>, <code>victoria</code>, <code>pistas</code>, <code>velo</code>, <code>perdicion</code>, <code>umbral</code>…</li>
+</ul>
+<p>En el texto valen las mismas marcas que en el programa (<code>**negrita**</code>, símbolos…). Si ya hay una carta con el mismo tipo y título, se actualizan sus datos en lugar de duplicarla, así puedes corregir el Excel e importarlo otra vez. El botón <b>Descargar plantilla</b> da un CSV de ejemplo que abre Excel.</p>
+<p><b>⇩ Exportar textos a Excel</b> (en la misma ventana de Importar) guarda todas las cartas en un <code>.xlsx</code> con estas mismas columnas. Corrígelo en Excel e impórtalo de nuevo: cada fila vuelve a su carta (mismo tipo, título y colección). Una celda vacía no borra el dato que ya tenga la carta.</p>
+<h3>🗺 PDF del mapa de lugares</h3>
+<p>En la pestaña <b>Lugares</b>, el botón <b>🗺 PDF del mapa</b> crea una hoja de ayuda para colocar las cartas al jugar, con la colocación y las flechas de la pestaña. Por defecto usa los lugares <b>sin revelar</b> (se puede elegir «Revelados»). Página 1: A4 apaisado con las miniaturas y las flechas. Página 2: el mapa a tamaño de carta (63,5 × 88,9 mm, con línea de corte), solo con los símbolos, los nombres (opcional) y las flechas; si el mapa es más ancho que alto se gira para aprovechar la carta. Se abre la impresión: elige «Guardar como PDF» y escala 100 %.</p>
+<h3>🔍 Buscar</h3>
+<p>El cuadro de la derecha de las pestañas busca en todas las cartas por título, rasgos o cualquier texto (sin importar acentos). Clic o <kbd>Intro</kbd>: va a la pestaña de la carta y la selecciona; ✎ o <kbd>Ctrl</kbd>+<kbd>Intro</kbd>: la abre en su editor. <kbd>Esc</kbd> borra la búsqueda.</p>
+<h3>Duplicar y exportar una colección</h3>
+<p><b>⧉ Duplicar</b> (panel de la carta o <kbd>Ctrl</kbd>+<kbd>D</kbd>, también en las pestañas) crea otra carta igual con «(copia)» en el título. En el panel de una Colección, <b>⧉ Duplicar colección</b> la copia entera con sus nodos de grupo y sus cartas; <b>▦ Hoja de la colección</b> y <b>⇩ CMYK de la colección</b> enseñan o exportan solo sus cartas (la carpeta de <code>salida/</code> lleva su nombre). En la Hoja y al pulsar Exportar CMYK también puedes elegir: todo el escenario, solo el escenario (sin colección) o una colección.</p>
+<h3>⚠ Revisar</h3>
+<p>La ventana tiene cinco hojas: Cartas, Textos de juego, Guía, Imprenta e Inglés.</p>
+<h4>Cartas</h4>
+<p>Repasa todas las cartas y lista, por carta: ⛔ textos que no caben ni al tamaño mínimo, piezas que no están en <code>piezas/</code>, números repetidos y cartas que no cuentan en ninguna Referencia; ⚠ cartas sin ilustración o marco; ℹ cartas de encuentro sin colección y títulos provisionales. Doble clic en una carta de la lista para abrirla.</p>
+
+<h4>Textos de juego (v0.32)</h4>
+<p>Repasa los textos que has escrito y avisa de:</p>
+<ul>
+  <li>Términos escritos de otra manera que en <b>✎ Tu lista de términos</b>. La lista inicial sigue el <i>Grimorio de Arkham</i> (2026) y la <i>Referencia de reglas</i> (2016) en español: cámbiala a tu gusto. Si ya tienes una lista guardada, el programa usa la tuya; con <b>Lista inicial</b> puedes ver la que trae. Una línea por término: <code>Cazador = hunter, cazadora</code> (primero la forma buena, detrás del «=» las malas). Se guarda en <code>listas/terminos.txt</code> y vale para todos tus proyectos.</li>
+  <li>Iconos que faltan («prueba de voluntad» sin <code>[voluntad]</code>) o que no existen (<code>[volutad]</code>), y negritas sin cerrar.</li>
+  <li>Cartas mencionadas que no existen en el escenario y nombres propios escritos de dos maneras. Con <b>Está bien</b>, el nombre se apunta en tu lista y no vuelve a avisar.</li>
+</ul>
+<p><b>Corregir</b> cambia solo ese texto; se deshace con Ctrl+Z.</p>
+<h4>Guía (v0.50)</h4>
+<p>Compara los textos de la pestaña 📖 Guía con las cartas y avisa de:</p>
+<ul>
+  <li>Nombres que no existen o que se parecen a una carta (con <b>Corregir</b>).</li>
+  <li>Copias, número de cartas de cada colección, números de colección (69 a 80, 16/27…) y número de Plan o Acto que no coinciden.</li>
+  <li>Resoluciones a las que se manda y que no están en la guía, iconos que no existen e imágenes que faltan.</li>
+</ul>
+<p><b>Ir</b> abre ese apartado en la Guía. <b>Está bien</b> apunta el nombre en tu lista y no vuelve a avisar.</p>
+<h4>Imprenta (v0.32)</h4>
+<p><b>Medir ahora</b> prepara las cartas igual que al exportar en CMYK y mide dos cosas: la tinta total (C+M+Y+K) y la resolución con la que se imprime cada imagen. Tarda casi lo mismo que una exportación. Los límites, 300 % y 250 ppp, se cambian ahí mismo y se guardan con el proyecto. <b>Medir no cambia nada.</b> Al exportar, la tinta se baja sola hasta el límite (<a href="#tinta">ver</a>). En «Ver dónde» sale en rojo la zona con demasiada tinta.</p>
+<h3 id="resumen">📊 Resumen (v0.32)</h3>
+<p>Cuántas cartas hay de cada tipo, con copias, y las medias, mínimos, máximos y totales de combate, vida, evitar, daño, horror, velo y pistas. Elige si cuenta todo el escenario o una colección y el número de investigadores, que multiplica los valores con <code>[porinvestigador]</code>.</p>
+<h3 id="idiomas">Escenario en dos idiomas (v0.34)</h3>
+<p>Una sola maquetación con los textos en español y en inglés. Los botones <b>ES | EN</b> de arriba cambian el idioma del programa (menús, paneles y ventanas, desde la v0.58) y también lo que ves, lo que escribes y lo que sale en Hoja, PNG, Prueba y Exportar. El programa recuerda el último que elegiste.</p>
+<p>Un proyecto sin nada traducido se ve y se exporta entero en español aunque el programa esté en inglés.</p>
+<ul>
+  <li><b>Ojo:</b> con <b>EN</b> activo, lo que escribas en una carta se guarda como su texto en inglés; encima de cada casilla sigue a la vista el español. Imágenes, números, capas y copias son los mismos en los dos idiomas.</li>
+  <li>«Traición», «Lugar», «Victoria 1.», «Fácil / Normal» y otros textos fijos se traducen solos. Lo que falte por traducir sale en español.</li>
+  <li><b>⚠ Revisar → Inglés</b>: qué textos faltan y cuáles has cambiado en español después de traducirlos. <b>⇩ Excel para traducir</b> da una columna <code>_en</code> junto a cada texto; rellénala y vuelve a cargar el archivo con <b>⇪ Importar</b>. No cambies los títulos en español: por ellos se reconoce cada carta.</li>
+  <li>Al <b>Exportar CMYK</b> puedes elegir español, inglés o los dos (dos carpetas; la de inglés lleva «EN» en el nombre).</li>
+  <li>El inglés puede ocupar más o menos: con EN activo, pasa <b>⚠ Revisar → Cartas</b> para ver si todo cabe.</li>
+</ul>
+<h3 id="robar">🎴 Robar cartas de prueba (v0.33)</h3>
+<p>Baraja el mazo de Encuentros (Enemigos y Traiciones, con todas sus copias) y roba en pantalla.</p>
+<ul>
+  <li><b>Robar 1</b>, un clic en el mazo o la <kbd>barra espaciadora</kbd>: una carta. <b>Fase de Mitos</b>: una por investigador.</li>
+  <li>Al robar otra vez, las Traiciones pasan solas al descarte y los Enemigos se quedan en juego. Con los botones de cada carta la mueves donde quieras. Si el mazo se acaba, se baraja el descarte.</li>
+  <li><b>Qué cartas van en el mazo</b>: quita las que se ponen aparte al preparar. Se recuerda en el proyecto; la partida no se guarda.</li>
+  <li>Arriba eliges todo el escenario o una colección. <kbd>Esc</kbd> cierra.</li>
+  <li><b>📝</b> apunta una nota en esa carta sin salir de la partida (v0.50).</li>
+</ul>
+<h3 id="bolsa">☠ Bolsa del caos (v0.65)</h3>
+<p>Calcula la probabilidad de pasar cada prueba del escenario en cada dificultad. Es un cálculo exacto, no tiradas al azar.</p>
+<ul>
+  <li><b>La bolsa</b> es la que está escrita en tu Guía; si no hay, la del reglamento. Con <b>+</b> y <b>−</b> pruebas otras fichas sin cambiar la Guía, y <b>↺</b> vuelve a la de partida.</li>
+  <li><b>Lo que vale cada símbolo</b> sale de la carta de Referencia. Si depende de algo («X es…»), lleva un ⚠ y tienes que poner tú el número. «Saca otra» es para las fichas que obligan a sacar otra más.</li>
+  <li><b>El investigador</b>: pon sus habilidades y, en <b>Suma</b>, los iconos y cartas que añade a cada prueba.</li>
+  <li><b>Las pruebas</b> se leen de los textos escritos como <code>[voluntad] (3)</code>, del combate y evitar de los Enemigos y del velo de los Lugares. Un clic en el nombre abre la carta. Las que no llevan ese formato no salen.</li>
+  <li>Los efectos de «Si fallas…» no entran en el cálculo. Lo que cambies se guarda con el proyecto y no se imprime.</li>
+</ul>
+<h2 id="notas">9b bis. Notas de partida (📝 Notas, v0.50)</h2>
+<p>Mientras pruebas el escenario, apunta en cada carta qué le pasa: <b>Demasiado fuerte</b>, <b>Demasiado débil</b>, <b>No se entiende</b>, <b>Errata</b> u <b>Otra</b>, con un texto si quieres. Se hace en el panel derecho de la carta o en 🎴 Robar.</p>
+<ul>
+  <li><b>📝 Notas</b>, arriba, enseña todo lo pendiente, con un botón para abrir cada carta. También puedes apuntar algo para todo el escenario y copiar la lista como texto.</li>
+  <li>Marca la casilla cuando la resuelvas. Las cartas con notas pendientes llevan 📝 en sus pestañas.</li>
+  <li>Las notas se guardan con el proyecto y no se imprimen. Al duplicar una carta, la copia sale sin notas.</li>
+</ul>
+<h2 id="tipografias">9c. Editor de tipografías (Aa Tipos)</h2>
+<p>Para diseñar vuestras propias fuentes y símbolos. Botón <b>Aa Tipos</b> de la barra de arriba.</p>
+<ul>
+  <li><b>＋ Nueva</b>: pon el nombre de la familia; es el que saldrá luego en «Fuente» de las capas de texto. <b>⧉ Duplicar</b> sirve para hacer la negrita o la cursiva de la misma familia (cambia peso o estilo).</li>
+  <li>A la izquierda, las medidas (mayúsculas, altura x, ascendente, descendente, espacio; 1000 unidades = el cuerpo) y la lista de letras. Las grises están vacías. <b>＋ Carácter</b> añade otros signos.</li>
+  <li><b>✒ Pluma</b> (P): clic = punto de esquina; clic y arrastrar = punto curvo; clic en el primer punto (borde rojo) = cerrar el contorno. Con la pluma, un clic sobre un tramo añade un punto.</li>
+  <li><b>▸ Seleccionar</b> (V): arrastra puntos, asas o contornos enteros; arrastra en vacío para seleccionar varios; doble clic en un punto = esquina ↔ curvo; Alt mientras arrastras un asa = la separa de la otra.</li>
+  <li>Huecos (o, a, e, B…): dibuja otro contorno dentro; el programa lo vacía solo.</li>
+  <li><b>⇪ SVG</b> / <b>📋 Pegar SVG</b> (o Ctrl+V con el código copiado de Illustrator o Inkscape): importa las formas con relleno y las ajusta a la altura de mayúsculas.</li>
+  <li><b>🖼 Calco</b>: una imagen de fondo (un boceto escaneado) para dibujar encima; se ajusta posición, altura y opacidad en el panel derecho.</li>
+  <li><b>📂 Abrir fuente</b>: abre una fuente .otf/.ttf entera (de <code>fuentes/</code> o de otro sitio) con todas sus letras y medidas para modificarla. Se guarda como una familia tuya nueva; la original no se toca. Para usar una fuente tal cual no hace falta el editor: cópiala en <code>fuentes/</code> y pulsa <b>⟳ Carpetas</b>.</li>
+  <li><b>⇪ Letras de otra fuente</b>: copia las letras de un .ttf/.otf como punto de partida. Solo con fuentes cuya licencia lo permita (OFL, como Crimson Pro o Teutonic). Arno Pro no.</li>
+  <li>Espaciado: línea azul = ancho de la letra (se arrastra), o los campos Ancho y Margen izq./dcho.</li>
+  <li><b>＋ Símbolo</b>: un icono propio con nombre. En el texto de las cartas se escribe <code>[nombre]</code>, como los iconos de AH LCG, y aparece en la tira de símbolos.</li>
+  <li>Abajo, una línea de prueba con la fuente tal como va; las letras grises aún no están dibujadas (clic para ir a ellas).</li>
+  <li><b>💾 Guardar e instalar</b> (Ctrl+S): crea <code>fuentes/&lt;Familia-Estilo&gt;.otf</code>, la añade a <code>fuentes.json</code> y la deja lista en las capas al momento. El dibujo editable se guarda en <code>fuentes/propias/</code>. Si cambias la familia o el peso de una ya guardada, la anterior va a <code>fuentes/propias/papelera/</code>.</li>
+</ul>
+<p>Para un trabajo más profesional (kerning, ligaduras, muchas más herramientas) está el enlace <b>↗ Glyphr Studio</b> (<a href="https://www.glyphrstudio.com/" target="_blank">glyphrstudio.com</a>), gratis y en el navegador. Exporta un .otf: cópialo en <code>fuentes/</code> y pulsa <b>⟳ Carpetas</b>.</p>
+<p class="suave">Aún no hay kerning (ajuste entre parejas como «AV»), ni ligaduras. Usa opentype.js (licencia MIT).</p>
+
+<h2 id="registro">9d. Hoja de registro de campaña (pestaña 📜 Registro)</h2>
+<p>Una hoja A4 genérica para apuntar la campaña, como las de las cajas oficiales. Se guarda con el proyecto.</p>
+<ul>
+  <li>A la derecha: título fijo, nombre de la campaña (si lo dejas vacío sale una línea para escribirlo a mano), fuentes, color de la tinta «a mano», papel envejecido o blanco (para ahorrar tinta), margen e imagen de fondo (una pieza).</li>
+  <li><b>Secciones</b>: Investigadores (tabla con columnas y filas editables; escribe textos en «izq./dcha.» para dividir una fila como TRAUMAS), Diario de notas (cuaderno de líneas con anillas), Escenarios (una línea por escenario; <code>#</code> = encabezado sin casilla, <code>&gt;</code> = sangrado), Caja de texto (para lo que quieras apuntar aparte) y Bolsa del caos (una sola línea con las fichas y su cantidad; iconos <code>[craneo] [sectario] [tablilla] [antiguo] [fracaso] [signo]</code>).</li>
+  <li>Cada sección tiene página, ancho (completo o media hoja), columna y alto en mm. Las de media hoja se apilan en su columna. Si algo no cabe, sale un aviso en rojo.</li>
+  <li><b>Con el ratón</b>: pasa por encima de un bloque y arrástralo por el botón <b>✥</b> para moverlo, o por la <b>esquina de abajo a la derecha</b> para agrandarlo o reducirlo (de milímetro en milímetro). Desde entonces queda donde lo dejaste; <b>↺ Colocación automática</b> lo devuelve a su columna.</li>
+  <li><b>↺ Usar plantilla</b>: «Básica» (todo en una página) o «Ampliada» (diario a toda página en la 2ª).</li>
+  <li>Puedes escribir directamente en la hoja (nombres, experiencia, notas…): lo escrito sale en el PDF. Déjalo vacío para imprimir la hoja en blanco. <b>Vaciar lo escrito</b> lo borra.</li>
+  <li><b>🖨 Crear PDF A4</b>: abre la impresión; elige «Guardar como PDF» (tamaño A4, márgenes «Ninguno» y con «Gráficos de fondo» activado si tu navegador lo pregunta).</li>
+</ul>
+
+<h2 id="guia">9d bis. Guía de campaña (pestaña 📖 Guía, v0.35)</h2>
+<p>Hojas A4 con la introducción, la preparación y las resoluciones, con el mismo papel y las mismas fuentes que el Registro. Se guarda con el proyecto.</p>
+<ul>
+  <li>A la derecha están las secciones: <b>Introducción</b> (narración en cursiva), <b>Preparación</b> (puede poner sola la lista de conjuntos de Encuentros con sus iconos), <b>Aviso</b> («¡ALTO! No sigas leyendo…»), <b>Resolución</b> (en un recuadro), <b>Texto</b>, <b>Título de escenario</b> (empieza página, para campañas de varios escenarios) e <b>Imagen</b>. Se añaden, duplican, ordenan y quitan.</li>
+  <li>En el texto valen la negrita, la cursiva y los iconos de las cartas, y además: <code># </code> título pequeño, <code>&gt; </code> narración y <code>-- </code> viñeta. Con espacios delante (<code>&nbsp;&nbsp;-- </code>), la viñeta es de segundo nivel: más adentro y con un rombo (v0.54).</li>
+  <li>El texto pasa solo de columna y de página, sin partir líneas ni dejar un título suelto al final. Un recuadro que cabe entero no se parte.</li>
+  <li>En <b>Aspecto</b>: fuentes, tamaño de letra, una o dos columnas (las guías nuevas empiezan con dos desde la v0.46), margen, papel e imagen de fondo. Desde la v0.45, también el color de los títulos (azul verdoso de serie), la línea que llevan debajo, y el tamaño del número de página y el color de su círculo.</li>
+  <li><b>Icono de una colección</b> (v0.45): escribe <code>[col:El faro]</code> con el nombre de la colección, o púlsalo en «Iconos y formato». <code>[col:escenario]</code> pone el del escenario, y <code>[img:Nombre de la pieza]</code> cualquier imagen de tus piezas.</li>
+  <li><b>Cajas de imagen</b> (v0.45): imágenes sueltas en cualquier punto de la hoja. Se arrastran, también a otra página, y se deforman con los 8 puntos (con Mayús, las esquinas guardan la proporción). El marco puede ser rectangular o circular, con los bordes difuminados, y la imagen puede ir detrás o delante del texto. Cada caja pertenece a una página: si el texto crece y cambia de página, la caja no se mueve con él.</li>
+  <li><b>Color de cada titular</b> (v0.52): el cuadro de color junto al campo del título cambia solo ese titular; <b>↺</b> le devuelve el de serie. El aviso, las resoluciones y los textos que van con ellas salen en marrón, y los demás en azul verdoso. Los dos colores de serie se cambian en <b>Aspecto</b>.</li>
+  <li><b>Fondo de las resoluciones</b> (v0.45): en cada resolución, <b>Fondo de color</b> con su transparencia; «Igual en todas» lo copia a las demás.</li>
+  <li><b>Salto de página delante de un título</b> (v0.43): pasa el ratón por el título en la hoja y pulsa <b>+ Salto de página</b>; con otro clic se quita. También está como casilla al abrir cada sección. Vale para los títulos de las secciones y para los títulos pequeños (<code># </code>) de dentro del texto; en estos se guarda como una línea con <code>---</code>, que también puedes escribir tú en cualquier punto del texto.</li>
+  <li><b>🗺 Incluir el mapa de lugares</b> (v0.41): añade una hoja A4 con las cartas de Lugar y sus flechas, tal como están en la pestaña <b>Lugares</b>, y la mantiene al día. Se coloca antes del aviso y de las resoluciones. En la hoja, arrastra el mapa para moverlo; tira de una esquina, o usa la rueda del ratón con el mapa marcado, para cambiar su tamaño. En su sección eliges lugares sin revelar o revelados, puedes girarlo 90°, en <b>Lugares que salen</b> (v0.44) quitas los que no quieras en ese mapa, y <b>⤢ Centrar y ajustar</b> lo devuelve a su sitio.</li>
+  <li>Con <b>EN</b> activo escribes la guía en inglés; «Introducción», «Preparación» y «Resolución 1» se traducen solos.</li>
+  <li><b>Rótulo y logotipo</b> (v0.63): si el escenario tiene <b>Portada</b> con rótulo, la guía A4 lo lleva encima del título, con el tablón y las letras colocados igual que en la portada; y al final, el logotipo con la asociación y el contacto de la contraportada. En el panel de la guía, <b>Rótulo de la portada</b> y <b>Logotipo y contacto al final</b> los quitan o cambian su tamaño. El logotipo va abajo en la última página; si no hay sitio, en una página nueva.</li>
+  <li><b>🖨 Crear PDF A4</b>: en la ventana de impresión elige «Guardar como PDF». Las secciones sin texto no salen.</li>
+</ul>
+<h3 id="guiacarta">La guía en tamaño carta (v0.53)</h3>
+<p>Arriba del panel de la Guía hay dos botones: <b>Guía A4</b> y <b>Tamaño carta</b>. El texto y los colores son los mismos en las dos. Las cajas de imagen, el mapa, la letra, las columnas y los saltos de la A4 no cambian: al volver a A4 está todo como lo dejaste.</p>
+<ul>
+  <li><b>Cuántas cartas ocupa</b>: el recuadro lo dice con la letra que tienes y con otras. Pulsa un número para usar esa letra.</li>
+  <li><b>Apartados que entran</b>: desmarca los que no quieras en las cartas, por ejemplo todo el modo épico. En la A4 siguen saliendo.</li>
+  <li>Las cajas de imagen no salen. El mapa sale solo con los iconos y los nombres. Un apartado de tipo Imagen sale reducido; si lo prefieres, escribe en él un texto o una tabla para las cartas.</li>
+  <li><b>Tablas</b>: líneas como <code>| Se mueve 2 veces | 1 |</code>. La primera es la cabecera. Valen también en la A4.</li>
+  <li><b>Caras nuevas</b>: el aviso y cada resolución empiezan en otra cara. Se cambia con «+ Salto de página» sobre el título, sin tocar los saltos de la A4.</li>
+  <li><b>Con la Portada</b> (pestaña Otras) forma un cuadernillo: la portada es la primera cara, la guía empieza en su reverso y la contraportada es la última cara. Si sobra una cara, queda en blanco antes de la contraportada.</li>
+  <li><b>Fondo de las cartas</b> (v0.54), en <b>Aspecto</b>: el mismo papel de la A4 o <b>Cielo estrellado y pergamino</b>. También vale cualquier pieza tuya. No cambia cuántas cartas ocupa, ni la guía A4.</li>
+  <li><b>⇩ Exportar en CMYK</b>: solo el cuadernillo, a doble cara y con sangrado. El texto negro lleva solo tinta negra. En <b>Exportar CMYK</b> y en <b>🖨 Prueba</b>, la casilla «La guía en tamaño carta, delante» lo pone antes de las cartas del escenario, sin número.</li>
+  <li><b>🖨 PDF para leer</b>: páginas de 63,5 × 88,9 mm sin sangrado, para leerla en pantalla o enseñarla.</li>
+</ul>
+<h2 id="investigador">9e. Marcos y cartas de investigador</h2>
+<p>Los marcos que trae el programa son dibujos propios y están en <code>piezas/Marco_Tipo/PROPIOS</code>. Si pones en <code>piezas/Marco_Tipo/CAP01</code> otros marcos con los nombres de abajo (<code>agenda</code>, <code>act</code>, <code>treachery</code>…), aparece un botón para cambiar entre los dos juegos. El programa no los incluye. Todas las cartas usan un lienzo de <b>822 x 1122 px</b> (carta de 750 x 1050 = 63,5 x 88,9 mm + 3 mm de sangrado); Plan, Acto e Investigador en horizontal (1122 x 822).</p>
+<ul>
+  <li><b>Escenario</b>: Referencia = <code>scenario</code>; Plan = <code>agenda</code> / <code>agenda_back</code>; Acto = <code>act</code> / <code>act_back</code>; Enemigo = <code>enemy</code>; Enemigo único = <code>enemy_subtitle</code>; Traición = <code>treachery</code>. <b>Lugar</b>: sin revelar = <code>location_back</code>, revelado = <code>location</code>. Traseras: <code>encounter</code> (encuentros) y <code>player</code> (jugador).</li>
+  <li>Los proyectos anteriores se pasan solos a las plantillas nuevas al abrirlos (la maquetación anterior de cada tipo queda guardada dentro del proyecto, en <code>tiposAntiguos</code>). Las cartas con maquetación propia la conservan: pulsa «↺ Volver a la del tipo» en ellas.</li>
+  <li><b>Pestaña Investigador</b>: en la cinta hay un botón por clase, con su símbolo (<b>Guardián, Buscador, Místico, Rebelde, Superviviente, Neutral</b>). Al pulsar uno se elige la carta de esa clase: <b>Investigador</b> (personaje, horizontal, anverso y reverso), <b>Apoyo</b>, <b>Apoyo único</b> (con ★ y subtítulo: plantilla <code>asset_&lt;clase&gt;_subtitle</code>), <b>Evento</b> y <b>Habilidad</b>; abajo están también las debilidades, que se guardan en la pestaña <b>Debilidad</b>. «← Cambiar de clase» vuelve atrás.</li>
+  <li><b>Desplegables de piezas en el panel de la carta</b>: «Ilustración» solo muestra las imágenes de <code>piezas/Imagenes</code>. El <b>marco</b> (pieza con hueco) ya no se puede cambiar, porque los textos están colocados para ese marco; solo en la pestaña <b>Investigador</b> (por ejemplo, anverso de un tipo y reverso paralelo). El <b>Reverso (trasera)</b> sí se puede cambiar en todas las cartas de una cara: por defecto, la trasera de jugador en las cartas de jugador y la de encuentros en las de escenario; se elige entre las traseras de la raíz de <code>Marco_Tipo/CAP01</code>.</li>
+  <li><b>Reverso de Historia</b>: en el panel de cualquier carta de una cara (Traición, Enemigo, Debilidad, Apoyo…), «Tipo de reverso» = <b>Historia</b> cambia la trasera por una carta de Historia (marco <code>story_</code>; en las cartas de jugador, el de su clase, p. ej. <code>story_guardian</code>) con su propio <b>Título (reverso)</b> y <b>Texto (reverso)</b>. La carta pasa a numerarse a/b (12a / 12b) y se exporta con las dos caras. En «✎ Editar esta carta» el reverso de Historia se puede retocar solo para esa carta. Volver a «Trasera» recupera la trasera normal.</li>
+  <li><b>Pestaña Debilidad</b> (antes «Otros»): en la cinta hay un botón por tipo: <b>Traición</b>, <b>Apoyo</b>, <b>Apoyo único</b> (<code>asset_weakness_subtitle</code>), <b>Evento</b>, <b>Habilidad</b> y <b>Enemigo</b>. Las debilidades que ya tenías en Investigador se pasan solas.</li>
+  <li><b>Clase</b> (Guardián, Buscador, Rebelde, Místico, Superviviente, Neutral, Multiclase): elige sola el marco (<code>asset_guardian</code>, <code>event_seeker</code>, <code>skill_rogue</code>, <code>investigator_mystic</code>…), el círculo de coste y el color de las cajas de iconos. En el campo Marco puedes elegir otro a mano; «— según la clase —» vuelve al automático. Si pones subtítulo en un Apoyo, usa el marco <code>_subtitle</code>. Variante «Paralelo» en el Investigador usa <code>investigator_parallel_…</code>.</li>
+  <li><b>Nivel</b>: 0 a 5 (puntos del círculo de coste) o vacío = sin nivel. <b>Iconos de habilidad</b>: escribe las palabras separadas por espacios, p. ej. <code>voluntad combate comodín</code> (hasta 5 cajas). <b>Ranura</b> y <b>segunda ranura</b>: mano, dos manos, arcano, aliado, cuerpo, accesorio, tarot… <b>Salud</b> y <b>cordura</b> en un Apoyo: si las rellenas salen el corazón y el cerebro (aliados).</li>
+  <li><b>Único</b>: «Sí (único)» pone la estrella delante del nombre.</li>
+  <li><b>Elegir los marcos</b>: el botón <b>Marcos</b> solo sale si has añadido otro juego de marcos. Cambia de golpe todas las cartas del proyecto, en pantalla y al exportar, y no toca ni las plantillas ni los textos.</li>
+  <li><b>Capítulo 1 o Capítulo 2</b> (v0.70): con los marcos propios, al lado sale <b>Capítulo 1 | Capítulo 2</b>. En el Capítulo 2 cambian Enemigo, Enemigo único y Habilidad. En los enemigos, el texto acaba en recta, los corazones y cerebros van en fila a los lados del símbolo y la Victoria sale en un rótulo a la derecha, solo en las cartas que la tienen. En Habilidad (v0.71), el símbolo de la clase pasa a la derecha, el nombre va a la izquierda y el texto llega hasta el borde. El programa coloca esas capas solo; las plantillas no cambian. Los demás tipos usan el mismo marco en los dos capítulos. Se guarda con el proyecto.</li>
+  <li><b>Habilidad con marcos propios</b> (v0.71): un marco por clase (<code>habilidad_propio_</code> y la clase), con la media luna del nivel y las cajas de los iconos también propias. El botón de marcos sale además en el Creador de investigadores.</li>
+  <li><b>Apoyo con marcos propios</b> (v0.72): un marco por clase, con y sin subtítulo (<code>apoyo_propio_</code>, la clase y <code>_sub</code>), igual en los dos capítulos. También son propios el círculo de coste con el nivel, el corazón, el cerebro y las ranuras. Apoyo Historia usa los mismos marcos.</li>
+  <li><b>Evento con marcos propios</b> (v0.73): un marco por clase (<code>evento_propio_</code> y la clase), igual en los dos capítulos. Multiclase tiene dos: el normal, para dos clases, y <code>evento_propio_multi_3</code>, para tres, que se elige a mano en el campo Marco. El círculo de coste y las cajas de los iconos son los de Apoyo y Habilidad.</li>
+  <li><b>Debilidades con marcos propios</b> (v0.74): los cinco tipos (<code>debilidad_propio_</code> y <code>traicion</code>, <code>enemigo</code>, <code>apoyo</code>, <code>evento</code> o <code>habilidad</code>), iguales en los dos capítulos. Apoyo, Evento y Habilidad tienen además versión con subtítulo (<code>_sub</code>). La de Enemigo usa <code>debilidad_propio_enemigo_historia</code>, con círculo para el icono; <code>debilidad_propio_enemigo</code>, con triángulo, se elige a mano en el campo Marco. El círculo de coste y las cajas de los iconos también son propios.</li>
+  <li><b>Investigador con marcos propios</b> (v0.75): un marco por clase, con su reverso (<code>investigador_propio_</code>, la clase y <code>_b</code> en el reverso), iguales en los dos capítulos. Los paralelos llevan <code>paralelo_</code> delante de la clase y salen solos al elegir la variante «Paralelo». Multiclase y Especialista usan el de Neutral. En los paralelos, el nombre, el subtítulo y los cuatro atributos se escriben en blanco; si en la plantilla les pones otro color, se respeta el tuyo.</li>
+  <li><b>Referencia y Carta de Escenario con marcos propios</b> (v0.76): dos marcos iguales, <code>referencia_propio</code>, con el hueco para el icono del escenario, y <code>referencia_propio_sin_icono</code>. El primero lo usan la Referencia, en sus dos caras, y «Escenario con icono»; el segundo, la Carta de Escenario de la pestaña «Otras» y el reverso de Historia. Son iguales en los dos capítulos.</li>
+  <li><b>Reversos</b>: las cartas llevan <code>reverso_propio_encuentros</code> y <code>reverso_propio_jugador</code>. No son iguales que los oficiales: si mezclas tus cartas con las del juego, usa fundas opacas. Si añades a <code>piezas/Marco_Tipo/CAP01</code> otros reversos llamados <code>encounter</code> y <code>player</code>, sale un botón para elegir.</li>
+  <li><b>Marcos propios</b> (v0.66; Traición, desde la v0.68; Enemigo y Enemigo único, desde la v0.69): Plan, Acto, Lugar, Traición, Enemigo y Enemigo único usan los marcos de <code>piezas/Marco_Tipo/PROPIOS</code> (<code>plan_propio</code>, <code>plan_propio_b</code> para el reverso, y lo mismo con <code>acto</code> y <code>lugar</code>; en Lugar, el primero es la cara sin revelar; los de una sola cara son <code>traicion_propio</code>, <code>enemigo_propio</code> y <code>enemigo_unico_propio</code>).</li>
+</ul>
+<p class="suave">Las posiciones de textos e iconos de las cartas de investigador están medidas sobre cartas oficiales escaneadas; ajústalas en Maquetación si algo no te cuadra.</p>
+
+<h2 id="otras">9f. Pestaña «Otras»: cartas especiales (v0.24)</h2>
+<p>Cartas que no salen en todos los escenarios. En cada una se elige qué va en el <b>anverso</b> y qué va en el <b>reverso</b>.</p>
+<ul>
+  <li><b>Carta de Escenario</b>: crea la carta predefinida, con texto en las dos caras (marco <code>scenario_no_circle</code>). «Escenario con icono» usa <code>scenario</code>, con el icono del escenario en el círculo.</li>
+  <li><b>Carta de Historia</b> (v0.78): un texto que cuenta algo de la trama, por las dos caras. En <b>Color de los frisos</b> se elige General, Neutral, una de las cinco clases u <b>Otro color</b>, que deja poner el que quieras; cada cara puede llevar el suyo. El marco propio es uno solo (<code>historia_propio</code>), con los frisos transparentes, y el color va debajo; con otro juego de marcos se usa <code>story_</code> y la clase, y «Otro color» solo se ve con el marco propio. El reverso se puede cambiar por una trasera o por cualquier otra cara, y «Historia» sale también en «Elegir anverso y reverso…».</li>
+  <li><b>Plan a carta completa</b> y <b>Acto a carta completa</b> (v0.78): para una ilustración especial que ocupa toda la carta. Llevan su número, que se escribe a mano, la perdición o las pistas en el círculo y la misma ilustración por detrás mientras no elijas otra. Marcos: <code>completa_propio</code> y <code>completa_propio_b</code>, o <code>act_agenda_full_front</code> y <code>act_agenda_full_back</code> de Shoggoth. No entran en la cadena de la pestaña «Plan y Acto».</li>
+  <li><b>Elegir anverso y reverso…</b>: abre una ventana con las dos caras. Anverso: Escenario, Historia, Referencia, Traición, Enemigo, Enemigo único, Lugar, Apoyo, Evento, Habilidad o una Debilidad. Reverso: las mismas, o una trasera de imagen.</li>
+  <li>Las caras se cambian después en el panel de la carta («Anverso: tipo de cara» y «Reverso: tipo de cara»). Cambian juntos el marco y la colocación de los textos. Los textos del reverso son independientes de los del anverso. Si esa cara tenía capas retocadas a mano, se pierden al cambiarla.</li>
+  <li>Textos de la Carta de Escenario: <b>Título</b> (con doble subrayado), <b>Encabezado</b> (centrado, negrita), <b>Nota</b> (centrada, cursiva) y <b>Texto</b>. Una línea que empieza por <code>-- </code> lleva el bolo; una que empieza por <code>[centro]</code> va centrada. Sin título, el texto sube y ocupa su sitio.</li>
+  <li>Numeración: con texto en las dos caras, a/b (5a / 5b); con trasera de imagen, sin letra. Plan, Acto e Investigador no se pueden combinar porque son horizontales.</li>
+  <li id="portada"><b>▣ Portada</b> (v0.53): una por escenario. Tiene título en dos líneas, subtítulo, ilustración, número de investigadores, autor y texto legal. En <b>Rótulo encima del título</b> puedes poner una imagen apaisada, por ejemplo con el nombre del juego; el título baja solo para dejarle sitio. Si la tabla y las letras son dos imágenes, pon las letras en <b>Letras del rótulo</b> (v0.56): cada una es una capa, y en <b>✎ Editar esta carta</b> se mueven y cambian de tamaño por separado. Su reverso es la <b>contraportada</b>: «¡Gracias por jugar!», un texto, el logotipo, el nombre de tu asociación y un contacto. En «Tipo de reverso» puedes cambiarla por una trasera normal. No lleva número ni cuenta entre las cartas del escenario, y sale la primera al exportar.</li>
+  <li>En la portada, el botón <b>📁 Elegir una imagen del ordenador…</b> pone la ilustración, el rótulo o el logotipo sin copiarlos antes en <code>piezas/</code>. La imagen se guarda dentro del proyecto, reducida a 1800 px y en RGB; para imprimir con la máxima calidad, copia el TIFF en <code>piezas/Imagenes</code> y elígelo en la lista.</li>
+</ul>
+
+<h2 id="apoyos">9g. Pestaña «Ap. Historia»: Apoyos Historia (v0.42)</h2>
+<p>Un <b>Apoyo Historia</b> es un personaje o un objeto que se encuentra durante la historia y ayuda a los investigadores. Es un tipo de carta propio, con su plantilla en el Maquetador: lleva el icono de su colección arriba a la derecha y la salud y la cordura en el centro del pie. Las cartas de Apoyo de los mazos de jugador siguen en la pestaña <b>Investigador</b>.</p>
+<ul>
+  <li><b>Personaje no jugador</b>: crea un Apoyo Historia único, con subtítulo, salud y cordura. <b>Objeto</b>: sin subtítulo, salud ni cordura. Los dos salen sin coste, nivel ni iconos; todo se puede cambiar en el panel de la carta. Deja vacía la salud o la cordura para que no se vea.</li>
+  <li><b>Tipo de reverso</b> (en el panel de la carta, grupo del reverso):
+    <ul>
+      <li><b>Trasera de escenario</b> (solo imagen): la carta es de un único escenario. Es la que sale al crearla.</li>
+      <li><b>Trasera de jugador</b> (solo imagen): en una campaña larga, la carta puede formar parte del mazo del jugador en el siguiente escenario.</li>
+      <li><b>Enemigo único</b> o <b>Traición</b>: el apoyo ayuda al principio, pero puede volverse contra los investigadores.</li>
+      <li><b>Historia</b>: al hacer lo que pide la carta se le da la vuelta y cuenta algo de la trama.</li>
+    </ul>
+    Los reversos con texto tienen sus propios campos («Título (reverso)», «Texto (reverso)»…) y la carta se numera con a y b. Mientras no los escribas, el nombre, los rasgos y la ilustración son los del anverso. Si cambias de tipo de reverso, los textos que habías escrito se conservan.</li>
+  <li><b>En el Maquetador</b>: «Apoyo Historia» está en la cinta. En los datos del reverso, <b>▤ Ver los cinco reversos</b> los enseña juntos; los de Enemigo único y Traición usan el diseño de esas dos plantillas.</li>
+  <li><b>Convertir</b>: <b>☻ Convertir en Apoyo Historia</b> y <b>☺ Convertir en Apoyo de jugador</b>, en el panel derecho. Con Mayús + clic eliges varias. Los textos y la colección no cambian.</li>
+  <li><b>Proyectos anteriores</b>: las cartas que estaban en la pestaña «Apoyos» pasan solas a Apoyo Historia al abrir el proyecto, con sus mismos textos y números.</li>
+  <li><b>Excel</b>: en la columna <code>tipo</code>, <code>Apoyo Historia</code> (también se acepta <code>Apoyo de escenario</code>). Columna <code>reverso</code>: el nombre de uno de los cinco tipos.</li>
+</ul>
+
+<h2 id="atajos">10. Atajos de teclado</h2>
+<table>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Deshacer / rehacer</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicar carta, colección o capa</td></tr>
+  <tr><td><kbd>Supr</kbd></td><td>Borrar nodo, cable o capa seleccionada</td></tr>
+  <tr><td>Flechas (+<kbd>Mayús</kbd>)</td><td>Mover la capa 1 px (10 px)</td></tr>
+  <tr><td><kbd>Espacio</kbd> + arrastrar</td><td>Mover el lienzo del grafo</td></tr>
+</table>
+
+
+<h2 id="problemas">11. Problemas frecuentes</h2>
+<ul>
+  <li><b>Aviso naranja arriba</b>: has abierto el HTML sin Iniciar, o faltan librerías de Python (ejecuta «Instalar-librerias»).</li>
+  <li><b>No aparece una pieza</b>: comprueba que está en <code>piezas/</code> y pulsa «⟳ Carpetas».</li>
+  <li><b>Una fuente no se ve</b>: revisa el nombre del archivo en <code>fuentes/fuentes.json</code> y recarga la página.</li>
+  <li><b>El puerto está ocupado</b>: el servidor prueba el siguiente (8766, 8767…); mira la dirección en la ventana negra.</li>
+  <li><b>Windows dice que Python no existe</b>: reinstálalo marcando «Add Python to PATH».</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

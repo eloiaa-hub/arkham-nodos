@@ -1,0 +1,56 @@
+# Arkham-Nodos
+
+Programa para maquetar cartas y escenarios de fans para *Arkham Horror: El juego de cartas*, organizados con nodos.
+
+**Abrir en el navegador:** https://eloiaa-hub.github.io/arkham-nodos/
+
+No hay que instalar nada y tus cartas se guardan en tu navegador. Para exportar en CMYK para imprenta, usa la versión descargable, que abre los mismos proyectos.
+
+> Programa no oficial hecho por fans, gratuito y sin ánimo de lucro. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. *Arkham Horror: El juego de cartas* y sus marcas son de Fantasy Flight Games.
+
+Son tres programas que comparten plantillas, piezas y fuentes:
+
+- **Creador de escenarios**: las cartas, el mapa de lugares, la numeración, el registro y la guía de campaña.
+- **Maquetador de cartas**: el diseño de las plantillas.
+- **Creador de investigadores**: cartas de jugador por clase, con sus niveles.
+
+## Cómo se instala
+
+Solo hace falta para la versión descargable.
+
+1. Instala [Python 3.9 o posterior](https://www.python.org/downloads/). En Windows, marca «Add Python to PATH».
+2. Descarga el programa con **Code → Download ZIP** y descomprímelo. Ocupa unos 470 MB, casi todo en los marcos, que van en CMYK a 600 ppp.
+3. Abre `Instalar-librerias` una sola vez (`.bat` en Windows, `.command` en Mac, `.sh` en Linux).
+4. Abre `Iniciar`, `Iniciar Maquetador` o `Iniciar Investigadores`.
+
+El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu ordenador: no envía nada a internet. El resto está en `manual.html`.
+
+## Qué trae y qué no
+
+- **Trae** marcos y reversos de dibujo propio para todos los tipos de carta, símbolos propios, ilustraciones de ejemplo y fuentes libres.
+- **No trae** las fuentes ni los símbolos del juego. Si tienes Arno Pro o Bolton instaladas en tu ordenador, el programa las usa solo. Si copias `AH_LCG_v3.ttf` en `fuentes/`, usa sus símbolos en los textos. La licencia de lo que añadas es cosa tuya.
+- Los reversos no son iguales que los oficiales: si mezclas tus cartas con las del juego, usa fundas opacas.
+
+## Carpetas
+
+| Ruta | Qué es |
+|---|---|
+| `piezas/` | Marcos, iconos e imágenes. Aquí pones las tuyas |
+| `plantillas/oficiales/` | Las plantillas que trae el programa |
+| `fuentes/` | Tipografías y sus licencias |
+| `codigo/` | El código de la interfaz. Si lo cambias, ejecuta `python herramientas/construir.py` |
+| `app/` y los tres `.html` | Lo que hace `construir.py`. No lo edites a mano |
+| `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
+| `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
+| `index.html` | La portada de la página web |
+| `herramientas/` | Lo que dibuja los símbolos y las piezas sueltas y prepara la web |
+
+`proyectos/` y `salida/` se crean al usar el programa.
+
+## Licencias
+
+- Código, plantillas, símbolos e iconos: [MIT](LICENSE).
+- Marcos y reversos (`piezas/Marco_Tipo/PROPIOS`, y los mismos en `web/piezas`): [CC BY-NC 4.0](piezas/Marco_Tipo/PROPIOS/LICENCIA.txt). Se pueden usar y cambiar citando al autor, sin uso comercial.
+- Ilustraciones de `piezas/Imagenes/Ejemplo`: hechas con inteligencia artificial ([Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), Apache 2.0) para [MakeCard](https://github.com/eloiaa-hub/MakeCard), MIT.
+- Crimson Pro (con una [modificación](fuentes/CAMBIOS-CrimsonPro.txt)) y Teutonic: [SIL Open Font License 1.1](fuentes/).
+- opentype.js: [MIT](app/LICENCIA-opentype.js.txt).

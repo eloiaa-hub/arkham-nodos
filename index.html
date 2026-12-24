@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arkham-Nodos · Cartas y escenarios de fans en el navegador</title>
+<meta name="description" content="Maqueta cartas y escenarios de fans para Arkham Horror: El juego de cartas, en el navegador o en tu ordenador. Gratis y sin ánimo de lucro.">
+<link rel="icon" type="image/png" href="app/icono.png">
+<style>
+@font-face{font-family:"Crimson Pro";src:url(fuentes/CrimsonPro-Regular.ttf)}
+@font-face{font-family:"Crimson Pro";font-weight:700;src:url(fuentes/CrimsonPro-Bold.ttf)}
+@font-face{font-family:Teutonic;src:url(fuentes/Teutonic.ttf)}
+:root{--fondo:#efe6d2;--panel:#faf5e9;--texto:#241f1a;--suave:#64584a;--borde:#d3c5a8;--acento:#7a2433;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--fondo:#171513;--panel:#221f1b;--texto:#ece4d3;--suave:#b3a68f;--borde:#40392f;--acento:#e59aa6;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:19px/1.5 "Crimson Pro",Georgia,serif}
+main{max-width:980px;margin:0 auto;padding:48px 22px 60px}
+h1{font:400 clamp(2.6rem,8vw,4.4rem)/1 Teutonic,serif;margin:0 0 14px}
+h2{font:400 1.9rem/1.1 Teutonic,serif;margin:44px 0 12px}
+h3{font:400 1.5rem/1.1 Teutonic,serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:44em}
+a{color:var(--acento)}
+.programas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin:28px 0}
+.programas a{display:block;background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:20px;color:inherit;text-decoration:none}
+.programas a:hover,.programas a:focus-visible{border-color:var(--acento);outline:none}
+.programas img{width:52px;height:52px;display:block;margin:0 0 12px}
+.programas p{margin:0;color:var(--suave)}
+.suave{color:var(--suave);font-size:.92em}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Arkham-Nodos</h1>
+<p>Crea cartas y escenarios de fans para <i>Arkham Horror: El juego de cartas</i>. Funciona en el navegador, sin instalar nada y sin cuenta. Tus cartas se quedan en tu navegador: no se envían a ningún sitio.</p>
+<div class="programas">
+<a href="arkham-nodos.html"><img src="app/icono.png" alt=""><h3>Creador de escenarios</h3><p>Las cartas del escenario, el mapa de lugares, el registro y la guía de campaña.</p></a>
+<a href="investigadores.html"><img src="app/icono-investigadores.png" alt=""><h3>Creador de investigadores</h3><p>Investigadores y cartas de jugador por clase, con sus niveles.</p></a>
+<a href="maquetador.html"><img src="app/icono-maquetador.png" alt=""><h3>Maquetador de cartas</h3><p>El diseño de las plantillas: capas, medidas y textos.</p></a>
+</div>
+<p class="suave">Ábrelo en un ordenador, mejor con Chrome o Edge. La primera vez descarga unos 25 MB de marcos y fuentes.</p>
+
+<h2>Guarda tus proyectos en un archivo</h2>
+<p>Si borras los datos del navegador, se borran también tus cartas. Pulsa <b>⇩ Descargar</b> de vez en cuando: baja el proyecto entero, con tus imágenes, y puedes abrirlo en otro ordenador.</p>
+
+<h2>Para imprenta: la versión descargable</h2>
+<p>En el navegador puedes sacar PNG y PDF en RGB. Los TIFF y PDF en CMYK, el control de tinta y Tabletop Simulator necesitan la <a href="https://github.com/eloiaa-hub/arkham-nodos#cómo-se-instala">versión descargable</a>, que abre los mismos proyectos.</p>
+
+<h2>Más información</h2>
+<ul>
+<li><a href="manual.html">Manual</a></li>
+<li><a href="https://github.com/eloiaa-hub/arkham-nodos">Código y licencias en GitHub</a>. El código es MIT; los marcos y reversos, CC BY-NC 4.0.</li>
+</ul>
+<p class="suave">Programa no oficial hecho por fans, gratuito y sin ánimo de lucro. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. <i>Arkham Horror: El juego de cartas</i> y sus marcas son de Fantasy Flight Games.</p>
+</main>
+</body>
+</html>
