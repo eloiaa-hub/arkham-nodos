@@ -26,6 +26,11 @@ jobs:
           name: Arkham-Exportador
           path: dist/Arkham-Exportador.exe
       - if: startsWith(github.ref, 'refs/tags/')
-        run: gh release create "$env:GITHUB_REF_NAME" dist/Arkham-Exportador.exe --title "Exportador para Windows" --notes "Abre el ZIP de la página web y exporta en CMYK y a Tabletop Simulator. No hay que instalar nada."
+        shell: bash
+        run: |
+          # Si la versión ya se ha creado a mano en la página de GitHub, solo se le añade el programa.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "Exportador para Windows" --notes "Abre el ZIP de la página web y exporta en CMYK y a Tabletop Simulator. No hay que instalar nada."
+          gh release upload "$GITHUB_REF_NAME" dist/Arkham-Exportador.exe --clobber
         env:
           GH_TOKEN: ${{ github.token }}
