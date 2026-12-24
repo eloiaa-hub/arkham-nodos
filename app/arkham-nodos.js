@@ -95,7 +95,7 @@ async function webConecta() {
   RECURSOS = await r.json(); WEB = true; document.body.classList.add('web'); navigator.storage?.persist?.();
   const pon = (id, texto, titulo) => { const b = $(id); if (texto) b.textContent = texto; b.title = titulo; };
   pon('#btnSave', '', 'Guardar el proyecto en este navegador'); pon('#btnRespaldo', '⇩ Descargar', 'Descarga el proyecto con sus imágenes en un archivo, para guardarlo o abrirlo en otro ordenador');
-  pon('#btnLib', '', 'Añadir imágenes tuyas: se guardan en este navegador'); pon('#btnPack', '', 'Cómo sacar los TIFF y PDF en CMYK');
+  pon('#btnLib', '', 'Añadir imágenes tuyas: se guardan en este navegador'); pon('#btnPack', '', 'Descarga un ZIP con las cartas y los marcos en CMYK para abrirlo con el exportador del PC');
 }
 const guardadoEn = carpeta => WEB ? 'este navegador' : `la carpeta ${carpeta}/`;
 
@@ -126,11 +126,51 @@ async function webDescargar() {
   for (const i of piezasUsadas().filter(i => i.propia)) { const k = Object.keys(ASSET_INFO).find(k => ASSET_INFO[k] === i); o.library[k] ||= { src: await readURL(await (await fetch(ASSETS[k])).blob()), w: i.w, h: i.h }; }
   download(new Blob([JSON.stringify(o)], { type: 'application/json' }), (slug(P.nombre) || 'proyecto') + '.arkham.json'); status('Proyecto descargado');
 }
-function webAvisoCMYK() {
-  const m = modal('Exportar en CMYK', `<p>El navegador trabaja en RGB y no puede crear los TIFF y PDF en CMYK para la imprenta. Eso lo hace la versión descargable, que es el mismo programa:</p>
-    <ol><li><button data-baja>⇩ Descargar este proyecto</button></li><li><a href="${WEB_REPO}#cómo-se-instala" target="_blank">Descarga el programa</a> y ábrelo con <b>Iniciar</b>.</li><li>Abre el proyecto allí y pulsa <b>⇩ Exportar CMYK</b>.</li></ol>
-    <p class="suave">Para PNG o PDF en RGB, usa <b>🖨 Prueba</b>: funciona aquí mismo.</p>`);
-  m.querySelector('[data-baja]').onclick = webDescargar;
+
+// ---------- el ZIP para el exportador del PC (exportador.py): el paquete de impresión, los TIFF que usa y, si se pide, las láminas de Tabletop Simulator ----------
+const WEB_EXPORTADOR = WEB_REPO + '/releases/latest/download/Arkham-Exportador.exe';
+const webNombre = (...x) => [slug(P.nombre) || 'escenario', ...x].filter(Boolean).join('-');
+const webDatos = mas => ({ name: 'exportar.json', data: JSON.stringify({ app: 'arkham-nodos', formato: 1, nombre: P.nombre || '', fecha: Date.now(), ...mas }) });
+async function webTiffs(nombres, avance) {
+  const l = RECURSOS.piezas.filter(p => /^tiff?$/.test(p.tipo) && (nombres.includes(p.nombre) || p.nombre === 'Herida')), res = []; // Herida lleva dentro el perfil CMYK: va siempre
+  for (const p of l) {
+    avance(`Descargando los marcos en CMYK… ${res.length + 1} de ${l.length}`);
+    const r = await webFetch(p.archivo.split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error(`No se ha podido descargar «${p.nombre}». Comprueba la conexión y repítelo.`);
+    res.push({ name: p.archivo, data: await r.blob() });
+  }
+  return res;
+}
+async function webTTS(alcance, cards, avance) { // @@CARPETA@@ lo cambia el exportador por la carpeta donde deja las láminas
+  const files = [];
+  await dibujaTTS(alcance, cards, async (q, body) => { if (q.archivo) files.push({ name: 'tts/' + q.archivo, data: body }); return { ok: true, carpeta: 'tts-' + webFecha().a, url: '@@CARPETA@@' }; }, avance);
+  return files;
+}
+async function webExportaTTS(cards, avance) {
+  const files = await webTTS(TTS.alcance, cards, avance); avance('Guardando…');
+  const nombre = webNombre('tabletop', enIngles() ? 'EN' : '') + '.zip'; download(await makeZip([webDatos({ cmyk: false, tts: true }), ...files]), nombre); webListo([nombre]);
+}
+async function webExporta(alc, trabajos, solo, tts) {
+  const m = modal('Preparando el ZIP…', '<p data-av>Preparando…</p>'); m.querySelector('[data-close]').style.display = 'none'; m.onclick = null;
+  const avance = t => { const e = m.querySelector('[data-av]'); if (e) e.textContent = t; status(t); };
+  const col = alc && alc !== 'esc' && gnode(alc), antes = IDIOMA, A = ajustesControl(), hechos = [];
+  try {
+    for (const { i, lista, base, guia } of trabajos) {
+      IDIOMA = i; invalidate();
+      const huellas = huellasCartas(lista), hg = guia ? huellaGuia() : '', total = guia ? conGuia(lista) : lista;
+      const zip = await printPackage(null, { lista: total, avance: (n, de) => avance(`Dibujando la carta ${n} de ${de}…`), extra: async usadas => [
+        webDatos({ cmyk: true, tts: !!tts, idioma: i, tinta: A.tinta, bajar: A.bajar }), ...await webTiffs(usadas, avance), ...(tts ? await webTTS(alc, alcanceCards(alc), avance) : [])] });
+      const nombre = webNombre(col ? slug(col.props.nombre) : '', solo ? 'cambios' : '', i === 'en' ? 'EN' : '') + '.zip'; download(zip, nombre); hechos.push(nombre);
+      if (lista.length) apuntaExporte({ i, lista, alc, carpeta: nombre, base, huellas, guia: hg });
+    }
+    webListo(hechos);
+  } catch (e) { console.error(e); status('Error al exportar'); modal('Error al exportar', `<p>${esc(e.message)}</p>`); }
+  finally { IDIOMA = antes; invalidate(); }
+}
+function webListo(nombres) {
+  status('ZIP descargado');
+  modal('ZIP descargado', `<p>Está en tu carpeta de descargas: <b translate="no">${esc(nombres.join(', '))}</b></p>
+    <ol><li><a href="${WEB_EXPORTADOR}">Descarga el exportador</a>, solo la primera vez. Es para Windows y no hay que instalar nada.</li><li>Ábrelo y elige el ZIP.</li><li>Pulsa <b>Exportar</b>.</li></ol>
+    <p class="suave">En Mac o Linux, usa <b>Exportador</b> de la <a href="${WEB_REPO}#cómo-se-instala" target="_blank">versión descargable</a>.</p>`);
 }
 
 // Textos del programa en inglés: español → inglés. Lo usa interfaz.js. Al añadir o cambiar un texto del programa, añádelo o cámbialo aquí.
@@ -1684,22 +1724,29 @@ const INTERFAZ_EN = {
   "🗺 Incluir el mapa de lugares (hoja A4 automática)": "🗺 Include the location map (automatic A4 sheet)",
   "Mapa de lugares": "Location map",
   // ---- versión web ----
+  "Descarga un ZIP con las cartas y los marcos en CMYK para abrirlo con el exportador del PC": "Downloads a ZIP with the cards and the CMYK frames, to open with the PC exporter",
+  "Añadir el escenario para Tabletop Simulator": "Add the scenario for Tabletop Simulator",
+  "El exportador lo deja listo en el juego, si lo tienes instalado.": "The exporter puts it in the game, if you have it installed.",
+  "Preparando el ZIP…": "Preparing the ZIP…",
+  "ZIP descargado": "ZIP downloaded",
+  "Está en tu carpeta de descargas:": "It is in your downloads folder:",
+  "Descarga el exportador": "Download the exporter",
+  ", solo la primera vez. Es para Windows y no hay que instalar nada.": ", only the first time. It is for Windows and there is nothing to install.",
+  "Ábrelo y elige el ZIP.": "Open it and choose the ZIP.",
+  "Pulsa": "Press",
+  "En Mac o Linux, usa": "On Mac or Linux, use",
+  "de la": "from the",
+  "Exportador": "Exportador",
+  "Para medir, pulsa": "To measure, press",
+  "y abre el ZIP con el exportador: tiene un botón para medir la tinta.": "and open the ZIP with the exporter: it has a button to measure the ink.",
+  "Descargando los marcos en CMYK… {0} de {1}": "Downloading the CMYK frames… {0} of {1}",
   "Guardar el proyecto en este navegador": "Save the project in this browser",
   "⇩ Descargar": "⇩ Download",
   "Descarga el proyecto con sus imágenes en un archivo, para guardarlo o abrirlo en otro ordenador": "Downloads the project with its images as a file, to keep it or open it on another computer",
   "Añadir imágenes tuyas: se guardan en este navegador": "Add your own images: they are stored in this browser",
-  "Cómo sacar los TIFF y PDF en CMYK": "How to get the CMYK TIFF and PDF files",
   "Se guardan en este navegador y puedes usarlas en todos tus proyectos.": "They are stored in this browser and you can use them in all your projects.",
   "«Imagenes» es para las ilustraciones y «Iconos Escenario» para el icono del escenario.": "“Imagenes” is for illustrations and “Iconos Escenario” for the scenario icon.",
   "Usa PNG, JPG, WEBP o SVG, con un nombre distinto del de las piezas que trae el programa.": "Use PNG, JPG, WEBP or SVG, with a name different from the pieces that come with the program.",
-  "El navegador trabaja en RGB y no puede crear los TIFF y PDF en CMYK para la imprenta. Eso lo hace la versión descargable, que es el mismo programa:": "The browser works in RGB and cannot create the CMYK TIFF and PDF files for the printer. The downloadable version, which is the same program, does that:",
-  "⇩ Descargar este proyecto": "⇩ Download this project",
-  "Descarga el programa": "Download the program",
-  "y ábrelo con": "and open it with",
-  "Abre el proyecto allí y pulsa": "Open the project there and press",
-  "Para PNG o PDF en RGB, usa": "For PNG or PDF in RGB, use",
-  ": funciona aquí mismo.": ": it works right here.",
-  "Tabletop Simulator lee las imágenes de una carpeta de tu ordenador, así que esto necesita la versión descargable.": "Tabletop Simulator reads the images from a folder on your computer, so this needs the downloadable version.",
   "La página web usa las fuentes libres que trae. La versión descargable puede usar las oficiales si las tienes instaladas.": "The web page uses the free fonts it comes with. The downloadable version can use the official ones if you have them installed.",
   "Se guarda en este navegador y vale para todos tus proyectos.": "Stored in this browser and used for all your projects.",
   "No hay proyectos en este navegador.": "There are no projects in this browser.",
@@ -8616,7 +8663,7 @@ function imprentaHTML() {
     <label>Tinta máxima <input type="number" data-ctl="tinta" min="200" max="400" step="10" value="${A.tinta}"> %</label>
     <label>Resolución mínima <input type="number" data-ctl="ppp" min="50" max="1200" step="10" value="${A.ppp}"> ppp</label>
     <button class="primary" data-medir ${SERVER && !WEB ? '' : 'disabled'}>${R ? 'Medir otra vez' : 'Medir ahora'}</button><span id="revavance" class="suave"></span></div>
-    <p class="suave">Pregunta el límite de tinta a tu imprenta: muchas piden entre 280 y 330 %. ${WEB ? 'Este control necesita la <b>versión descargable</b>.' : SERVER ? '' : 'Para medir, abre el programa con <b>Iniciar</b>.'}</p>`;
+    <p class="suave">Pregunta el límite de tinta a tu imprenta: muchas piden entre 280 y 330 %. ${WEB ? 'Para medir, pulsa <b>⇩ Exportar CMYK</b> y abre el ZIP con el exportador: tiene un botón para medir la tinta.' : SERVER ? '' : 'Para medir, abre el programa con <b>Iniciar</b>.'}</p>`;
   if (!R) return cab;
   const porCarta = new Map(), pon = (id, a) => { const c = gnode(id); if (!c) return; if (!porCarta.has(id)) porCarta.set(id, { c, list: [] }); porCarta.get(id).list.push(a); };
   const malas = R.caras.filter(f => f.tinta.pasa), lado = f => f.cara === 'a' ? 'anverso' : 'reverso';
@@ -9610,7 +9657,6 @@ const fechaExporte = f => new Date(f).toLocaleString('es-ES', { day: 'numeric', 
 
 // ---------- Ventana ----------
 function exportCMYK(alc) {
-  if (WEB) return webAvisoCMYK();
   if (!allCards().length) return modal('Exportar en CMYK', '<p>Aún no hay cartas.</p>');
   const fija = typeof alc === 'string', bi = hayIngles(), A = ajustesControl(), hayCol = P.nodes.some(n => n.kind === 'coleccion');
   const m = modal(fija && gnode(alc) ? `Exportar en CMYK «${gnode(alc).props.nombre || 'Colección'}»` : 'Exportar en CMYK', `<div class="expo">
@@ -9619,6 +9665,7 @@ function exportCMYK(alc) {
     <label class="prop"><input type="checkbox" data-bajar ${A.bajar ? 'checked' : ''}><span><b>Bajar la tinta a <input type="number" data-tinta min="200" max="400" step="10" value="${A.tinta}"> % como máximo</b><small>Pregunta el límite a tu imprenta: muchas piden entre 280 y 330 %. Solo cambia los archivos exportados; tus imágenes no se tocan.</small></span></label>
     <label class="prop" data-lsolo><input type="checkbox" data-solo><span><b>Exportar solo lo que ha cambiado</b><small data-desde></small></span></label>
     ${hayGuiaCarta() && (!fija || alc === 'esc') ? '<label class="prop" data-lguia><input type="checkbox" data-guia><span><b>La guía en tamaño carta, delante</b><small></small></span></label>' : ''}
+    ${WEB ? '<label class="prop"><input type="checkbox" data-tts><span><b>Añadir el escenario para Tabletop Simulator</b><small>El exportador lo deja listo en el juego, si lo tienes instalado.</small></span></label>' : ''}
     <div data-lista></div>
     <div class="row"><button class="primary" data-go></button></div></div>`);
   if (bi) { const n = traducciones().filter(t => t.est !== 'ok').length; if (n) m.querySelector('[data-faltan]').textContent = `Hay ${n} texto(s) sin traducir o con el español cambiado: los que faltan saldrían en español. Míralos en ⚠ Revisar → Inglés.`; }
@@ -9662,15 +9709,15 @@ function exportCMYK(alc) {
   };
   q('[data-go]').onclick = () => {
     const is = idis(), solo = q('[data-solo]').checked, trabajos = is.map(i => ({ i, lista: listaDe(i), base: solo ? baseDe(i) : null, guia: !!q('[data-guia]')?.checked })).filter(t => t.lista.length || t.guia);
-    m.style.display = 'none'; exportCMYKde(sel(), trabajos, solo);
+    m.style.display = 'none'; exportCMYKde(sel(), trabajos, solo, !!q('[data-tts]')?.checked);
   };
   pinta();
 }
 // Como enIdioma, pero sin dejar números ni orden calculados en el otro idioma
 const enIdiomaLimpio = (i, fn) => { if (i === IDIOMA) return fn(); invalidate(); try { return enIdioma(i, fn); } finally { invalidate(); } };
 
-async function exportCMYKde(alc, trabajos, solo) {
-  if (WEB) return webAvisoCMYK();
+async function exportCMYKde(alc, trabajos, solo, tts) {
+  if (WEB) return webExporta(alc, trabajos, solo, tts);
   const col = alc && alc !== 'esc' && gnode(alc), antes = IDIOMA, hechos = [], A = ajustesControl(), varios = trabajos.length > 1;
   try {
     for (const { i, lista, base, guia } of trabajos) {
@@ -9702,7 +9749,7 @@ const TTS_GRUPOS = [ // [clave, nombre, tipos]; las cartas de «sueltas» se ext
 
 function abrirTTS() {
   if (!allCards().length) return modal('Tabletop Simulator', '<p>Aún no hay cartas.</p>');
-  if (!SERVER || WEB) return modal('Tabletop Simulator', WEB ? '<p>Tabletop Simulator lee las imágenes de una carpeta de tu ordenador, así que esto necesita la versión descargable.</p>' : '<p>Para crear el escenario hay que abrir el programa con <b>Iniciar</b>.</p>');
+  if (!SERVER) return modal('Tabletop Simulator', '<p>Para crear el escenario hay que abrir el programa con <b>Iniciar</b>.</p>');
   const m = modal('Probar en Tabletop Simulator', `<p>Crea el escenario con todas sus copias y sus traseras: el mazo de Encuentros boca abajo, y los Planes, Actos y Lugares extendidos en la mesa. Cada colección va en su propia zona.</p>
     <div class="row">${alcanceSelect(TTS.alcance)}<button class="primary" data-go>🎲 Crear</button></div>
     <p class="suave">Las cartas que has quitado del mazo en 🎴 Robar salen en un montón aparte.${enIngles() ? ' Los textos salen en inglés.' : ''}</p>`);
@@ -9745,38 +9792,44 @@ async function crearTTS() {
   const cards = alcanceCards(TTS.alcance); if (!cards.length) return modal('Tabletop Simulator', '<p>No hay cartas en esa selección.</p>');
   const m = modal('Creando el escenario…', '<p data-av>Preparando…</p>'); m.querySelector('[data-close]').style.display = 'none'; m.onclick = null;
   const avance = t => { m.querySelector('[data-av]').textContent = t; status(t); };
-  const enviar = async (q, body = '') => { const r = await (await fetch('api/tts?' + new URLSearchParams(q), { method: 'POST', body })).json(); if (!r.ok) throw new Error(r.error === 'ruta desconocida' ? 'El programa que está abierto es el de antes. Ciérralo y vuelve a abrirlo con Iniciar.' : r.error); return r; };
+  const enviar = WEB ? null : async (q, body = '') => { const r = await (await fetch('api/tts?' + new URLSearchParams(q), { method: 'POST', body })).json(); if (!r.ok) throw new Error(r.error === 'ruta desconocida' ? 'El programa que está abierto es el de antes. Ciérralo y vuelve a abrirlo con Iniciar.' : r.error); return r; };
   try {
-    const col = TTS.alcance && TTS.alcance !== 'esc' && gnode(TTS.alcance), nombre = [slug(P.nombre) || 'escenario', col ? slug(col.props.nombre) : '', enIngles() ? 'EN' : ''].filter(Boolean).join('-');
-    const dest = await enviar({ nombre }), subir = async (archivo, cv, tipo = 'image/jpeg') => { await enviar({ carpeta: dest.carpeta, archivo }, await lienzoBlob(cv, tipo, .92)); return dest.url + archivo; };
-    const L = laminasTTS(cards), donde = new Map(), mazos = {}, traseras = new Map(); let hecho = 0;
-    for (const [i, l] of L.entries()) {
-      const n = i + 1, num = String(n).padStart(2, '0'), [cv, cx] = lienzoTTS(l.cols * l.w, l.filas * l.h), [cb, bx] = l.texto ? lienzoTTS(cv.width, cv.height) : [];
-      for (const [j, c] of l.cards.entries()) {
-        avance(`Dibujando la carta ${++hecho} de ${cards.length}…`);
-        const x = j % l.cols * l.w, y = Math.floor(j / l.cols) * l.h; await caraTTS(cx, c, 0, x, y, l.w, l.h); if (cb) await caraTTS(bx, c, 1, x, y, l.w, l.h);
-        donde.set(c.id, { mazo: n, id: n * 100 + j, ap: l.ap });
-      }
-      let detras;
-      if (cb) detras = await subir(`lamina-${num}-reversos.jpg`, cb);
-      else { // la trasera común se guarda una sola vez aunque haya varias láminas
-        const r = resolveCard(l.cards[0]), d = faceDataOf(r, 1), k = l.ap + JSON.stringify(capasVisibles(r, 1).map(q => [q.x, q.y, q.w, q.h, fill(q.src, d)]));
-        if (!traseras.has(k)) { const [ct, tx] = lienzoTTS(l.w, l.h); await caraTTS(tx, l.cards[0], 1, 0, 0, l.w, l.h); traseras.set(k, await subir(`trasera-${traseras.size + 1}.jpg`, ct)); }
-        detras = traseras.get(k);
-      }
-      mazos[n] = { FaceURL: await subir(`lamina-${num}.jpg`, cv), BackURL: detras, NumWidth: l.cols, NumHeight: l.filas, BackIsHidden: true, UniqueBack: l.texto, Type: 0 };
-    }
-    avance('Guardando…');
-    const obj = objetosTTS(gruposTTS(cards), donde, mazos), base = `${nombre}-${dest.carpeta.match(/\d{8}-\d{4}/)?.[0] || ''}`;
-    const [mini, mx] = lienzoTTS(256, 256); await caraTTS(mx, cards[0], 0, 37, 0, 183, 256);
-    await enviar({ carpeta: dest.carpeta, archivo: base + '.png' }, await lienzoBlob(mini, 'image/png'));
-    await enviar({ carpeta: dest.carpeta, archivo: base + '.json' }, JSON.stringify(obj, null, 1));
-    const fin = await enviar({ carpeta: dest.carpeta, fin: 1 }), total = cards.reduce((s, c) => s + copiasDe(c), 0);
+    if (WEB) return await webExportaTTS(cards, avance);
+    const { dest, base, fin } = await dibujaTTS(TTS.alcance, cards, enviar, avance), total = cards.reduce((s, c) => s + copiasDe(c), 0);
     status('Escenario de Tabletop Simulator creado');
     modal('Escenario de Tabletop Simulator creado', `<p>${total} cartas en:<br><b>${esc(dest.ruta)}</b></p>
       ${fin.juego ? '<p>✔ Ya está en el juego. Crea una partida y ábrelo en <b>Objects → Saved Objects</b>.</p>' : `<p>No he encontrado Tabletop Simulator en este ordenador. Copia <b>${esc(base)}.json</b> y <b>${esc(base)}.png</b> a la carpeta <b>Documentos\\My Games\\Tabletop Simulator\\Saves\\Saved Objects</b> y ábrelo en el juego desde <b>Objects → Saved Objects</b>.</p>`}
       <p class="suave">Las imágenes se leen de esa carpeta: no la muevas ni la borres. Para jugar con otras personas, súbelas antes desde el juego: <b>Upload → Cloud Manager</b>, la flecha de subir todo, y guarda otra vez el objeto. Si no, los demás verán las cartas en blanco.</p>`);
   } catch (e) { console.error(e); status('Error al crear el escenario'); modal('Error al crear el escenario', `<p>${esc(e.message || 'No se pudo dibujar una carta.')}</p>`); }
+}
+
+// Dibuja las láminas y las manda, una a una, con enviar(): al servidor o, en la web, al ZIP para el exportador
+async function dibujaTTS(alcance, cards, enviar, avance) {
+  const col = alcance && alcance !== 'esc' && gnode(alcance), nombre = [slug(P.nombre) || 'escenario', col ? slug(col.props.nombre) : '', enIngles() ? 'EN' : ''].filter(Boolean).join('-');
+  const dest = await enviar({ nombre }), subir = async (archivo, cv, tipo = 'image/jpeg') => { await enviar({ carpeta: dest.carpeta, archivo }, await lienzoBlob(cv, tipo, .92)); return dest.url + archivo; };
+  const L = laminasTTS(cards), donde = new Map(), mazos = {}, traseras = new Map(); let hecho = 0;
+  for (const [i, l] of L.entries()) {
+    const n = i + 1, num = String(n).padStart(2, '0'), [cv, cx] = lienzoTTS(l.cols * l.w, l.filas * l.h), [cb, bx] = l.texto ? lienzoTTS(cv.width, cv.height) : [];
+    for (const [j, c] of l.cards.entries()) {
+      avance(`Dibujando la carta ${++hecho} de ${cards.length}…`);
+      const x = j % l.cols * l.w, y = Math.floor(j / l.cols) * l.h; await caraTTS(cx, c, 0, x, y, l.w, l.h); if (cb) await caraTTS(bx, c, 1, x, y, l.w, l.h);
+      donde.set(c.id, { mazo: n, id: n * 100 + j, ap: l.ap });
+    }
+    let detras;
+    if (cb) detras = await subir(`lamina-${num}-reversos.jpg`, cb);
+    else { // la trasera común se guarda una sola vez aunque haya varias láminas
+      const r = resolveCard(l.cards[0]), d = faceDataOf(r, 1), k = l.ap + JSON.stringify(capasVisibles(r, 1).map(q => [q.x, q.y, q.w, q.h, fill(q.src, d)]));
+      if (!traseras.has(k)) { const [ct, tx] = lienzoTTS(l.w, l.h); await caraTTS(tx, l.cards[0], 1, 0, 0, l.w, l.h); traseras.set(k, await subir(`trasera-${traseras.size + 1}.jpg`, ct)); }
+      detras = traseras.get(k);
+    }
+    mazos[n] = { FaceURL: await subir(`lamina-${num}.jpg`, cv), BackURL: detras, NumWidth: l.cols, NumHeight: l.filas, BackIsHidden: true, UniqueBack: l.texto, Type: 0 };
+  }
+  avance('Guardando…');
+  const obj = objetosTTS(gruposTTS(cards), donde, mazos), base = `${nombre}-${dest.carpeta.match(/\d{8}-\d{4}/)?.[0] || ''}`;
+  const [mini, mx] = lienzoTTS(256, 256); await caraTTS(mx, cards[0], 0, 37, 0, 183, 256);
+  await enviar({ carpeta: dest.carpeta, archivo: base + '.png' }, await lienzoBlob(mini, 'image/png'));
+  await enviar({ carpeta: dest.carpeta, archivo: base + '.json' }, JSON.stringify(obj, null, 1));
+  return { dest, base, fin: await enviar({ carpeta: dest.carpeta, fin: 1 }) };
 }
 
 // ---------- El objeto guardado ----------
@@ -10742,6 +10795,7 @@ async function printPackage(sel, op = {}) {
     const ext = /jpe?g/.test(blob.type) ? 'jpg' : 'png';
     files.push({ name: `previas/${name}.${ext}`, data: blob });
   }
+  if (op.extra) files.push(...await op.extra([...previews]));
   manifest.images = [...previews];
   manifest.vectores = [...previews].filter(esVector); // los SVG no tienen resolución
   manifest.warnings = warnings;

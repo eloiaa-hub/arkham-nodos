@@ -9,7 +9,7 @@ const TTS_GRUPOS = [ // [clave, nombre, tipos]; las cartas de «sueltas» se ext
 
 function abrirTTS() {
   if (!allCards().length) return modal('Tabletop Simulator', '<p>Aún no hay cartas.</p>');
-  if (!SERVER || WEB) return modal('Tabletop Simulator', WEB ? '<p>Tabletop Simulator lee las imágenes de una carpeta de tu ordenador, así que esto necesita la versión descargable.</p>' : '<p>Para crear el escenario hay que abrir el programa con <b>Iniciar</b>.</p>');
+  if (!SERVER) return modal('Tabletop Simulator', '<p>Para crear el escenario hay que abrir el programa con <b>Iniciar</b>.</p>');
   const m = modal('Probar en Tabletop Simulator', `<p>Crea el escenario con todas sus copias y sus traseras: el mazo de Encuentros boca abajo, y los Planes, Actos y Lugares extendidos en la mesa. Cada colección va en su propia zona.</p>
     <div class="row">${alcanceSelect(TTS.alcance)}<button class="primary" data-go>🎲 Crear</button></div>
     <p class="suave">Las cartas que has quitado del mazo en 🎴 Robar salen en un montón aparte.${enIngles() ? ' Los textos salen en inglés.' : ''}</p>`);
@@ -52,38 +52,44 @@ async function crearTTS() {
   const cards = alcanceCards(TTS.alcance); if (!cards.length) return modal('Tabletop Simulator', '<p>No hay cartas en esa selección.</p>');
   const m = modal('Creando el escenario…', '<p data-av>Preparando…</p>'); m.querySelector('[data-close]').style.display = 'none'; m.onclick = null;
   const avance = t => { m.querySelector('[data-av]').textContent = t; status(t); };
-  const enviar = async (q, body = '') => { const r = await (await fetch('api/tts?' + new URLSearchParams(q), { method: 'POST', body })).json(); if (!r.ok) throw new Error(r.error === 'ruta desconocida' ? 'El programa que está abierto es el de antes. Ciérralo y vuelve a abrirlo con Iniciar.' : r.error); return r; };
+  const enviar = WEB ? null : async (q, body = '') => { const r = await (await fetch('api/tts?' + new URLSearchParams(q), { method: 'POST', body })).json(); if (!r.ok) throw new Error(r.error === 'ruta desconocida' ? 'El programa que está abierto es el de antes. Ciérralo y vuelve a abrirlo con Iniciar.' : r.error); return r; };
   try {
-    const col = TTS.alcance && TTS.alcance !== 'esc' && gnode(TTS.alcance), nombre = [slug(P.nombre) || 'escenario', col ? slug(col.props.nombre) : '', enIngles() ? 'EN' : ''].filter(Boolean).join('-');
-    const dest = await enviar({ nombre }), subir = async (archivo, cv, tipo = 'image/jpeg') => { await enviar({ carpeta: dest.carpeta, archivo }, await lienzoBlob(cv, tipo, .92)); return dest.url + archivo; };
-    const L = laminasTTS(cards), donde = new Map(), mazos = {}, traseras = new Map(); let hecho = 0;
-    for (const [i, l] of L.entries()) {
-      const n = i + 1, num = String(n).padStart(2, '0'), [cv, cx] = lienzoTTS(l.cols * l.w, l.filas * l.h), [cb, bx] = l.texto ? lienzoTTS(cv.width, cv.height) : [];
-      for (const [j, c] of l.cards.entries()) {
-        avance(`Dibujando la carta ${++hecho} de ${cards.length}…`);
-        const x = j % l.cols * l.w, y = Math.floor(j / l.cols) * l.h; await caraTTS(cx, c, 0, x, y, l.w, l.h); if (cb) await caraTTS(bx, c, 1, x, y, l.w, l.h);
-        donde.set(c.id, { mazo: n, id: n * 100 + j, ap: l.ap });
-      }
-      let detras;
-      if (cb) detras = await subir(`lamina-${num}-reversos.jpg`, cb);
-      else { // la trasera común se guarda una sola vez aunque haya varias láminas
-        const r = resolveCard(l.cards[0]), d = faceDataOf(r, 1), k = l.ap + JSON.stringify(capasVisibles(r, 1).map(q => [q.x, q.y, q.w, q.h, fill(q.src, d)]));
-        if (!traseras.has(k)) { const [ct, tx] = lienzoTTS(l.w, l.h); await caraTTS(tx, l.cards[0], 1, 0, 0, l.w, l.h); traseras.set(k, await subir(`trasera-${traseras.size + 1}.jpg`, ct)); }
-        detras = traseras.get(k);
-      }
-      mazos[n] = { FaceURL: await subir(`lamina-${num}.jpg`, cv), BackURL: detras, NumWidth: l.cols, NumHeight: l.filas, BackIsHidden: true, UniqueBack: l.texto, Type: 0 };
-    }
-    avance('Guardando…');
-    const obj = objetosTTS(gruposTTS(cards), donde, mazos), base = `${nombre}-${dest.carpeta.match(/\d{8}-\d{4}/)?.[0] || ''}`;
-    const [mini, mx] = lienzoTTS(256, 256); await caraTTS(mx, cards[0], 0, 37, 0, 183, 256);
-    await enviar({ carpeta: dest.carpeta, archivo: base + '.png' }, await lienzoBlob(mini, 'image/png'));
-    await enviar({ carpeta: dest.carpeta, archivo: base + '.json' }, JSON.stringify(obj, null, 1));
-    const fin = await enviar({ carpeta: dest.carpeta, fin: 1 }), total = cards.reduce((s, c) => s + copiasDe(c), 0);
+    if (WEB) return await webExportaTTS(cards, avance);
+    const { dest, base, fin } = await dibujaTTS(TTS.alcance, cards, enviar, avance), total = cards.reduce((s, c) => s + copiasDe(c), 0);
     status('Escenario de Tabletop Simulator creado');
     modal('Escenario de Tabletop Simulator creado', `<p>${total} cartas en:<br><b>${esc(dest.ruta)}</b></p>
       ${fin.juego ? '<p>✔ Ya está en el juego. Crea una partida y ábrelo en <b>Objects → Saved Objects</b>.</p>' : `<p>No he encontrado Tabletop Simulator en este ordenador. Copia <b>${esc(base)}.json</b> y <b>${esc(base)}.png</b> a la carpeta <b>Documentos\\My Games\\Tabletop Simulator\\Saves\\Saved Objects</b> y ábrelo en el juego desde <b>Objects → Saved Objects</b>.</p>`}
       <p class="suave">Las imágenes se leen de esa carpeta: no la muevas ni la borres. Para jugar con otras personas, súbelas antes desde el juego: <b>Upload → Cloud Manager</b>, la flecha de subir todo, y guarda otra vez el objeto. Si no, los demás verán las cartas en blanco.</p>`);
   } catch (e) { console.error(e); status('Error al crear el escenario'); modal('Error al crear el escenario', `<p>${esc(e.message || 'No se pudo dibujar una carta.')}</p>`); }
+}
+
+// Dibuja las láminas y las manda, una a una, con enviar(): al servidor o, en la web, al ZIP para el exportador
+async function dibujaTTS(alcance, cards, enviar, avance) {
+  const col = alcance && alcance !== 'esc' && gnode(alcance), nombre = [slug(P.nombre) || 'escenario', col ? slug(col.props.nombre) : '', enIngles() ? 'EN' : ''].filter(Boolean).join('-');
+  const dest = await enviar({ nombre }), subir = async (archivo, cv, tipo = 'image/jpeg') => { await enviar({ carpeta: dest.carpeta, archivo }, await lienzoBlob(cv, tipo, .92)); return dest.url + archivo; };
+  const L = laminasTTS(cards), donde = new Map(), mazos = {}, traseras = new Map(); let hecho = 0;
+  for (const [i, l] of L.entries()) {
+    const n = i + 1, num = String(n).padStart(2, '0'), [cv, cx] = lienzoTTS(l.cols * l.w, l.filas * l.h), [cb, bx] = l.texto ? lienzoTTS(cv.width, cv.height) : [];
+    for (const [j, c] of l.cards.entries()) {
+      avance(`Dibujando la carta ${++hecho} de ${cards.length}…`);
+      const x = j % l.cols * l.w, y = Math.floor(j / l.cols) * l.h; await caraTTS(cx, c, 0, x, y, l.w, l.h); if (cb) await caraTTS(bx, c, 1, x, y, l.w, l.h);
+      donde.set(c.id, { mazo: n, id: n * 100 + j, ap: l.ap });
+    }
+    let detras;
+    if (cb) detras = await subir(`lamina-${num}-reversos.jpg`, cb);
+    else { // la trasera común se guarda una sola vez aunque haya varias láminas
+      const r = resolveCard(l.cards[0]), d = faceDataOf(r, 1), k = l.ap + JSON.stringify(capasVisibles(r, 1).map(q => [q.x, q.y, q.w, q.h, fill(q.src, d)]));
+      if (!traseras.has(k)) { const [ct, tx] = lienzoTTS(l.w, l.h); await caraTTS(tx, l.cards[0], 1, 0, 0, l.w, l.h); traseras.set(k, await subir(`trasera-${traseras.size + 1}.jpg`, ct)); }
+      detras = traseras.get(k);
+    }
+    mazos[n] = { FaceURL: await subir(`lamina-${num}.jpg`, cv), BackURL: detras, NumWidth: l.cols, NumHeight: l.filas, BackIsHidden: true, UniqueBack: l.texto, Type: 0 };
+  }
+  avance('Guardando…');
+  const obj = objetosTTS(gruposTTS(cards), donde, mazos), base = `${nombre}-${dest.carpeta.match(/\d{8}-\d{4}/)?.[0] || ''}`;
+  const [mini, mx] = lienzoTTS(256, 256); await caraTTS(mx, cards[0], 0, 37, 0, 183, 256);
+  await enviar({ carpeta: dest.carpeta, archivo: base + '.png' }, await lienzoBlob(mini, 'image/png'));
+  await enviar({ carpeta: dest.carpeta, archivo: base + '.json' }, JSON.stringify(obj, null, 1));
+  return { dest, base, fin: await enviar({ carpeta: dest.carpeta, fin: 1 }) };
 }
 
 // ---------- El objeto guardado ----------

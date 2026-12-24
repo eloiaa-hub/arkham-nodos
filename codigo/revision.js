@@ -67,7 +67,7 @@ function imprentaHTML() {
     <label>Tinta máxima <input type="number" data-ctl="tinta" min="200" max="400" step="10" value="${A.tinta}"> %</label>
     <label>Resolución mínima <input type="number" data-ctl="ppp" min="50" max="1200" step="10" value="${A.ppp}"> ppp</label>
     <button class="primary" data-medir ${SERVER && !WEB ? '' : 'disabled'}>${R ? 'Medir otra vez' : 'Medir ahora'}</button><span id="revavance" class="suave"></span></div>
-    <p class="suave">Pregunta el límite de tinta a tu imprenta: muchas piden entre 280 y 330 %. ${WEB ? 'Este control necesita la <b>versión descargable</b>.' : SERVER ? '' : 'Para medir, abre el programa con <b>Iniciar</b>.'}</p>`;
+    <p class="suave">Pregunta el límite de tinta a tu imprenta: muchas piden entre 280 y 330 %. ${WEB ? 'Para medir, pulsa <b>⇩ Exportar CMYK</b> y abre el ZIP con el exportador: tiene un botón para medir la tinta.' : SERVER ? '' : 'Para medir, abre el programa con <b>Iniciar</b>.'}</p>`;
   if (!R) return cab;
   const porCarta = new Map(), pon = (id, a) => { const c = gnode(id); if (!c) return; if (!porCarta.has(id)) porCarta.set(id, { c, list: [] }); porCarta.get(id).list.push(a); };
   const malas = R.caras.filter(f => f.tinta.pasa), lado = f => f.cara === 'a' ? 'anverso' : 'reverso';

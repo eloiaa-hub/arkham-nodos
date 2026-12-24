@@ -20,6 +20,8 @@ from contextlib import redirect_stdout
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
+from tabletop import carpeta_tts
+
 # En el ejecutable de Windows (Arkham-Nodos.exe) la carpeta del programa es la del .exe
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
 DIRS = {k: ROOT / k for k in ('fuentes', 'piezas', 'perfiles', 'proyectos', 'salida', 'plantillas', '.cache')}
@@ -408,27 +410,6 @@ def preview_for(p):
         img.save(tmp, 'PNG')
         os.replace(tmp, out)  # el PNG aparece entero de una vez
     return out
-
-
-def carpeta_tts():
-    """Carpeta «Saved Objects» de Tabletop Simulator, o None si el juego no está en este ordenador."""
-    bases = []
-    if sys.platform == 'win32':
-        try:  # Documentos puede estar en otro disco o en OneDrive
-            import winreg
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders') as k:
-                bases.append(Path(os.path.expandvars(winreg.QueryValueEx(k, 'Personal')[0])) / 'My Games' / 'Tabletop Simulator')
-        except OSError:
-            pass
-        bases.append(Path.home() / 'Documents' / 'My Games' / 'Tabletop Simulator')
-    elif sys.platform == 'darwin':
-        bases.append(Path.home() / 'Library' / 'Tabletop Simulator')
-    else:
-        bases.append(Path.home() / '.local' / 'share' / 'Tabletop Simulator')
-    for b in bases:
-        if (b / 'Saves').is_dir():
-            return b / 'Saves' / 'Saved Objects'
-    return None
 
 
 def pieces():

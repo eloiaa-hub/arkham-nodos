@@ -56,7 +56,6 @@ const fechaExporte = f => new Date(f).toLocaleString('es-ES', { day: 'numeric', 
 
 // ---------- Ventana ----------
 function exportCMYK(alc) {
-  if (WEB) return webAvisoCMYK();
   if (!allCards().length) return modal('Exportar en CMYK', '<p>Aún no hay cartas.</p>');
   const fija = typeof alc === 'string', bi = hayIngles(), A = ajustesControl(), hayCol = P.nodes.some(n => n.kind === 'coleccion');
   const m = modal(fija && gnode(alc) ? `Exportar en CMYK «${gnode(alc).props.nombre || 'Colección'}»` : 'Exportar en CMYK', `<div class="expo">
@@ -65,6 +64,7 @@ function exportCMYK(alc) {
     <label class="prop"><input type="checkbox" data-bajar ${A.bajar ? 'checked' : ''}><span><b>Bajar la tinta a <input type="number" data-tinta min="200" max="400" step="10" value="${A.tinta}"> % como máximo</b><small>Pregunta el límite a tu imprenta: muchas piden entre 280 y 330 %. Solo cambia los archivos exportados; tus imágenes no se tocan.</small></span></label>
     <label class="prop" data-lsolo><input type="checkbox" data-solo><span><b>Exportar solo lo que ha cambiado</b><small data-desde></small></span></label>
     ${hayGuiaCarta() && (!fija || alc === 'esc') ? '<label class="prop" data-lguia><input type="checkbox" data-guia><span><b>La guía en tamaño carta, delante</b><small></small></span></label>' : ''}
+    ${WEB ? '<label class="prop"><input type="checkbox" data-tts><span><b>Añadir el escenario para Tabletop Simulator</b><small>El exportador lo deja listo en el juego, si lo tienes instalado.</small></span></label>' : ''}
     <div data-lista></div>
     <div class="row"><button class="primary" data-go></button></div></div>`);
   if (bi) { const n = traducciones().filter(t => t.est !== 'ok').length; if (n) m.querySelector('[data-faltan]').textContent = `Hay ${n} texto(s) sin traducir o con el español cambiado: los que faltan saldrían en español. Míralos en ⚠ Revisar → Inglés.`; }
@@ -108,15 +108,15 @@ function exportCMYK(alc) {
   };
   q('[data-go]').onclick = () => {
     const is = idis(), solo = q('[data-solo]').checked, trabajos = is.map(i => ({ i, lista: listaDe(i), base: solo ? baseDe(i) : null, guia: !!q('[data-guia]')?.checked })).filter(t => t.lista.length || t.guia);
-    m.style.display = 'none'; exportCMYKde(sel(), trabajos, solo);
+    m.style.display = 'none'; exportCMYKde(sel(), trabajos, solo, !!q('[data-tts]')?.checked);
   };
   pinta();
 }
 // Como enIdioma, pero sin dejar números ni orden calculados en el otro idioma
 const enIdiomaLimpio = (i, fn) => { if (i === IDIOMA) return fn(); invalidate(); try { return enIdioma(i, fn); } finally { invalidate(); } };
 
-async function exportCMYKde(alc, trabajos, solo) {
-  if (WEB) return webAvisoCMYK();
+async function exportCMYKde(alc, trabajos, solo, tts) {
+  if (WEB) return webExporta(alc, trabajos, solo, tts);
   const col = alc && alc !== 'esc' && gnode(alc), antes = IDIOMA, hechos = [], A = ajustesControl(), varios = trabajos.length > 1;
   try {
     for (const { i, lista, base, guia } of trabajos) {

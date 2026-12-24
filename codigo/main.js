@@ -321,6 +321,7 @@ async function printPackage(sel, op = {}) {
     const ext = /jpe?g/.test(blob.type) ? 'jpg' : 'png';
     files.push({ name: `previas/${name}.${ext}`, data: blob });
   }
+  if (op.extra) files.push(...await op.extra([...previews]));
   manifest.images = [...previews];
   manifest.vectores = [...previews].filter(esVector); // los SVG no tienen resolución
   manifest.warnings = warnings;

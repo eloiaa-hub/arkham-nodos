@@ -1,0 +1,31 @@
+# Hace Arkham-Exportador.exe en Windows. Al publicar una etiqueta «exportador-…», lo sube a la página de descargas (Releases).
+name: Exportador
+on:
+  workflow_dispatch:
+  push:
+    tags: ['exportador-*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*.py
+            /*.ico
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller numpy "pillow>=10.3" tifffile
+      - run: pyinstaller --noconfirm --onefile --windowed --name Arkham-Exportador --icon Arkham-Nodos.ico --add-data "Arkham-Nodos.ico;." --exclude-module imagecodecs exportador.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arkham-Exportador
+          path: dist/Arkham-Exportador.exe
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$env:GITHUB_REF_NAME" dist/Arkham-Exportador.exe --title "Exportador para Windows" --notes "Abre el ZIP de la página web y exporta en CMYK y a Tabletop Simulator. No hay que instalar nada."
+        env:
+          GH_TOKEN: ${{ github.token }}

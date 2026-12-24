@@ -4,7 +4,7 @@ Programa para maquetar cartas y escenarios de fans para *Arkham Horror: El juego
 
 **Abrir en el navegador:** https://eloiaa-hub.github.io/arkham-nodos/
 
-No hay que instalar nada y tus cartas se guardan en tu navegador. Para exportar en CMYK para imprenta, usa la versión descargable, que abre los mismos proyectos.
+No hay que instalar nada y tus cartas se guardan en tu navegador. Para tener TIFF y PDF en CMYK o jugar en Tabletop Simulator, descarga el ZIP con «⇩ Exportar CMYK» y ábrelo con el [exportador para Windows](https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe), que no hay que instalar. La versión descargable es el programa entero, para trabajar sin conexión.
 
 > Programa no oficial hecho por fans, gratuito y sin ánimo de lucro. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. *Arkham Horror: El juego de cartas* y sus marcas son de Fantasy Flight Games.
 
@@ -43,6 +43,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
 | `index.html` | La portada de la página web |
+| `exportador.py`, `tabletop.py` | El exportador: abre el ZIP de la página web. `.github/workflows/exportador.yml` hace el `.exe` |
 | `herramientas/` | Lo que dibuja los símbolos y las piezas sueltas y prepara la web |
 
 `proyectos/` y `salida/` se crean al usar el programa.

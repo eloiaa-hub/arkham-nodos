@@ -94,7 +94,7 @@ async function webConecta() {
   RECURSOS = await r.json(); WEB = true; document.body.classList.add('web'); navigator.storage?.persist?.();
   const pon = (id, texto, titulo) => { const b = $(id); if (texto) b.textContent = texto; b.title = titulo; };
   pon('#btnSave', '', 'Guardar el proyecto en este navegador'); pon('#btnRespaldo', '⇩ Descargar', 'Descarga el proyecto con sus imágenes en un archivo, para guardarlo o abrirlo en otro ordenador');
-  pon('#btnLib', '', 'Añadir imágenes tuyas: se guardan en este navegador'); pon('#btnPack', '', 'Cómo sacar los TIFF y PDF en CMYK');
+  pon('#btnLib', '', 'Añadir imágenes tuyas: se guardan en este navegador'); pon('#btnPack', '', 'Descarga un ZIP con las cartas y los marcos en CMYK para abrirlo con el exportador del PC');
 }
 const guardadoEn = carpeta => WEB ? 'este navegador' : `la carpeta ${carpeta}/`;
 
@@ -125,9 +125,49 @@ async function webDescargar() {
   for (const i of piezasUsadas().filter(i => i.propia)) { const k = Object.keys(ASSET_INFO).find(k => ASSET_INFO[k] === i); o.library[k] ||= { src: await readURL(await (await fetch(ASSETS[k])).blob()), w: i.w, h: i.h }; }
   download(new Blob([JSON.stringify(o)], { type: 'application/json' }), (slug(P.nombre) || 'proyecto') + '.arkham.json'); status('Proyecto descargado');
 }
-function webAvisoCMYK() {
-  const m = modal('Exportar en CMYK', `<p>El navegador trabaja en RGB y no puede crear los TIFF y PDF en CMYK para la imprenta. Eso lo hace la versión descargable, que es el mismo programa:</p>
-    <ol><li><button data-baja>⇩ Descargar este proyecto</button></li><li><a href="${WEB_REPO}#cómo-se-instala" target="_blank">Descarga el programa</a> y ábrelo con <b>Iniciar</b>.</li><li>Abre el proyecto allí y pulsa <b>⇩ Exportar CMYK</b>.</li></ol>
-    <p class="suave">Para PNG o PDF en RGB, usa <b>🖨 Prueba</b>: funciona aquí mismo.</p>`);
-  m.querySelector('[data-baja]').onclick = webDescargar;
+
+// ---------- el ZIP para el exportador del PC (exportador.py): el paquete de impresión, los TIFF que usa y, si se pide, las láminas de Tabletop Simulator ----------
+const WEB_EXPORTADOR = WEB_REPO + '/releases/latest/download/Arkham-Exportador.exe';
+const webNombre = (...x) => [slug(P.nombre) || 'escenario', ...x].filter(Boolean).join('-');
+const webDatos = mas => ({ name: 'exportar.json', data: JSON.stringify({ app: 'arkham-nodos', formato: 1, nombre: P.nombre || '', fecha: Date.now(), ...mas }) });
+async function webTiffs(nombres, avance) {
+  const l = RECURSOS.piezas.filter(p => /^tiff?$/.test(p.tipo) && (nombres.includes(p.nombre) || p.nombre === 'Herida')), res = []; // Herida lleva dentro el perfil CMYK: va siempre
+  for (const p of l) {
+    avance(`Descargando los marcos en CMYK… ${res.length + 1} de ${l.length}`);
+    const r = await webFetch(p.archivo.split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error(`No se ha podido descargar «${p.nombre}». Comprueba la conexión y repítelo.`);
+    res.push({ name: p.archivo, data: await r.blob() });
+  }
+  return res;
+}
+async function webTTS(alcance, cards, avance) { // @@CARPETA@@ lo cambia el exportador por la carpeta donde deja las láminas
+  const files = [];
+  await dibujaTTS(alcance, cards, async (q, body) => { if (q.archivo) files.push({ name: 'tts/' + q.archivo, data: body }); return { ok: true, carpeta: 'tts-' + webFecha().a, url: '@@CARPETA@@' }; }, avance);
+  return files;
+}
+async function webExportaTTS(cards, avance) {
+  const files = await webTTS(TTS.alcance, cards, avance); avance('Guardando…');
+  const nombre = webNombre('tabletop', enIngles() ? 'EN' : '') + '.zip'; download(await makeZip([webDatos({ cmyk: false, tts: true }), ...files]), nombre); webListo([nombre]);
+}
+async function webExporta(alc, trabajos, solo, tts) {
+  const m = modal('Preparando el ZIP…', '<p data-av>Preparando…</p>'); m.querySelector('[data-close]').style.display = 'none'; m.onclick = null;
+  const avance = t => { const e = m.querySelector('[data-av]'); if (e) e.textContent = t; status(t); };
+  const col = alc && alc !== 'esc' && gnode(alc), antes = IDIOMA, A = ajustesControl(), hechos = [];
+  try {
+    for (const { i, lista, base, guia } of trabajos) {
+      IDIOMA = i; invalidate();
+      const huellas = huellasCartas(lista), hg = guia ? huellaGuia() : '', total = guia ? conGuia(lista) : lista;
+      const zip = await printPackage(null, { lista: total, avance: (n, de) => avance(`Dibujando la carta ${n} de ${de}…`), extra: async usadas => [
+        webDatos({ cmyk: true, tts: !!tts, idioma: i, tinta: A.tinta, bajar: A.bajar }), ...await webTiffs(usadas, avance), ...(tts ? await webTTS(alc, alcanceCards(alc), avance) : [])] });
+      const nombre = webNombre(col ? slug(col.props.nombre) : '', solo ? 'cambios' : '', i === 'en' ? 'EN' : '') + '.zip'; download(zip, nombre); hechos.push(nombre);
+      if (lista.length) apuntaExporte({ i, lista, alc, carpeta: nombre, base, huellas, guia: hg });
+    }
+    webListo(hechos);
+  } catch (e) { console.error(e); status('Error al exportar'); modal('Error al exportar', `<p>${esc(e.message)}</p>`); }
+  finally { IDIOMA = antes; invalidate(); }
+}
+function webListo(nombres) {
+  status('ZIP descargado');
+  modal('ZIP descargado', `<p>Está en tu carpeta de descargas: <b translate="no">${esc(nombres.join(', '))}</b></p>
+    <ol><li><a href="${WEB_EXPORTADOR}">Descarga el exportador</a>, solo la primera vez. Es para Windows y no hay que instalar nada.</li><li>Ábrelo y elige el ZIP.</li><li>Pulsa <b>Exportar</b>.</li></ol>
+    <p class="suave">En Mac o Linux, usa <b>Exportador</b> de la <a href="${WEB_REPO}#cómo-se-instala" target="_blank">versión descargable</a>.</p>`);
 }
