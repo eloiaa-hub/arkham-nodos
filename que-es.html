@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona Arkham-Nodos, en imágenes</title>
+<meta name="description" content="Qué es Arkham-Nodos y qué hace cada uno de sus tres programas, explicado con capturas y cartas de ejemplo.">
+<link rel="icon" type="image/png" href="app/icono.png">
+<!-- Las imágenes de ayuda/ las hace herramientas/capturas.py con el proyecto de ejemplo -->
+<style>
+@font-face{font-family:"Crimson Pro";src:url(fuentes/CrimsonPro-Regular.ttf)}
+@font-face{font-family:"Crimson Pro";font-style:italic;src:url(fuentes/CrimsonPro-Italic.ttf)}
+@font-face{font-family:"Crimson Pro";font-weight:700;src:url(fuentes/CrimsonPro-Bold.ttf)}
+@font-face{font-family:Teutonic;src:url(fuentes/Teutonic.ttf)}
+:root{--noche:#0c1210;--papel:#eadfc3;--papel2:#d3c194;--tinta:#1f1812;--suave:#5a4a36;--oro:#c9a961;--sangre:#7a1f18;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--papel);font:19px/1.5 "Crimson Pro",Georgia,serif}
+a{color:var(--sangre)}
+p{margin:0 0 14px}
+h1,h2,h3{font-family:Teutonic,serif;font-weight:400;line-height:1.1;margin:0}
+.cabecera{position:relative;padding:clamp(48px,8vw,96px) 22px 190px;text-align:center;background:linear-gradient(#0c1210aa,#0c121055 40%,var(--noche) 96%),url("piezas/Imagenes/Ejemplo/Peligro tentaculos IA.jpg") center 42%/cover}
+h1{font-size:clamp(3.2rem,11vw,6.6rem);line-height:.95;color:#f3e8cb;text-shadow:0 3px 0 #000,0 0 34px #000}
+.filete{display:block;width:min(340px,70vw);height:auto;margin:18px auto 20px}
+.cabecera p{max-width:36em;margin:0 auto;font-size:1.1em;color:#f3e8cb;text-shadow:0 1px 4px #000,0 0 18px #000}
+main{max-width:1060px;margin:-150px auto 0;padding:0 22px 60px;position:relative}
+/* pliego con marco doble y cantoneras */
+.pliego{position:relative;color:var(--tinta);background:radial-gradient(circle at 50% 40%,var(--papel) 50%,var(--papel2));border:1px solid #000;padding:46px clamp(24px,6vw,64px) 40px;box-shadow:0 14px 34px #000a}
+.pliego::before{content:"";position:absolute;inset:10px;border:3px double #6d5432;pointer-events:none}
+.pliego>i{position:absolute;width:26px;height:26px;background:var(--papel2);border:2px solid #6d5432;transform:rotate(45deg)}
+.pliego>i::after{content:"";position:absolute;inset:5px;background:var(--sangre)}
+.pliego>i:nth-of-type(1){left:-2px;top:-2px}.pliego>i:nth-of-type(2){right:-2px;top:-2px}.pliego>i:nth-of-type(3){left:-2px;bottom:-2px}.pliego>i:nth-of-type(4){right:-2px;bottom:-2px}
+.pliego h2{font-size:2rem;margin:34px 0 10px;color:var(--sangre)}
+.pliego h2:first-of-type{margin-top:0}
+.pliego .suave{color:var(--suave);font-size:.94em}
+.volver{position:absolute;left:22px;top:16px;color:#f3e8cb}
+.cabecera{padding-bottom:60px}
+main{margin-top:0}
+.abanico{display:flex;justify-content:center;margin:34px auto 0;max-width:900px}
+.abanico img{width:min(23%,200px);height:auto;border-radius:4.5%/3.3%;box-shadow:0 10px 26px #000c;margin:0 -1.2%}
+.abanico img:nth-child(1){transform:rotate(-9deg) translateY(18px)}.abanico img:nth-child(2){transform:rotate(-3deg)}.abanico img:nth-child(3){transform:rotate(3deg)}.abanico img:nth-child(4){transform:rotate(9deg) translateY(18px)}
+.pliego{margin:0 0 34px}
+.pliego h2{font-size:2.3rem}
+.pliego h3{font-size:1.55rem;margin:30px 0 8px}
+.titulo{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.titulo img{width:76px;height:76px}
+.titulo h2{margin:0!important}
+figure{margin:0 0 22px}
+figure img{display:block;width:100%;height:auto;border:1px solid #3a2d1c;box-shadow:0 6px 18px #0005}
+figcaption{margin-top:8px;color:var(--suave);font-size:.94em;line-height:1.4}
+.dos{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.demo{display:grid;gap:26px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;margin-top:18px}
+.demo img{display:block;width:100%;max-width:340px;height:auto;margin:auto;border-radius:4.5%/3.3%;box-shadow:0 8px 20px #0007}
+.ficha{background:#fffaea;border:1px solid #6d5432;padding:16px 18px;margin:0;font-size:.95em}
+.ficha dt{color:var(--suave);font-size:.86em}
+.ficha dd{margin:0 0 10px}
+.ficha dd:last-child{margin:0;font:15px/1.5 Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.salidas{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));padding:0;list-style:none}
+.salidas li{margin:0;border:1px solid #6d5432;background:#f3ebd5;padding:12px 16px;line-height:1.4}
+.salidas b{display:block;font:400 1.4rem/1.2 Teutonic,serif}
+.boton{display:inline-block;background:var(--sangre);color:#fbf1d8;text-decoration:none;padding:10px 20px;border:1px solid #2a0a07;outline:1px solid var(--oro);outline-offset:-5px;font-weight:700}
+.boton:hover,.boton:focus-visible{background:#94281f}
+li{margin:4px 0}
+footer{max-width:44em;margin:34px auto 0;text-align:center;color:#a99d80;font-size:.9em}
+@media (max-width:640px){.demo{grid-template-columns:1fr}.pliego{padding:38px 22px 30px}.cabecera{padding-top:70px}}
+</style>
+</head>
+<body>
+<header class="cabecera">
+<a class="volver" href="index.html">Volver al inicio</a>
+<h1>Cómo funciona</h1>
+<svg class="filete" viewBox="0 0 340 24" fill="none" stroke="#c9a961" stroke-width="1.5" aria-hidden="true"><path d="M0 12H138M202 12H340M20 8H130M210 8H320"/><path d="M170 1 181 12 170 23 159 12Z" fill="#7a1f18"/><path d="M148 6 154 12 148 18 142 12ZM192 6 198 12 192 18 186 12Z" fill="#c9a961"/></svg>
+<p>Con Arkham-Nodos haces tus propias cartas para <i>Arkham Horror: El juego de cartas</i>: un escenario entero, un investigador o una carta suelta. Tú pones la historia, las reglas y las ilustraciones.</p>
+<div class="abanico"><img src="ayuda/carta-iglesia.webp" width="750" height="1050" alt="Carta de lugar: Iglesia de San Telmo"><img src="ayuda/carta-vieja-gris.webp" width="750" height="1050" alt="Carta de enemigo: La Vieja Gris"><img src="ayuda/carta-tobias.webp" width="750" height="1050" alt="Carta de apoyo: Tobias Crane"><img src="ayuda/carta-silbato.webp" width="750" height="1050" alt="Carta de apoyo: Silbato del capitán"></div>
+</header>
+<main>
+<div class="pliego"><i></i><i></i><i></i><i></i>
+<h2>Tú escribes y el programa maqueta la carta</h2>
+<p>Rellenas unas casillas y la carta se dibuja al momento, con su marco, sus iconos y sus números. Los símbolos se escriben entre corchetes, la negrita con dos asteriscos y la cursiva con uno.</p>
+<div class="demo">
+<dl class="ficha"><dt>Tipo de carta</dt><dd>Traición</dd><dt>Título</dt><dd>Picos en la madera</dd><dt>Rasgos</dt><dd>Ataque.</dd><dt>Texto de reglas</dt><dd>**Revelación** – Haz una prueba de [agilidad] (3). Por cada punto por el que falles, elige:<br>-- Recibes 1 de daño.<br>-- Descartas 1 apoyo que controles.</dd></dl>
+<img src="ayuda/carta-picos.webp" width="750" height="1050" alt="La carta terminada: Picos en la madera">
+</div>
+</div>
+
+<div class="pliego"><i></i><i></i><i></i><i></i>
+<div class="titulo"><img src="app/icono.png" alt=""><h2>Creador de escenarios</h2></div>
+<p>Aquí montas la aventura completa. Estas capturas son del escenario de ejemplo: puedes abrirlo y cambiarlo.</p>
+<p><a class="boton" href="arkham-nodos.html?ejemplo">Abrir el escenario de ejemplo</a></p>
+<h3>1. Todo el escenario, de un vistazo</h3>
+<figure><a href="ayuda/nodos.webp"><img src="ayuda/nodos.webp" width="1900" height="1188" loading="lazy" alt="Pestaña Nodos con la referencia, los grupos de cartas y la colección"></a><figcaption>La carta de Referencia está a la izquierda y de ella salen los grupos: Plan y Acto, Lugares, Enemigos… A la derecha, las cartas se numeran solas.</figcaption></figure>
+<h3>2. Cada carta tiene su editor</h3>
+<figure><a href="ayuda/carta.webp"><img src="ayuda/carta.webp" width="1900" height="1188" loading="lazy" alt="Editor de la carta Bandada de gaviotas"></a><figcaption>Los datos se escriben a la derecha y la carta cambia en el centro. A la izquierda están las capas, por si quieres mover o añadir algo solo en esa carta.</figcaption></figure>
+<h3>3. El mapa de lugares y la historia</h3>
+<div class="dos">
+<figure><a href="ayuda/lugares.webp"><img src="ayuda/lugares.webp" width="1900" height="1188" loading="lazy" alt="Tres lugares unidos con flechas"></a><figcaption>Unes dos lugares con una flecha y los símbolos de conexión aparecen solos en las cartas.</figcaption></figure>
+<figure><a href="ayuda/plan-y-acto.webp"><img src="ayuda/plan-y-acto.webp" width="1900" height="1188" loading="lazy" alt="Dos planes y un acto"></a><figcaption>Encadenas Planes y Actos, y cada carta recibe su número: 1a, 1b, 2a…</figcaption></figure>
+</div>
+<h3>4. La guía de campaña</h3>
+<figure><a href="ayuda/guia.webp"><img src="ayuda/guia.webp" width="1900" height="1188" loading="lazy" alt="Guía de campaña del ejemplo"></a><figcaption>Escribes la introducción, la preparación y las resoluciones, y sale un PDF listo para imprimir. También hay una hoja de registro de campaña.</figcaption></figure>
+</div>
+
+<div class="pliego"><i></i><i></i><i></i><i></i>
+<div class="titulo"><img src="app/icono-investigadores.png" alt=""><h2>Creador de investigadores</h2></div>
+<p>Para hacer investigadores y cartas de jugador. El ejemplo trae a Ruth Pike, con su carta propia y su debilidad, y cuatro cartas de otras clases.</p>
+<p><a class="boton" href="investigadores.html?ejemplo">Abrir la investigadora de ejemplo</a></p>
+<figure><a href="ayuda/investigadora.webp"><img src="ayuda/investigadora.webp" width="1900" height="1188" loading="lazy" alt="Ruth Pike con sus cartas propias y sus debilidades"></a><figcaption>Cada investigador se ve junto, por las dos caras, con sus cartas propias y sus debilidades.</figcaption></figure>
+<figure><a href="ayuda/clases.webp"><img src="ayuda/clases.webp" width="1900" height="1188" loading="lazy" alt="Cartas de jugador ordenadas por clase"></a><figcaption>Las cartas de jugador se ordenan por clase. Al subir una carta de nivel solo escribes lo que cambia: el resto lo toma de la carta básica.</figcaption></figure>
+</div>
+
+<div class="pliego"><i></i><i></i><i></i><i></i>
+<div class="titulo"><img src="app/icono-maquetador.png" alt=""><h2>Maquetador de cartas</h2></div>
+<p>Para cambiar el diseño, no el contenido: dónde va cada texto, qué letra lleva o qué marco usa. No te hace falta para empezar, porque todas las plantillas vienen hechas.</p>
+<p><a class="boton" href="maquetador.html">Abrir el Maquetador</a></p>
+<div class="dos">
+<figure><a href="ayuda/maquetador.webp"><img src="ayuda/maquetador.webp" width="1900" height="1188" loading="lazy" alt="Plantilla de enemigo único con la carta La Vieja Gris"></a><figcaption>Con «Ver con» pruebas la plantilla con una carta de ejemplo.</figcaption></figure>
+<figure><a href="ayuda/maquetador-largo.webp"><img src="ayuda/maquetador-largo.webp" width="1900" height="1188" loading="lazy" alt="La misma plantilla con textos largos"></a><figcaption>La misma plantilla con textos largos, para ver si caben.</figcaption></figure>
+</div>
+<p>Las plantillas oficiales están bloqueadas para que no se estropeen. Pulsa <b>⧉ Duplicar</b> y trabaja en tu copia.</p>
+</div>
+
+<div class="pliego"><i></i><i></i><i></i><i></i>
+<h2>Y al terminar, ¿qué sacas?</h2>
+<ul class="salidas">
+<li><b>Imágenes PNG</b>Para enseñarlas o compartirlas en pantalla.</li>
+<li><b>PDF en A4</b>Hojas a doble cara para imprimir en casa y recortar.</li>
+<li><b>Archivos de imprenta</b>TIFF y PDF en CMYK, con sangre. Se hacen con el <a href="index.html#exportador">exportador para Windows</a>.</li>
+<li><b>Tabletop Simulator</b>Los mazos listos para jugar en línea, también con el exportador.</li>
+</ul>
+<h2>Tu primera carta</h2>
+<ol>
+<li>Abre el <a href="arkham-nodos.html">Creador de escenarios</a> en un ordenador, mejor con Chrome o Edge.</li>
+<li>Entra en la pestaña <b>Enemigos</b> y pulsa <b>Enemigo</b>.</li>
+<li>Haz doble clic en la carta y escribe su título, sus números y su texto.</li>
+<li>Pulsa <b>⇪ Piezas</b> para subir tu ilustración y elígela en la casilla <b>Ilustración</b> de la carta.</li>
+<li>Pulsa <b>⇩ Descargar</b> para guardar el proyecto en un archivo.</li>
+</ol>
+<p>Si algo sale mal, <b>Ctrl+Z</b> lo deshace. Cuando quieras saber más, tienes el <a href="manual.html">manual completo</a> y la <a href="guia-simbolos.html">guía de símbolos</a>.</p>
+</div>
+<footer>Programa no oficial hecho por fans, gratuito y sin ánimo de lucro. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. <i>Arkham Horror: El juego de cartas</i> y sus marcas son de Fantasy Flight Games.</footer>
+</main>
+</body>
+</html>

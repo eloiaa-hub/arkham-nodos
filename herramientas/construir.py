@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 SRC, APP = RAIZ / 'codigo', RAIZ / 'app'
-ORDEN = 'web interfaz-en interfaz templates core model layout graph board tipografias fuentes registro guia guiacarta numeracion investigadores revision resumen robar caos respaldo comparar prueba exportar tts revguia notas idioma plantillas main'.split()
+ORDEN = 'web interfaz-en interfaz templates core model layout graph board tipografias fuentes registro guia guiacarta numeracion investigadores ejemplos revision resumen robar caos respaldo comparar prueba exportar tts revguia notas idioma plantillas main'.split()
 css = (SRC / 'app.css').read_text(encoding='utf-8')
 carta = css[css.index('/* ---------- Render de la carta'):css.index('@media print')]
 APP.mkdir(exist_ok=True)

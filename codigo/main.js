@@ -430,7 +430,7 @@ function bindMain() {
   $('#pname').onchange = e => { P.nombre = e.target.value.trim(); commit(); };
   $('#gadd').onclick = e => { const r = $('#graph').getBoundingClientRect(); addMenu({ clientX: r.left + 60, clientY: r.top + 50 }); };
   $('#btnNewP').onclick = () => { if (!confirm('¿Empezar un proyecto vacío? (Guarda antes el actual si lo necesitas)')) return; leaveCardEdit(); INV ? proyectoInv() : newProject(P.library); try { const j = localStorage.getItem('arkham.marcos'), c = localStorage.getItem('arkham.capitulo'); if (j) P.marcos = j; if (c) P.capitulo = c; } catch (e) {} L.lastCard = null; G.sel = null; G.thumbCache.clear(); commit(); setTab(INV ? 'clases' : 'nodos'); pintaMarcos(); };
-  $('#btnExample').onclick = () => { if (!confirm('¿Cargar el proyecto de ejemplo? Se sustituye el actual.')) return; leaveCardEdit(); const lib = P.library; exampleProject(); P.library = lib; L.lastCard = null; G.sel = null; G.thumbCache.clear(); commit(); setTab('nodos'); };
+  $('#btnExample').onclick = cargaEjemplo;
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open('manual.html', '_blank');
@@ -448,8 +448,8 @@ function bindMain() {
   $('#gfit').onclick = () => {
     if (!P.nodes.length) return; const xs = P.nodes.map(n => n.x), ys = P.nodes.map(n => n.y), r = $('#graph').getBoundingClientRect();
     const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs) + 280, y1 = Math.max(...ys) + 300;
-    const z = Math.max(0.15, Math.min(1.2, Math.min(r.width / (x1 - x0), r.height / (y1 - y0)) * 0.95));
-    P.view = { x: -x0 * z + 10, y: -y0 * z + 10, z }; applyView(); drawLinks(); save();
+    const z = Math.max(0.15, Math.min(1.2, Math.min(r.width / (x1 - x0), (r.height - 45) / (y1 - y0)) * 0.95));
+    P.view = { x: -x0 * z + 10, y: -y0 * z + 52, z }; applyView(); drawLinks(); save();
   };
   window.addEventListener('keydown', e => {
     if (isTyping()) return;
@@ -480,6 +480,7 @@ async function init() {
   else miraArchivo();
   revisarPlantillas();
   if (APP_MODE && SERVER) latido();
+  if (/[?&]ejemplo\b/.test(location.search)) { window.history.replaceState(null, '', location.pathname); await cargaEjemplo(); } // enlace «Abrir con el ejemplo»
 }
 function latido() { const vivo = () => fetch('api/vivo', { cache: 'no-store' }).catch(() => {}); vivo(); setInterval(vivo, 20000); }
 const APP_MODE = /[?&]app=1/.test(location.search);

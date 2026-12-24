@@ -289,7 +289,7 @@ function barraMaq() {
   const t = P.tipos[id], bl = bloqueada(), of = esOficial(id), sg = sinGuardarPl(id);
   $('#vlayout').classList.toggle('bloqueada', bl);
   box.innerHTML = `<b>${esc(t.props.name)}</b><span class="chip ${bl ? 'cerrada' : of ? 'abierta' : 'mia'}">${bl ? '🔒 Oficial, bloqueada' : of ? '🔓 Oficial, desbloqueada' : '✎ Plantilla mía'}</span>${sg ? '<span class="chip sin">Cambios sin guardar</span>' : ''}
-    <span class="crece"></span>${MARCOS_TIPOS[t.tipo] ? `<span class="fuver" role="group" aria-label="Marcos con los que se ve la plantilla">${marcosBotones([id])}</span>` : ''}${fuBotones()}
+    <span class="crece"></span>${MARCOS_TIPOS[t.tipo] ? `<span class="fuver" role="group" aria-label="Marcos con los que se ve la plantilla">${marcosBotones([id])}</span>` : ''}${ejemplosMaqHTML(t)}${fuBotones()}
     ${bl ? '' : `<button data-m="guardar" class="primary" ${sg ? '' : 'disabled'}>💾 Guardar plantilla</button><button data-m="descartar" ${sg ? '' : 'disabled'}>↺ Descartar cambios</button>`}
     <button data-m="duplicar" ${bl ? 'class="primary"' : ''} title="Crea una plantilla tuya a partir de esta">⧉ Duplicar</button>
     ${of ? `<button data-m="candado">${bl ? '🔓 Desbloquear…' : '🔒 Bloquear'}</button>` : ''}
@@ -354,6 +354,7 @@ function bindMaq() {
   $('#btnPlant').onclick = plantillasProyecto;
   $('#marcos').onclick = clicMarcos;
   if (!MAQ) return;
+  $('#maqbar').onchange = e => { if (e.target.dataset.ejmaq != null) ponEjemploMaq(e.target.value); };
   $('#maqbar').onclick = e => { if (clicMarcos(e)) return; const v = e.target.closest('[data-fuver]'); if (v) return fuVer(v.dataset.fuver); const b = e.target.closest('[data-m]'); if (b) accionMaq(b.dataset.m); };
   window.addEventListener('beforeunload', e => { if (algoSinGuardar()) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); document.activeElement?.blur?.(); guardarPlantilla(); } });

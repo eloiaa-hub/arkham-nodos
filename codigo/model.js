@@ -597,7 +597,7 @@ function resolveCard(card, copia = 0) {
 // Datos de los valores por defecto de un tipo (para previsualizar la maquetación sin carta)
 // v0.59: en el Maquetador, Apoyo, Evento y Habilidad se ven sin iconos: se eligen en cada carta
 const SIN_ICONOS = ['apoyo', 'evento', 'habilidad'];
-function tipoCtx(t) { const d = { ...t.props.defaults }; if (MAQ && SIN_ICONOS.includes(t.tipo)) d.iconos = ''; autoInv({ kind: t.tipo, props: { data: t.props.defaults } }, d); if (t.tipo === 'carta_historia') ['', '_b'].forEach(s => ponColorHist(d, null, s)); if (t.tipo === 'completa') { d.etiqueta = d.plan_acto || 'Plan'; d.ilustracion_b ||= d.ilustracion; } piezasPropias(d); marcoSub(d); return { faces: capaSub(capasCap2(t.props.faces, d), d), data: d, faceData: [{ ...d, cara: 'a' }, { ...d, cara: 'b' }], size: t.props.size }; }
+function tipoCtx(t) { const ej = ejemploMaq(t), d = { ...t.props.defaults, ...ej }; if (MAQ && !ej && SIN_ICONOS.includes(t.tipo)) d.iconos = ''; autoInv({ kind: t.tipo, props: { data: ej ? { ...d } : t.props.defaults } }, d); if (t.tipo === 'carta_historia') ['', '_b'].forEach(s => ponColorHist(d, null, s)); if (t.tipo === 'completa') { d.etiqueta = d.plan_acto || 'Plan'; d.ilustracion_b ||= d.ilustracion; } piezasPropias(d); marcoSub(d); return { faces: capaSub(capasCap2(t.props.faces, d), d), data: d, faceData: [{ ...d, cara: 'a' }, { ...d, cara: 'b' }], size: t.props.size }; }
 
 const AUTO_FIELDS = [...INV_AUTO, 'numero', 'posicion', 'cara', 'orden', 'coleccion', 'escenario', 'icono_escenario', 'copyright', 'icono_set', ...Array.from({ length: MAX_CON }, (_, i) => 'con' + (i + 1))];
 function originOf(card, k) {
@@ -642,30 +642,6 @@ function newProject(lib) {
   invalidate();
 }
 // Proyecto de ejemplo: Referencia a la izquierda, grupos en medio y cartas a la derecha.
-function exampleProject() {
-  P = { version: 9, cap01: 1, library: {}, nodes: [], links: [], view: { x: 30, y: 140, z: 0.55 }, tipos: {}, mapa: { pos: {}, edges: [] }, historia: { pos: {}, edges: [] } };
-  ensureTipos();
-  const add = (k, x, y, data = {}, extra = {}) => { const n = newGNode(k, x, y, CARD_TYPES[k] ? { data, ...extra } : data); P.nodes.push(n); return n; };
-  const ref = add('referencia', 40, 120, { titulo: 'Mi escenario' }, { copyright: '© 2026 Fan-made', inicio: 182, cifras: 0, icono: 'Icono Escenario' });
-  ensureGroups(true);
-  const g = k => groupNode(k);
-  const p1 = add('plan', 0, 0, { titulo: 'Sube la marea' }), p2 = add('plan', 0, 0, { titulo: 'Se abre la puerta' }), a1 = add('acto', 0, 0, { titulo: 'La casa del farero' });
-  const l1 = add('lugar', 0, 0, { titulo: 'Casa del farero' }), l2 = add('lugar', 0, 0, { titulo: 'Biblioteca' }), l3 = add('lugar', 0, 0, { titulo: 'Muelles' });
-  const X = g('historia').x + 320;
-  const tr = add('traicion', 0, 0, { titulo: 'Niebla en la escalera', rasgos: 'Presagio.' });
-  const en = add('enemigo', 0, 0, { titulo: 'Centinela de la bruma', herida: '1', horror: '2' });
-  const eu = add('enemigo_unico', 0, 0, { titulo: 'El Farero Mudo', herida: '2', horror: '2' });
-  add('debilidad', 0, 0, { titulo: 'Página arrancada' });
-  const col = add('coleccion', X, g('especiales').y + 200, { nombre: 'Gente de la costa', icono: 'Icono Conjunto' });
-  addLink(col.id, ref.id, 'colecciones');
-  [tr, en, eu].forEach(c => setCardColeccion(c, col.id));
-  const h = board('historia');
-  h.edges.push({ id: uid(), from: p1.id, to: p2.id });
-  const m = board('mapa'); m.pos[l1.id] = { x: 300, y: 40 }; m.pos[l2.id] = { x: 60, y: 480 }; m.pos[l3.id] = { x: 540, y: 480 };
-  m.edges.push({ id: uid(), from: l1.id, to: l2.id, both: true }, { id: uid(), from: l1.id, to: l3.id, both: true }, { id: uid(), from: l2.id, to: l3.id, both: false });
-  ensureSimbolos();
-  invalidate();
-}
 // Proyectos de la v0.6 (nodo Escenario aparte): el Escenario pasa a la Referencia y los Planes, Actos y Lugares a sus grupos.
 function fixStatGlyphs(o) {
   const walk = x => {

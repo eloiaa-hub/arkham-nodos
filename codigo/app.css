@@ -159,6 +159,7 @@ body[data-prog="maquetador"] .barra .logo { color: #f0a8b8; }
 body[data-prog="maquetador"] .comp { flex: none; }
 #maqbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--borde); flex-wrap: wrap; }
 #maqbar .crece { flex: 1; }
+.ejmaq { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } .ejmaq select { max-width: 210px; }
 .chip { border-radius: 10px; padding: 1px 9px; font-size: 12px; border: 1px solid var(--borde); background: var(--panel2); }
 .chip.abierta, .chip.sin { border-color: #c58a2a; background: #fff3d9; color: #6d4a0c; } .chip.mia { border-color: var(--sel); color: var(--sel); }
 .plgrupo { flex: none; text-align: center; font-size: 11px; color: var(--suave); padding: 0 6px; } .plvacio { font-size: 11.5px; white-space: nowrap; }
