@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Hace las piezas sueltas a partir de los símbolos de simbolos.py: fichas del caos, daño, horror, iconos de escenario y de conjunto (TIFF CMYK con transparencia).
+Hace las piezas sueltas: fichas del caos (con los símbolos de fuentes/SimbolosArkham.ttf), daño, horror, iconos de escenario y de conjunto (TIFF CMYK con transparencia).
 
   pip install shapely fonttools numpy pillow tifffile imagecodecs playwright
-  python herramientas/simbolos.py && python herramientas/piezas.py [ruta de un Chromium ya instalado]
+  python herramientas/piezas.py [ruta de un Chromium ya instalado]
 
 El perfil CMYK se toma de uno de los marcos del programa.
 """
@@ -11,13 +11,16 @@ import io, sys
 from pathlib import Path
 
 import numpy as np, tifffile
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageCms
 from playwright.sync_api import sync_playwright
 from shapely import affinity
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(Path(__file__).parent))
-from simbolos import ICONO, RAIZ, anillo, ajusta, circ, curva, elipse, estrella, gira, une, box  # noqa: E402
+from simbolos import RAIZ, anillo, ajusta, circ, curva, elipse, estrella, gira, une, box  # noqa: E402
 
 PIEZAS = RAIZ / 'piezas'
 CREMA, TINTA = '#f2e6c8', '#1d1a17'
@@ -28,12 +31,16 @@ def camino(g):
 def mancha(g, color, extra=''): return f'<path fill="{color}" fill-rule="evenodd" {extra}d="{camino(g)}"/>'
 def chica(g, k): return affinity.scale(g, k, k, origin=(50, 50))
 
-def ficha(nombre, color):
+def glifo(letra, lado=46):
+    """Símbolo de la tipografía, centrado en la caja de 100 × 100, en crema y con el contorno por fuera."""
+    f = TTFont(RAIZ / 'fuentes/SimbolosArkham.ttf'); g = f.getGlyphSet(); n = f.getBestCmap()[ord(letra)]
+    caja, pen = BoundsPen(g), SVGPathPen(g); g[n].draw(caja); g[n].draw(pen); x0, y0, x1, y1 = caja.bounds; k = lado / max(x1 - x0, y1 - y0)
+    return f'<path transform="translate({50 - k * (x0 + x1) / 2:.3f} {50 + k * (y0 + y1) / 2:.3f}) scale({k:.5f} {-k:.5f})" d="{pen.getCommands()}" fill="{CREMA}" stroke="{TINTA}" stroke-width="{3.2 / k:.1f}" stroke-linejoin="round" paint-order="stroke"/>'
+
+def ficha(letra, color):
     """Disco de pergamino con una estrella de ocho puntas y el símbolo encima."""
-    s = chica(ICONO[nombre][1] if nombre in ICONO else next(g for n, g in ICONO.values() if n == nombre), .42)
     return (f'<defs><radialGradient id="g"><stop offset=".55" stop-color="#e6dab6"/><stop offset="1" stop-color="#bfae82"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="url(#g)"/>'
-            + f'<circle cx="50" cy="50" r="48" fill="none" stroke="{TINTA}" stroke-width="2"/>' + mancha(estrella(8, 41, 31), TINTA) + mancha(estrella(8, 38, 28.8), color)
-            + mancha(s.buffer(1.6), TINTA) + mancha(s, CREMA))
+            + f'<circle cx="50" cy="50" r="48" fill="none" stroke="{TINTA}" stroke-width="2"/>' + mancha(estrella(8, 41, 31), TINTA) + mancha(estrella(8, 38, 28.8), color) + glifo(letra))
 def corazon():
     g = une(curva([(50, 34), (62, 24), (78, 28), (86, 44), (80, 64), (64, 82), (48, 96), (32, 82), (20, 64), (14, 44), (22, 28), (38, 24)]), LineString([(44, 34), (42, 6)]).buffer(6), LineString([(56, 34), (60, 12), (74, 8)]).buffer(5))
     venas = une(*[LineString(p).buffer(1.5) for p in (((50, 36), (46, 54), (52, 70), (48, 86)), ((47, 54), (32, 60)), ((51, 68), (66, 60)), ((32, 42), (26, 50)))])
@@ -56,8 +63,8 @@ def conjunto(): return estrella(4, 48, 18).union(gira(estrella(4, 30, 12), 45)).
 
 # archivo: (dibujo, ancho y alto de la caja, lado mayor en píxeles, ppp)
 LISTA = {
-    'Iconos Referencia/Craneo': (ficha('craneo', '#6e1f1a'), '0 0 100 100', 342), 'Iconos Referencia/Sectario': (ficha('sectario', '#1f5a34'), '0 0 100 100', 342),
-    'Iconos Referencia/Tablilla': (ficha('tablilla', '#22486b'), '0 0 100 100', 342), 'Iconos Referencia/Antiguos': (ficha('antiguo', '#4b2d63'), '0 0 100 100', 342),
+    'Iconos Referencia/Craneo': (ficha('n', '#6e1f1a'), '0 0 100 100', 342), 'Iconos Referencia/Sectario': (ficha('b', '#1f5a34'), '0 0 100 100', 342),
+    'Iconos Referencia/Tablilla': (ficha('v', '#22486b'), '0 0 100 100', 342), 'Iconos Referencia/Antiguos': (ficha('c', '#4b2d63'), '0 0 100 100', 342),
     'Herida': (organo(corazon, '#8f1d1a'), '8 0 84 100', 246), 'horror': (organo(cerebro, '#24428c'), '3 7 96 84', 256),
     'Iconos Escenario/Icono Escenario': (mancha(ajusta(farol()), TINTA), '0 0 100 100', 480), 'Iconos Escenario/escenario': (mancha(ajusta(farol()), TINTA), '0 0 100 100', 480),
     'Iconos Escenario/Icono Conjunto': (mancha(conjunto(), TINTA), '0 0 100 100', 480),

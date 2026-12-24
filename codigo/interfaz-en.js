@@ -24,6 +24,8 @@ const INTERFAZ_EN = {
   "Cambia el aspecto de todas las cartas a la vez": "Changes the look of all the cards at once",
   "Tema claro u oscuro": "Light or dark theme",
   "Manual": "Manual",
+  "✶ Símbolos": "✶ Symbols",
+  "Guía de símbolos: cómo se escribe cada icono y cada formato en el texto de las cartas": "Symbol guide (in Spanish): how to write every icon and format in the card text",
   "Defectos de todos los tipos: Peligro, Objeto, Acción, Talento y Adversario": "Flaws of every type: Hazard, Item, Action, Talent and Foe",
   "Cartas de jugador: Personaje, Objeto, Acción y Talento": "Player cards: Character, Item, Action and Talent",
   "Cartas de Historia y cartas especiales con cualquier combinación de anverso y reverso": "Story cards and special cards with any combination of front and back",

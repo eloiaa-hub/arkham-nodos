@@ -1,4 +1,4 @@
-SimbolosPropios.ttf, Simbolos-Regular.otf e IconosLugares-Regular.otf
+Simbolos-Regular.otf e IconosLugares-Regular.otf
 
 MIT License
 

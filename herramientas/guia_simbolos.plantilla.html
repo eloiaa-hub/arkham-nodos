@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="app/icono.png">
+<title>Símbolos y formato · Arkham-Nodos</title>
+<style>
+/*FUENTES*/
+/*CARD_CSS*/
+:root{ --fondo:#eceef1; --panel:#fff; --panel2:#f4f5f7; --borde:#d3d8de; --texto:#1f2329; --suave:#5b6370; --acento:#1f6fd1; --acento2:#e7f0fc; --aviso:#8a5200; --aviso2:#fdf3e1; --barra:#1d2733; --papel:#ece4d3; }
+@media (prefers-color-scheme:dark){ :root{ --fondo:#14181d; --panel:#1d232a; --panel2:#252c35; --borde:#343d48; --texto:#e3e8ee; --suave:#9aa5b2; --acento:#6aa8f2; --acento2:#1d3550; --aviso:#f0c078; --aviso2:#3a2d17; --barra:#0d1116; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--barra);color:#e8edf3;padding:14px 24px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+header h1{font-size:20px;margin:0}
+header nav{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
+header a{color:#a9cdf8;text-decoration:none} header a:hover{text-decoration:underline}
+#todo{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);gap:28px;padding:20px 24px 60px;max-width:1500px;margin:0 auto;align-items:start}
+#prueba{position:sticky;top:12px;background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:980px){ #todo{grid-template-columns:minmax(0,1fr);padding:14px 14px 40px} #prueba{position:static;order:-1;max-height:none} }
+h2{font-size:18px;margin:0 0 4px} section{margin:0 0 32px;scroll-margin-top:12px} section>p{margin:0 0 10px;color:var(--suave);max-width:70ch}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel2);border:1px solid var(--borde);border-radius:4px;padding:0 4px}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--borde);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--acento)} :focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:10px}
+.fi{background:var(--panel);border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.fi h3{font-size:14px;margin:0;padding:6px 10px}
+.v{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;width:100%;border:0;border-top:1px solid var(--borde);border-radius:0;padding:0;text-align:left;background:var(--panel)}
+.v:hover{background:var(--acento2)} .v code{padding:4px 10px}
+.fo{display:grid;gap:8px} .fo .v{border:1px solid var(--borde);border-radius:8px;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fo .v>span{padding:8px 12px} .fo .v small{display:block;color:var(--suave);font-size:13px} .fo .v code{padding:0;white-space:pre-wrap}
+/* muestra: el mismo estilo que el texto de la carta, sobre color de carta */
+.card.m{width:auto;height:auto;overflow:hidden;background:var(--papel);color:#1d1a17;font:400 31px/1.05 'Arno';align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:52px}
+.card.m .txt{height:auto;overflow:visible} .rej .card.m p{text-align:center} .fo .card.m{font-size:26px;padding:10px 14px}
+.card.m .txt p+p{margin-top:.254em}
+textarea{width:100%;min-height:150px;resize:vertical;font:15px/1.45 ui-monospace,Consolas,monospace;color:var(--texto);background:var(--panel2);border:1px solid var(--borde);border-radius:6px;padding:8px 10px}
+.bot{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0} .bot .der{margin-left:auto}
+#marco{position:relative;overflow:hidden;border-radius:6px;background:#2b2f35}
+#carta{transform-origin:0 0;position:absolute;left:0}
+#avisos{margin:8px 0 0;padding:0;list-style:none;font-size:14px} #avisos li{background:var(--aviso2);color:var(--aviso);border-radius:6px;padding:6px 10px;margin-top:6px}
+.nota{background:var(--aviso2);color:var(--aviso);border-radius:8px;padding:8px 12px;margin:10px 0 0;max-width:75ch} .nota code{background:none;border:0;padding:0;font-weight:600}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--borde)} td,th{border-top:1px solid var(--borde);padding:6px 10px;text-align:left;vertical-align:top}
+#prueba>p{margin:6px 0 0;font-size:13px;color:var(--suave)}
+</style>
+</head>
+<body>
+<header><h1>Símbolos y formato del texto</h1><nav id="indice"></nav><nav><a href="manual.html">Manual</a></nav></header>
+<div id="todo">
+<main id="lista"></main>
+<aside id="prueba">
+  <h2>Caja de prueba</h2>
+  <div class="bot"><button data-env="**|**" title="Negrita"><b>Negrita</b></button><button data-env="*|*" title="Cursiva"><i>Cursiva</i></button><button data-lin="-- ">Lista con bolo</button><button data-lin="> ">Ambientación</button><button data-lin="[centro]">Centrar</button></div>
+  <textarea id="txt" spellcheck="false" aria-label="Texto de prueba"></textarea>
+  <div class="bot"><button id="copiar">Copiar el texto</button><button id="ejemplo" class="der">Ejemplo</button><button id="vaciar">Vaciar</button></div>
+  <div id="marco"><div id="carta" class="card"></div></div>
+  <ul id="avisos" aria-live="polite"></ul>
+  <p>Es la caja de texto de una carta de Traición, con el mismo código, fuentes y tamaños que el programa. Al pulsar cualquier símbolo de la página se escribe aquí, donde esté el cursor.</p>
+</aside>
+</div>
+<script>
+/*DATOS*/
+/*CODIGO*/
+</script>
+<script>
+const LUG = [['Círculo','Circulo'],['Cuadrado','Cuadrado'],['Triángulo','Triangulo'],['Rombo','Rombo'],['Cruz','Cruz'],['T','T'],['Tilde','Tilde'],['Luna','Luna'],['Igual','Igual'],['Corazón','Corazon'],['Picas','Picas'],['Coma','Coma'],['Estrella','Estrella'],['Reloj de arena','Reloj Arena','Reloj-Arena'],['Trilobites','Trilobites']];
+const HAB = [['Voluntad','voluntad'],['Intelecto','intelecto'],['Combate','combate'],['Agilidad','agilidad'],['Comodín','comodin']];
+const SEC = [
+ { id:'formato', t:'Formato', p:'Cada línea es un párrafo. Las marcas se abren y se cierran en la misma línea.', fo:[
+  ['Negrita','**Revelación** – Roba una carta.'],['Cursiva','Un *Sectario* cualquiera.'],['Negrita y cursiva','***Presagio.***'],
+  ['Lista con bolo: dos guiones y un espacio al empezar la línea','-- Primera opción.\n-- Segunda opción.'],['Bolo suelto, en cualquier sitio','Uno [bolo] dos [bolo] tres'],
+  ['Ambientación: cursiva y centrada','> La luz te llama desde el faro.'],['Línea centrada','[centro]**Victoria 1.**'],
+  ['Color, con su código #','Texto [c=#7a2a1c]en rojo[/c]'],['Tamaño: 1.3 es un 30 % más grande','Texto [t=1.3]grande[/t] y [t=0.8]pequeño[/t]'],['Otra fuente: Teutonic, Bolton…','[f=Teutonic]Arkham[/f] y [f=Bolton]123[/f]'],
+  ['Todo junto','[c=#76301a][t=1.3][combate][/t][/c] **Combate**'] ] },
+ { id:'habilidad', t:'Habilidades', p:'En negro, en su color, con el rombo de color dentro de la frase y con el rombo solo en su línea.', it:HAB.map(([n,k])=>[n,`[${k}]`,`[c=${HAB_COLOR[k]}][${k}][/c]`,`[rombo:${k}]`,`[hab:${k}]`]),
+   nota:'Dentro de una frase, el rombo se escribe <code>[rombo:combate]</code>. <code>[hab:combate]</code> sale centrado y solo en su línea: está hecho para el lateral de las cartas de jugador, donde basta con escribir <code>combate, voluntad</code> en el campo «Iconos».' },
+ { id:'caos', t:'Bolsa del caos', p:'En negro y, los cuatro que tienen pieza, con la ficha de color.', it:[['Cráneo','[craneo]','[img:Craneo]'],['Sectario','[sectario]','[img:Sectario]'],['Tablilla','[tablilla]','[img:Tablilla]'],['Antiguo','[antiguo]','[img:Antiguos]'],['Fracaso automático','[fracaso]'],['Símbolo arcano','[arcano]'],['Bendición','[bendicion]'],['Maldición','[maldicion]']],
+   nota:'Para el color hace falta <code>img:</code> delante. <code>[Craneo]</code>, sin él, sale en negro. La ficha de color del Antiguo se llama <code>Antiguos</code>, en plural.' },
+ { id:'acciones', t:'Acciones y otros', it:[['Acción','[accion]'],['Reacción','[reaccion]'],['Libre (rayo)','[libre]'],['Por investigador','[porinvestigador]'],['Único','[unico]'],['Debilidad','[debilidad]'],['Herida','[Herida]'],['Horror','[horror]']] },
+ { id:'clases', t:'Clases', p:'En negro y con el emblema de color.', it:[['Guardián','[guardian]','[class_symbol_guardian]'],['Buscador','[buscador]','[class_symbol_seeker]'],['Rebelde','[rebelde]','[class_symbol_rogue]'],['Místico','[mistico]','[class_symbol_mystic]'],['Superviviente','[superviviente]','[class_symbol_survivor]']] },
+ { id:'lugares', t:'Lugares', p:'Con «lugar-» delante sale en negro. Sin él, sobre su círculo de color.', it:LUG.map(([n,k,c])=>[n,`[lugar-${k.toLowerCase().replace(' ','-')}]`,`[${c||k}]`]),
+   nota:'El reloj de arena de color se escribe con guion, <code>[Reloj-Arena]</code>, o con <code>[img:Reloj Arena]</code>. <code>[Reloj Arena]</code>, con espacio y sin <code>img:</code>, no funciona.' },
+ { id:'piezas', t:'Cualquier otra pieza', html:`<table><tr><th>Escribe</th><th>Sale</th></tr><tr><td><code>[img:Nombre de la pieza]</code></td><td>Cualquier imagen de tu carpeta <code>piezas</code>, a la altura de la letra. Por ejemplo <code>[img:ranura_propio_hand]</code>, la ranura de mano.</td></tr><tr><td><code>[col:Nombre]</code></td><td>El icono de esa colección. Con <code>[col:escenario]</code>, el del escenario.</td></tr></table><p style="margin-top:8px">Dependen de tu proyecto y de tus piezas, así que en la caja de prueba no se ven.</p>` },
+ { id:'guia', t:'Solo en la Guía', p:'Valen en la pestaña Guía. En una carta saldrían escritos tal cual.', html:`<table><tr><th>Escribe</th><th>Sale</th></tr><tr><td><code># Título</code></td><td>Título pequeño</td></tr><tr><td><code>&nbsp;&nbsp;-- texto</code></td><td>Lista de segundo nivel: dos espacios delante de los guiones</td></tr><tr><td><code>| a | b |</code></td><td>Fila de una tabla</td></tr><tr><td><code>---</code></td><td>Salto de página, solo en su línea</td></tr></table>` },
+ { id:'cuidado', t:'Tres cosas a tener en cuenta', html:`<ul><li>Los nombres van <b>sin tildes</b>: <code>[accion]</code>, no <code>[acción]</code>. Las mayúsculas dan igual.</li><li>Si un símbolo está mal escrito, en la carta aparece el texto con sus corchetes. <b>⚠ Revisar</b> también lo avisa.</li><li>Un símbolo o texto de color cambia cómo se imprime su caja: en el CMYK, las letras negras de esa caja pasan de tinta negra sola a las cuatro tintas, y pueden perder algo de nitidez.</li></ul>` },
+];
+const EJ = '**Revelación** – Haz una prueba de [voluntad] (3). Si fallas, elige:\n-- Recibes 1 [horror].\n-- Mueve al lugar [Luna] o [lugar-luna] más cercano.\nSi sale [craneo] o [img:Tablilla], roba otra carta.\n> La luz te llama desde el faro.';
+const muestra = t => `<div class="card m"><div class="txt">${richText(t)}</div></div>`;
+$('#indice').innerHTML = SEC.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
+$('#lista').innerHTML = SEC.map(s => `<section id="${s.id}"><h2>${s.t}</h2>${s.p ? `<p>${s.p}</p>` : ''}${
+  s.fo ? `<div class="fo">${s.fo.map(([n, c]) => `<button class="v" data-pon="${esc(c)}" data-l="1"><span><small>${n}</small><code>${esc(c)}</code></span>${muestra(c)}</button>`).join('')}</div>` : ''}${
+  s.it ? `<div class="rej">${s.it.map(([n, ...vs]) => `<div class="fi"><h3>${n}</h3>${vs.map(c => `<button class="v" data-pon="${esc(c)}" title="Escribir en la caja de prueba">${muestra(c)}<code>${esc(c)}</code></button>`).join('')}</div>`).join('')}</div>` : ''}${s.html || ''}${s.nota ? `<p class="nota">${s.nota}</p>` : ''}</section>`).join('');
+
+const ta = $('#txt'), CORTE = 520;
+const guarda = { get: () => { try { return localStorage.getItem('arkham.prueba') } catch (e) { return null } }, set: v => { try { localStorage.setItem('arkham.prueba', v) } catch (e) {} } };
+function pinta() {
+  const S = CARTA.size, esc_ = $('#marco').clientWidth / S.w, c = $('#carta');
+  c.style.cssText = `width:${S.w}px;height:${S.h}px;transform:scale(${esc_});top:${-CORTE * esc_}px`; $('#marco').style.height = (S.h - CORTE) * esc_ + 'px';
+  c.innerHTML = cardHTML({ faces: CARTA.faces, size: S, data: { ...CARTA.defaults, titulo: 'Carta de prueba', rasgos: 'Presagio.', ilustracion: '', ilustrador: '', texto: ta.value, ambientacion: '' } });
+  autofit(c); avisa(c);
+}
+function avisa(c) {
+  const out = [], t = ta.value, el = [...c.querySelectorAll('.txt')].find(e => +e.dataset.size === TAM);
+  // corchetes que el programa no ha convertido en nada
+  for (const m of new Set((el?.textContent.match(/\[[^\]\n]*\]/g) || []))) {
+    const n = m.slice(1, -1), k = normName(n.replace(/^img:/i, '')), hay = [...Object.keys(GLYPHS), ...Object.keys(SIMBOLOS_TY)].find(g => normName(g) === k), pz = Object.keys(ASSETS).find(a => normName(a) === k);
+    out.push(/^(img|col):/i.test(n) ? `${m}: esa pieza no está en esta página. En el programa saldrá si la tienes en «piezas» o en tu proyecto.` : hay || pz ? `${m} no se convierte. Escribe [${hay || pz.replace(/ /g, '-')}].` : `${m} no es ningún símbolo de esta página: saldría escrito tal cual, salvo que tengas una pieza con ese nombre.`);
+  }
+  if (t.split('\n').some(l => (l.match(/\*\*/g) || []).length % 2)) out.push('Hay una negrita sin cerrar: faltan dos asteriscos en la misma línea.');
+  if (el?.dataset.over) out.push('El texto no cabe en la carta, ni con la letra más pequeña.');
+  else if (el && parseFloat(el.style.fontSize) < TAM - .4) out.push(`Para que quepa, la letra baja al ${Math.round(parseFloat(el.style.fontSize) / TAM * 100)} % de su tamaño.`);
+  $('#avisos').replaceChildren(...out.map(x => Object.assign(document.createElement('li'), { textContent: x })));
+}
+const TAM = CARTA.faces[0].nodes.find(n => n.name === 'Texto').size;
+const cambia = v => { if (v != null) ta.value = v; guarda.set(ta.value); pinta(); };
+function mete(txt, a = ta.selectionStart, b = ta.selectionEnd) { ta.setRangeText(txt, a, b, 'end'); ta.focus({ preventScroll: true }); cambia(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pon) { const s = ta.selectionStart, pre = b.dataset.l && s && ta.value[s - 1] !== '\n' ? '\n' : ''; mete(pre + b.dataset.pon); }
+  else if (b.dataset.env) { const [x, y] = b.dataset.env.split('|'), s = ta.selectionStart, sel = ta.value.slice(s, ta.selectionEnd); mete(x + (sel || 'texto') + y); ta.setSelectionRange(s + x.length, s + x.length + (sel || 'texto').length); }
+  else if (b.dataset.lin) { const i = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1; mete(b.dataset.lin, i, i); }
+});
+$('#vaciar').onclick = () => { cambia(''); ta.focus(); };
+$('#ejemplo').onclick = () => cambia(EJ);
+$('#copiar').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar el texto', 1500); };
+ta.oninput = () => cambia();
+ta.value = guarda.get() || EJ; ta.setSelectionRange(ta.value.length, ta.value.length);
+addEventListener('resize', pinta); pinta();
+Promise.all([...document.fonts].map(f => f.load().catch(() => {}))).then(pinta);
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Dibuja los símbolos que trae Arkham-Nodos. Todo es dibujo propio, hecho con formas geométricas: no sale nada de ninguna otra fuente.
+Símbolos alternativos, por si algún día hay que dejar de usar los del juego (fuentes/SimbolosArkham.ttf). Todo es dibujo propio, hecho con formas geométricas: no sale nada de ninguna otra fuente.
 
-  python herramientas/simbolos.py            hace fuentes/SimbolosPropios.ttf y herramientas/simbolos.json (los trazos)
+  python herramientas/simbolos.py            hace fuentes/SimbolosPropios.ttf y herramientas/simbolos.json (los trazos). Para usarla, cambia el archivo de «AHIcons» en fuentes/fuentes.json
   pip install shapely fonttools
 
 La letra de cada símbolo es la que espera el programa (GLYPHS, en templates.js). Coordenadas en una caja de 100 × 100, con la «y» hacia abajo.

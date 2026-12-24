@@ -23,12 +23,12 @@ Solo hace falta para la versión descargable.
 3. Abre `Instalar-librerias` una sola vez (`.bat` en Windows, `.command` en Mac, `.sh` en Linux).
 4. Abre `Iniciar`, `Iniciar Maquetador` o `Iniciar Investigadores`.
 
-El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu ordenador: no envía nada a internet. El resto está en `manual.html`.
+El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu ordenador: no envía nada a internet. El resto está en `manual.html`, y cómo se escribe cada icono en el texto, en `guia-simbolos.html`.
 
 ## Qué trae y qué no
 
-- **Trae** marcos y reversos de dibujo propio para todos los tipos de carta, símbolos propios, ilustraciones de ejemplo y fuentes libres.
-- **No trae** las fuentes ni los símbolos del juego. Si tienes Arno Pro o Bolton instaladas en tu ordenador, el programa las usa solo. Si copias `AH_LCG_v3.ttf` en `fuentes/`, usa sus símbolos en los textos. La licencia de lo que añadas es cosa tuya.
+- **Trae** marcos y reversos de dibujo propio para todos los tipos de carta, los símbolos del juego en los textos y en los marcos, ilustraciones de ejemplo y fuentes libres.
+- **No trae** las fuentes del juego. Si tienes Arno Pro o Bolton instaladas en tu ordenador, el programa las usa solo. La licencia de lo que añadas es cosa tuya.
 - Los reversos no son iguales que los oficiales: si mezclas tus cartas con las del juego, usa fundas opacas.
 
 ## Carpetas
@@ -43,6 +43,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
 | `index.html` | La portada de la página web |
+| `guia-simbolos.html` | La guía de símbolos. La hace `python herramientas/guia_simbolos.py` |
 | `exportador.py`, `tabletop.py` | El exportador: abre el ZIP de la página web. `.github/workflows/exportador.yml` hace el `.exe` |
 | `herramientas/` | Lo que dibuja los símbolos y las piezas sueltas y prepara la web |
 
@@ -50,7 +51,8 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 
 ## Licencias
 
-- Código, plantillas, símbolos e iconos: [MIT](LICENSE).
+- Código, plantillas e iconos propios: [MIT](LICENSE).
+- Símbolos del juego: son de Fantasy Flight Games y no entran en ninguna de estas licencias. `fuentes/SimbolosArkham.ttf` lleva los de la tipografía de fans «AH LCG icon font», de i.a.m (2018), que no indica licencia.
 - Marcos y reversos (`piezas/Marco_Tipo/PROPIOS`, y los mismos en `web/piezas`): [CC BY-NC 4.0](piezas/Marco_Tipo/PROPIOS/LICENCIA.txt). Se pueden usar y cambiar citando al autor, sin uso comercial.
 - Ilustraciones de `piezas/Imagenes/Ejemplo`: hechas con inteligencia artificial ([Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), Apache 2.0) para [MakeCard](https://github.com/eloiaa-hub/MakeCard), MIT.
 - Crimson Pro (con una [modificación](fuentes/CAMBIOS-CrimsonPro.txt)) y Teutonic: [SIL Open Font License 1.1](fuentes/).

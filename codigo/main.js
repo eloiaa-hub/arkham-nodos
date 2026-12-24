@@ -434,6 +434,7 @@ function bindMain() {
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open('manual.html', '_blank');
+  $('#btnSimbolos').onclick = () => window.open('guia-simbolos.html', '_blank');
   $('#btnTipos').onclick = abrirTipografias;
   $('#btnFuentes').onclick = abrirFuentes;
   $('#btnReload').onclick = async () => { await loadResources(); G.thumbCache.clear(); BD.cache.clear(); refresh(); revisarPlantillas(); };
