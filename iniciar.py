@@ -33,7 +33,7 @@ if sys.stdout is None or sys.stderr is None:
     sys.stdout = sys.stdout or _log
     sys.stderr = sys.stderr or _log
 VIVO = {'t': 0.0}  # último aviso de la ventana del programa (modo aplicación)
-PAGINAS_WEB = {'/index.html', '/index-en.html', '/que-es.html', '/que-es-en.html'}
+PAGINAS_WEB = {'/index.html', '/index-en.html', '/que-es.html', '/que-es-en.html', '/primera-carta.html', '/primera-carta-en.html'}
 IMG_EXT = {'.tif', '.tiff', '.png', '.jpg', '.jpeg', '.svg', '.webp'}
 FONT_EXT = {'.ttf', '.otf', '.woff', '.woff2'}
 
