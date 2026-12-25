@@ -52,6 +52,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `leer.html`, `leer-sw.js` | El lector para el móvil: abre el archivo de un escenario y enseña sus cartas y su guía, también sin conexión |
 | `index.html` | La portada de la página web |
 | `que-es.html` | Cómo funciona, con capturas. Las imágenes (`ayuda/`) las hace `python herramientas/capturas.py` |
+| `primera-carta.html` | Tu primera carta en 5 pasos, con capturas. Las hace `python herramientas/primera_carta.py`, que sigue esos mismos pasos |
 | `guia-simbolos.html` | La guía de símbolos. La hace `python herramientas/guia_simbolos.py` |
 | `exportador.py`, `tabletop.py` | El exportador: abre el ZIP de la página web. `.github/workflows/exportador.yml` hace el `.exe` |
 | `herramientas/` | Lo que dibuja los símbolos y las piezas sueltas y prepara la web |
