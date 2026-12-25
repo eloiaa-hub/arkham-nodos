@@ -790,9 +790,13 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .ivicos .puestos, .ivicos .poner { display: flex; gap: 4px; align-items: center; min-height: 32px; flex-wrap: wrap; } .ivicos .puestos button { background: #f3ead6; padding: 3px 8px; } .ivicos .poner button { padding: 1px 6px; } .ivicos .poner .ivg { font-size: 17px; background: #f3ead6; border-radius: 3px; margin-left: 2px; padding: 0 2px; } .ivg { display: inline-block; font-size: 22px; line-height: 0; vertical-align: middle; }
 .ivelige { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; } .ivlista li { cursor: pointer; } .ivlista em { font-style: normal; color: var(--suave); }
 /* v0.63 Guía A4: rótulo de la portada encima del título; logotipo y contacto al final */
-.gpag .grotulo { position: relative; margin: 0 auto 2.5mm; } .gpag .grotulo img { position: absolute; display: block; max-width: none; }
-.gpag .gcierre { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4mm; } .gpag .gcierre img { height: 100%; width: auto; max-width: 60%; object-fit: contain; }
-.gpag .gcierre div { text-align: center; line-height: 1.35; } .gpag .gcierre b, .gpag .gcierre span { display: block; } .gpag .gcierre b { font-size: 1.15em; }
+.gpag .grotulo { position: relative; margin: 0 0 2.5mm; } .gpag .grotulo img { position: absolute; display: block; max-width: none; }
+.gpag .gcierre { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4mm; } .gpag .gcierre .glogo { position: relative; height: 100%; max-width: 60%; flex: 0 1 auto; } .gpag .gcierre img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.gpag .gcierre .gcont { text-align: center; line-height: 1.35; } .gpag .gcierre b, .gpag .gcierre span { display: block; } .gpag .gcierre b { font-size: 1.15em; }
+.gasa { display: none; } #guia .grotulo:hover, #guia .gcierre:hover { outline: 2px dashed var(--acento); } #guia .gcierre { cursor: pointer; }
+#guia .grotulo .gasa, #guia .gcierre .gasa { display: block; position: absolute; width: 13px; height: 13px; margin: -7px; background: #fff; border: 2px solid var(--acento); border-radius: 50%; box-sizing: border-box; touch-action: none; opacity: .75; cursor: nwse-resize; }
+#guia .gasa.sw { left: 0; top: 100%; cursor: nesw-resize; } #guia .gasa.se { left: 100%; top: 100%; } #guia .gasa.ne { left: 100%; top: 0; cursor: nesw-resize; }
+#guiapan .gtam label { flex-basis: 140px; } #guiapan .gtam input[type=number] { flex: 0 0 58px; }
 /* libro abierto dibujado, cuando no está la imagen */
 .rsec.rlibro { border: .5mm solid #6b6152; border-radius: 1.5mm; background: linear-gradient(90deg, transparent 47%, rgba(70,55,35,.16) 50%, transparent 53%), rgba(255,252,240,.6); outline: .2mm solid #6b6152; outline-offset: -1.6mm; }
 /* pantalla de carga */
