@@ -2311,6 +2311,8 @@ const INTERFAZ_EN = {
   // ---- v0.82: tamaño del rótulo, logotipo y contacto propios de la guía ----
   "Pon un rótulo en la Portada (pestaña Otras) para que salga aquí": "Put a sign on the Cover (Others tab) to show it here",
   "Ancho del rótulo (mm)": "Sign width (mm)",
+  "El título va en la tabla: se escribe y se mueve en la Portada.": "The title is on the board: write it and move it on the Cover.",
+  "✎ Abrir la Portada": "✎ Open the Cover",
   "↔ Todo el ancho del texto": "↔ Full text width",
   "Ponerlos en la última página": "Show them on the last page",
   "(sin logotipo)": "(no logo)",
