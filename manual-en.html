@@ -37,7 +37,7 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 <div class="tope"><a class="casa" href="index-en.html">⬡ Back to home</a><a href="primera-carta-en.html">Your first card</a><a href="que-es-en.html">How it works</a><a href="guia-simbolos-en.html">Symbol guide</a><a class="otro" href="manual.html" lang="es" hreflang="es" onclick="try{localStorage.setItem('arkham.idioma','es')}catch(e){}">Español</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
-  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.87)</p>
+  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.88)</p>
 </header>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">An unofficial program made by fans. It is not affiliated with or endorsed by Fantasy Flight Games. Arkham Horror: The Card Game is a trademark of Fantasy Flight Games.</p>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>On the website</b> there is nothing to install: projects, assets and templates are saved in your browser, and “⇩ Download” saves the project to a file. “⇩ Export CMYK” and “🎲 TTS” download a ZIP; open it with the <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exporter</a> to get the CMYK TIFFs and PDFs, measure the ink or take the scenario to Tabletop Simulator. What this manual says about folders, TIFFs and full backups applies to the downloadable version.</p>
@@ -287,7 +287,8 @@ Each list shows the assets in its folder first and then the other assets. An ass
   <tr><td>A line starting with <code>-- </code></td><td>A bullet with the diamond used in the lists of the original cards. Since v0.32 it is the same on all cards</td></tr>
   <tr><td><code>[bolo]</code></td><td>The bullet on its own, anywhere in the text. It is a symbol from the “Símbolos” font: you can retouch it in <b>Aa Type</b></td></tr>
 </table>
-<p>Each line break is a paragraph. In the “Data” panel, “Icons and formatting” has all the symbols, to insert them with one click.</p>
+<p>Each <kbd>Enter</kbd> starts a paragraph. To go to the next line <b>without leaving the paragraph</b> (v0.88), press <kbd>Shift</kbd> + <kbd>Enter</kbd>: “↵” appears at the end of the line, and on the card the sentence goes on below, with no gap and in the same style. The “↵” is not printed; if you delete it, it becomes a paragraph again. It works in the texts of the cards and the guide, and in an Excel file you write it the same way, with “↵” where you want the break.</p>
+<p>In the “Data” panel, “Icons and formatting” has all the symbols, to insert them with one click.</p>
 <p>Symbols:</p>
 <table>
   <tr><th>Skills</th><td><code>voluntad</code> willpower · <code>intelecto</code> intellect · <code>combate</code> combat · <code>agilidad</code> agility · <code>comodin</code> wild</td></tr>

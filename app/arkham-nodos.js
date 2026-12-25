@@ -611,7 +611,7 @@ const INTERFAZ_EN = {
   "Junto a la cifra solo va este símbolo": "Only this symbol goes next to the figure",
   "{0} · clic para insertar": "{0} · click to insert",
   "Iconos y formato (clic para insertar)": "Icons and formatting (click to insert)",
-  "**negrita**, *cursiva*, iconos [mente], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por > = ambientación.": "**bold**, *italic*, icons [mente], another font [f=Teutonic]text[/f], color [c=#7a2a1c]…[/c], size [t=1.2]…[/t]. A line starting with > = flavor text.",
+  "**negrita**, *cursiva*, iconos [mente], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por > = ambientación. Mayús + Intro = línea nueva en el mismo párrafo.": "**bold**, *italic*, icons [mente], another font [f=Teutonic]text[/f], color [c=#7a2a1c]…[/c], size [t=1.2]…[/t]. A line starting with > = flavor text. Shift + Enter = new line in the same paragraph.",
   "Otros": "Others",
   "Iconos de escenario y colección": "Scenario and collection icons",
   "Estás escribiendo los textos en": "You are writing the texts in",
@@ -706,6 +706,9 @@ const INTERFAZ_EN = {
   "Texto de la capa «{0}»{1}": "Text of the layer “{0}”{1}",
   "Ctrl+Intro": "Ctrl+Enter",
   "Intro": "Enter",
+  "{0} · {1}: aceptar · Mayús+Intro: salto de línea · Esc: cancelar": "{0} · {1}: accept · Shift+Enter: line break · Esc: cancel",
+  "salto de línea": "line break",
+  "Pasa a la línea siguiente sin empezar otro párrafo (Mayús + Intro)": "Goes to the next line without starting another paragraph (Shift + Enter)",
   "{0} · {1}: aceptar · Esc: cancelar": "{0} · {1}: accept · Esc: cancel",
   // ---- main.js ----
   "Guardado en el navegador": "Saved in the browser",
@@ -2017,7 +2020,7 @@ const INTERFAZ_EN = {
   "Inserta [porinvestigador]": "Insert [porinvestigador]",
   "Inserta [img:{0}]": "Insert [img:{0}]",
   "Símbolos AH LCG": "AH LCG symbols",
-  "**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por > = ambientación.": "**bold**, *italics*, icons [voluntad], another font [f=Teutonic]text[/f], color [c=#7a2a1c]…[/c], size [t=1.2]…[/t]. A line starting with > = flavor text.",
+  "**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por > = ambientación. Mayús + Intro = línea nueva en el mismo párrafo.": "**bold**, *italics*, icons [voluntad], another font [f=Teutonic]text[/f], color [c=#7a2a1c]…[/c], size [t=1.2]…[/t]. A line starting with > = flavor text. Shift + Enter = new line in the same paragraph.",
   "Herida": "Damage",
   "Cambiar por otra": "Change for another one",
   "Elegir una imagen": "Choose an image",
@@ -3961,8 +3964,12 @@ const traseraVista = t => { const v = juegoReversos() === 'propios' ? TRASERAS_P
 function fill(str, data) {
   return String(str ?? '').replace(/\{([\w]+)\}/g, (_, k) => k === 'marco' || k === 'marco_b' || k === 'marco_h' ? marcoVisto(data[k] ?? '') : k === 'trasera' ? traseraVista(data[k] ?? '') : data[k] ?? '');
 }
+// v0.88 · Salto de línea dentro del párrafo (Mayús + Intro): se guarda como «↵» al final de la línea. unirLineas junta esas líneas, para que las marcas y el estilo sigan al otro lado; inline pone el salto
+const SALTO = '↵', unirLineas = t => String(t ?? '').replace(/↵[ \t]*\n/g, SALTO);
+// Dónde empieza el párrafo en el que está la posición i
+function inicioParrafo(v, i) { let a = i; do a = v.lastIndexOf('\n', a - 1); while (a > 0 && /↵[ \t]*$/.test(v.slice(0, a))); return a + 1; }
 function inline(s) {
-  s = esc(s);
+  s = esc(s).replace(/[\s↵]+$/, m => m.includes(SALTO) ? '' : m); // un salto al final no deja una línea vacía
   s = s.replace(/\[f=([^\]]+)\](.*?)\[\/f\]/g, (m, f, t) => `<span style="font-family:${FONTS[f] || "'" + f + "'"}">${t}</span>`);
   s = s.replace(/\[c=(#[0-9a-fA-F]{3,6})\](.*?)\[\/c\]/g, '<span style="color:$1">$2</span>');
   s = s.replace(/\[t=([\d.]+)\](.*?)\[\/t\]/g, '<span style="font-size:$1em">$2</span>');
@@ -3980,19 +3987,19 @@ function inline(s) {
     if (asset) return `<img class="inl" src="${asset}"/>`;
     return m;
   });
-  return s;
+  return s.replace(/[ \t]*↵[ \t]*/g, '<br/>');
 }
 // Rellena un texto línea a línea. «[centro]**{campo}**» en la capa: si el dato tiene varias líneas, todas van centradas y con el mismo estilo
 function fillText(str, data) {
   return String(str ?? '').split('\n').map(l => {
     const m = /^\[centro\](\**)\{(\w+)\}\1$/.exec(l); if (!m) return fill(l, data);
-    const v = String(data[m[2]] ?? ''); return v.trim() ? v.split('\n').map(x => x.trim() ? `[centro]${m[1]}${x}${m[1]}` : '').join('\n') : null;
+    const v = String(data[m[2]] ?? ''); return v.trim() ? unirLineas(v).split('\n').map(x => x.trim() ? `[centro]${m[1]}${x}${m[1]}` : '').join('\n') : null;
   }).filter(l => l !== null).join('\n');
 }
 // v0.48 el bolo es un trazo dentro del texto: como máscara CSS, Firefox lo guardaba en el PDF como una imagen de 10 × 6 píxeles
 const BOLO = PERSONAL.bolo || `<svg class="bolo" viewBox="0 0 860 547" preserveAspectRatio="xMidYMid meet"><path d="M430 30 673 273 430 516 187 273Z"/></svg>`;
 function richText(str) {
-  return str.split('\n').map(l => {
+  return unirLineas(str).split('\n').map(l => {
     if (l.startsWith('[centro]')) return `<p class="centro">${inline(l.slice(8).trim()) || '&#160;'}</p>`; // párrafo centrado
     if (/^>\s*$/.test(l)) return '';                       // ambientación vacía
     if (l.startsWith('>')) return `<p class="flavor">${inline(l.slice(1).trim())}</p>`;
@@ -5178,12 +5185,22 @@ let lastTA = null;
 // Campos de cifra (Eloi): junto al número solo puede ir [porinvestigador]
 const STAT_FIELDS = ['perdicion', 'umbral', 'pistas', 'combate', 'vida', 'evitar'];
 function glyphStripHTML(campo) {
-  if (STAT_FIELDS.includes(sinB(campo))) return `<button type="button" data-ins="[porinvestigador]" title="Inserta [porinvestigador]"><span class="ahi" style="font-family:AHIcons">${GLYPHS.porinvestigador}</span><small>${esc(GLYPH_LBL.porinvestigador || 'por investigador')}</small></button>`;
-  return Object.entries(GLYPHS).map(([k, g]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
+  if (campo && STAT_FIELDS.includes(sinB(campo))) return `<button type="button" data-ins="[porinvestigador]" title="Inserta [porinvestigador]"><span class="ahi" style="font-family:AHIcons">${GLYPHS.porinvestigador}</span><small>${esc(GLYPH_LBL.porinvestigador || 'por investigador')}</small></button>`;
+  return (!campo || LONG_FIELD(campo) ? `<button type="button" data-ins="↵&#10;" title="Pasa a la línea siguiente sin empezar otro párrafo (Mayús + Intro)"><span>↵</span><small>salto de línea</small></button>` : '') +
+    Object.entries(GLYPHS).map(([k, g]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
     Object.keys(HAB_TRAZO).map(k => `<button type="button" data-ins="[rombo:${k}]" title="Rombo de color dentro de la frase: inserta [rombo:${k}]"><span class="habtira">${habSVG(k, true)}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
     Object.entries(typeof SIMBOLOS_TY !== 'undefined' ? SIMBOLOS_TY : {}).map(([k, v]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}] (tu tipografía ${esc(v.familia)})"><span style="font-family:'${esc(v.familia)}'">${v.ch}</span><small>${esc(k)}</small></button>`).join('') +
     ['Craneo', 'Sectario', 'Tablilla', 'Antiguos'].filter(k => typeof assetByName === 'function' && assetByName(k)).map(k => `<button type="button" data-ins="[img:${k}]" title="Inserta [img:${k}]"><img src="${assetByName(k)}"/><small>${esc(k.toLowerCase())}</small></button>`).join('');
 }
+// v0.88 · Mayús + Intro en un texto de carta o de la guía: «↵» y línea nueva, sin salir del párrafo. Al borrar, los dos se van juntos
+document.addEventListener('keydown', e => {
+  const ta = e.target; if (!ta.matches?.('textarea[data-linea]') || e.isComposing) return;
+  const s = ta.selectionStart, v = ta.value;
+  if (e.key === 'Enter' && e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!document.execCommand('insertText', false, SALTO + '\n')) insertAtCursor(ta, SALTO + '\n'); } // así se puede deshacer con Ctrl + Z
+  else if (s !== ta.selectionEnd) return;
+  else if (e.key === 'Backspace' && v.slice(s - 2, s) === SALTO + '\n') ta.setSelectionRange(s - 2, s);
+  else if (e.key === 'Delete' && v.slice(s, s + 2) === SALTO + '\n') ta.setSelectionRange(s, s + 2);
+}, true);
 function insertAtCursor(ta, ins) {
   const s = ta.selectionStart ?? ta.value.length;
   ta.value = ta.value.slice(0, s) + ins + ta.value.slice(ta.selectionEnd ?? s);
@@ -5216,7 +5233,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && GSTRIP_TA)
 setInterval(() => { if (GSTRIP_TA && !GSTRIP_TA.isConnected) closeGlyphStrip(); }, 250);
 function hideGlyphStrip(inp) { setTimeout(() => { if (GSTRIP && GSTRIP_TA === inp && document.activeElement !== inp) { GSTRIP.style.display = 'none'; GSTRIP_TA = null; } }, 0); }
 function iconPalette(p) {
-  p.insertAdjacentHTML('beforeend', `<details class="pal"><summary>Iconos y formato (clic para insertar)</summary><div class="hint">**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por &gt; = ambientación.</div><div class="palette"></div></details>`);
+  p.insertAdjacentHTML('beforeend', `<details class="pal"><summary>Iconos y formato (clic para insertar)</summary><div class="hint">**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por &gt; = ambientación. Mayús + Intro = línea nueva en el mismo párrafo.</div><div class="palette"></div></details>`);
   const pal = p.lastElementChild.querySelector('.palette');
   Object.entries(GLYPHS).forEach(([k, g]) => pal.insertAdjacentHTML('beforeend', `<button title="[${k}]" data-ins="[${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span></button>`));
   Object.entries(typeof SIMBOLOS_TY !== 'undefined' ? SIMBOLOS_TY : {}).forEach(([k, v]) => pal.insertAdjacentHTML('beforeend', `<button title="[${k}]" data-ins="[${k}]"><span style="font-family:'${esc(v.familia)}'">${v.ch}</span></button>`));
@@ -5303,7 +5320,7 @@ function fieldsEditor(p, target, onLive, opt) {
     } else {
       const long = String(val).length > 40 || /^(texto|ambientacion)/.test(k) || /^(craneo|sectario|tablilla|antiguo)/.test(k);
       d.innerHTML = `<label>${esc(FIELD_LBL[k] || k)} <span class="key">{${k}}</span> ${tag}</label>` +
-        (enIng && store[k] ? `<div class="esref">${esc(store[k])}</div>` : '') + (long ? `<textarea rows="${/^texto/.test(k) ? 7 : 3}"></textarea>` : `<input type="text" style="width:100%"/>`);
+        (enIng && store[k] ? `<div class="esref">${esc(store[k])}</div>` : '') + (long ? `<textarea data-linea rows="${/^texto/.test(k) ? 7 : 3}"></textarea>` : `<input type="text" style="width:100%"/>`);
       const inp = d.querySelector('input,textarea'); inp.value = own; inp.placeholder = own ? '' : String(val);
       inp.addEventListener('focus', () => { lastTA = inp; if (!NO_GLYPH_FIELDS.includes(k)) showGlyphStrip(inp, k); });
       inp.addEventListener('blur', () => hideGlyphStrip(inp));
@@ -5381,7 +5398,7 @@ function renderPropsL(p) {
   rows.forEach(r => {
     const v = n[r.key] ?? '';
     let html;
-    if (r.kind === 'textarea') html = `<textarea rows="${r.key === 'd' ? 4 : 5}"></textarea>`;
+    if (r.kind === 'textarea') html = `<textarea${r.key === 'text' ? ' data-linea' : ''} rows="${r.key === 'd' ? 4 : 5}"></textarea>`;
     else if (r.kind === 'select') html = `<select>${r.opts.map(o => `<option ${String(o) === String(v) ? 'selected' : ''} value="${esc(o)}">${r.key === 'font' ? esc(fuNombre(o)) : o}</option>`).join('')}</select>`;
     else if (r.kind === 'check') html = `<input type="checkbox" ${v ? 'checked' : ''}/>`;
     else if (r.kind === 'range') html = `<input type="range" min="${r.opts[0]}" max="${r.opts[1]}" step="${r.opts[2]}"/>`;
@@ -5527,7 +5544,7 @@ function editTextInPlace(n) {
   const h = Math.max(n.h, multi ? 260 : 90);
   const S = sizeOf(ltpl().props), W = Math.max(n.w, 360), below = n.y + n.h + 12, above = n.y - h - 70; // debajo (o encima) de la caja: el texto se ve cambiar en la carta
   Object.assign(box.style, { left: Math.max(0, Math.min(n.x, S.w - W - 20)) + 'px', top: (below + h + 70 <= S.h || above < 0 ? below : above) + 'px', width: W + 'px' });
-  box.innerHTML = `<div class="iplbl">${esc(label)} · ${multi ? 'Ctrl+Intro' : 'Intro'}: aceptar · Esc: cancelar</div><textarea spellcheck="true"></textarea><div class="glyphstrip inbox">${glyphStripHTML(campo)}</div>`;
+  box.innerHTML = `<div class="iplbl">${esc(label)} · ${multi ? 'Ctrl+Intro' : 'Intro'}: aceptar${multi ? ' · Mayús+Intro: salto de línea' : ''} · Esc: cancelar</div><textarea${multi ? ' data-linea' : ''} spellcheck="true"></textarea><div class="glyphstrip inbox">${glyphStripHTML(campo)}</div>`;
   const ta = box.querySelector('textarea'); ta.value = orig;
   wireGlyphStrip(box.querySelector('.glyphstrip'), () => ta); box.addEventListener('pointerdown', e => e.stopPropagation()); box.addEventListener('dblclick', e => e.stopPropagation());
   Object.assign(ta.style, { height: h + 'px', fontSize: Math.max(28, Math.min(48, (n.size || 36))) + 'px' });
@@ -7662,7 +7679,7 @@ GUIA_EN['guía de campaña'] = 'Campaign Guide';
 // v0.54: el bolo de las guías (de Eloi); el rombo de las cartas queda para el segundo nivel, «  -- » con espacios delante
 const BOLO_GUIA = PERSONAL.boloGuia || `<svg class="bolo bolog" viewBox="0 0 28 28"><path d="M14 2 26 14 14 26 2 14Z"/></svg>`;
 const guiaLinea = l => /^\s+-- /.test(l) ? richText(l.trim()).replace('class="bullet"', 'class="bullet nivel2"') : l.startsWith('-- ') ? richText(l).replace(BOLO, BOLO_GUIA) : richText(l);
-const guiaTexto = t => guiaTablas(String(t || '').split('\n').filter(l => l.trim())).map(l => Array.isArray(l) ? `<table class="gtab">${l.map((f, i) => `<tr>${f.map(c => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('')}</tr>`).join('')}</table>` : /^#+\s/.test(l) ? `<h3>${inline(l.replace(/^#+\s*/, ''))}</h3>` : guiaLinea(l)).join('');
+const guiaTexto = t => guiaTablas(unirLineas(t || '').split('\n').filter(l => l.trim())).map(l => Array.isArray(l) ? `<table class="gtab">${l.map((f, i) => `<tr>${f.map(c => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('')}</tr>`).join('')}</table>` : /^#+\s/.test(l) ? `<h3>${inline(l.replace(/^#+\s*/, ''))}</h3>` : guiaLinea(l)).join('');
 // v0.43 · Salto de página delante de un título: s.nueva = true (título del apartado) o una línea «---» en el texto (títulos pequeños «# »)
 const GUIA_SALTO = /^\s*-{3,}\s*$/, GUIA_H3 = /^#+\s/;
 // Trozos del texto entre saltos: [{ t, nueva }]. Un salto antes de cualquier texto no cuenta: para eso está el del título
@@ -7815,7 +7832,7 @@ const guiaCierrePropio = G => Object.keys(GUIA_CIERRE).some(k => G[k] != null ||
 function guiaCierre(G, ed) {
   if (G.base || G.cierre === false) return '';
   const img = assetByName(guiaCierreV(G, 'cierreLogo')), a = guiaCierreV(G, 'cierreNombre').trim(), k = guiaCierreV(G, 'cierreTexto').trim(); if (!img && !a && !k) return '';
-  return `${img ? `<div class="glogo"><img src="${img}">${ed ? '<i class="gasa ne"></i>' : ''}</div>` : ''}${a || k ? `<div class="gcont">${a ? `<b>${inline(a)}</b>` : ''}${k.split('\n').filter(l => l.trim()).map(l => `<span>${inline(l)}</span>`).join('')}</div>` : ''}`;
+  return `${img ? `<div class="glogo"><img src="${img}">${ed ? '<i class="gasa ne"></i>' : ''}</div>` : ''}${a || k ? `<div class="gcont">${a ? `<b>${inline(a)}</b>` : ''}${unirLineas(k).split('\n').filter(l => l.trim()).map(l => `<span>${inline(l)}</span>`).join('')}</div>` : ''}`;
 }
 // Va abajo del todo en la última página, en la primera columna con sitio (sin texto ni cajas de imagen); si no cabe, en una página nueva
 function guiaPonCierre(G, pags, ed) {
@@ -7897,7 +7914,7 @@ function guiaPortadaPanel(G) {
       <div class="row"><button data-glogo>📁 Elegir un logotipo del ordenador…</button></div>
       ${tam('logoMm', 'Alto del logotipo (mm)', guiaAltoLogo(G), 10, GUIA_LOGO_MAX)}
       <div class="field"><label>Nombre (en negrita)</label><input type="text" data-gcie="cierreNombre${suf}" value="${esc(guiaCierreV(G, 'cierreNombre'))}" style="width:100%"></div>
-      <div class="field"><label>Texto de contacto (correo, web…)</label><textarea data-gcie="cierreTexto${suf}" rows="3">${esc(guiaCierreV(G, 'cierreTexto'))}</textarea></div>
+      <div class="field"><label>Texto de contacto (correo, web…)</label><textarea data-linea data-gcie="cierreTexto${suf}" rows="3">${esc(guiaCierreV(G, 'cierreTexto'))}</textarea></div>
       ${guiaCierrePropio(G) && laPortada() ? '<div class="row"><button data-gdeport>↺ Volver a los de la Portada</button></div>' : ''}
       <div class="hint">Lo que cambies aquí es solo para la guía A4: la contraportada no se toca.</div>` : ''}</details>`;
 }
@@ -8003,8 +8020,8 @@ function bindGuia() {
 function guiaSecPanel(s, i, n) {
   const en = IDIOMA === 'en', suf = en ? '_en' : '', ref = k => en && s[k] ? `<div class="esref">${esc(s[k])}</div>` : '';
   const pz = [['', '(ninguna)'], ...Object.keys(ASSETS).sort().map(a => [a, a])];
-  const cuerpo = s.tipo === 'imagen' ? `<div class="field"><label>Imagen (pieza)</label><select data-sk="imagen" style="width:100%">${regOpts(pz.some(o => o[0] === s.imagen) || !s.imagen ? pz : [...pz, [s.imagen, s.imagen + ' (no está en piezas)']], s.imagen || '')}</select></div><div class="row"><label>Alto (mm) <input type="number" data-sk="alto" value="${esc(s.alto)}" min="10" max="250"></label></div>${guiaEsCarta() ? `<div class="field"><label>En tamaño carta, este texto en vez de la imagen</label>${ref('textoC')}<textarea data-sk="textoC${suf}" rows="5" placeholder="Vacío = sale la imagen, reducida&#10;Tabla: | una | dos |">${esc(s['textoC' + suf] || '')}</textarea></div>` : ''}`
-    : `<div class="field"><label>${s.tipo === 'aviso' ? 'Texto del aviso' : 'Título'}</label>${ref('titulo')}<div class="gtitcol"><input type="text" data-sk="titulo${suf}" value="${esc(s['titulo' + suf] || '')}" placeholder="${en ? esc(guiaFijo(s.titulo) || '') : ''}">${guiaCampoColor(s)}</div></div>` + (s.tipo === 'aviso' ? '' : `<div class="field"><label>Texto</label>${ref('texto')}<textarea data-sk="texto${suf}" rows="9">${esc(s['texto' + suf] || '')}</textarea></div>`);
+  const cuerpo = s.tipo === 'imagen' ? `<div class="field"><label>Imagen (pieza)</label><select data-sk="imagen" style="width:100%">${regOpts(pz.some(o => o[0] === s.imagen) || !s.imagen ? pz : [...pz, [s.imagen, s.imagen + ' (no está en piezas)']], s.imagen || '')}</select></div><div class="row"><label>Alto (mm) <input type="number" data-sk="alto" value="${esc(s.alto)}" min="10" max="250"></label></div>${guiaEsCarta() ? `<div class="field"><label>En tamaño carta, este texto en vez de la imagen</label>${ref('textoC')}<textarea data-linea data-sk="textoC${suf}" rows="5" placeholder="Vacío = sale la imagen, reducida&#10;Tabla: | una | dos |">${esc(s['textoC' + suf] || '')}</textarea></div>` : ''}`
+    : `<div class="field"><label>${s.tipo === 'aviso' ? 'Texto del aviso' : 'Título'}</label>${ref('titulo')}<div class="gtitcol"><input type="text" data-sk="titulo${suf}" value="${esc(s['titulo' + suf] || '')}" placeholder="${en ? esc(guiaFijo(s.titulo) || '') : ''}">${guiaCampoColor(s)}</div></div>` + (s.tipo === 'aviso' ? '' : `<div class="field"><label>Texto</label>${ref('texto')}<textarea data-linea data-sk="texto${suf}" rows="9">${esc(s['texto' + suf] || '')}</textarea></div>`);
   if (s.tipo === 'mapa') return guiaMapaPanel(s, i, n, ref, suf);
   return `<details class="rsecpan" data-si="${s.id}"${GU.abiertas.has(s.id) ? ' open' : ''}><summary><b>${esc(GUIA_TIPOS[s.tipo].replace(/ \(.*/, ''))}</b>${s.titulo && s.tipo !== 'aviso' && s.titulo !== GUIA_TIPOS[s.tipo].replace(/ \(.*/, '') ? ' · ' + esc(s.titulo) : ''}${guiaMarcaSec(s)}</summary>
     <label class="rchk"><input type="checkbox" data-sk="${guiaEsCarta() ? 'nuevaC' : 'nueva'}"${guiaNueva(guiaVer(), s) ? ' checked' : ''}> ${guiaEsCarta() ? 'Empieza en otra cara, delante' : 'Salto de página delante'} ${s.tipo === 'imagen' ? 'de la imagen' : 'del título'}</label>${cuerpo}
@@ -9328,7 +9345,7 @@ function distancia(a, b) { // Levenshtein
   return f[b.length];
 }
 // ¿La posición i empieza una frase? (ahí la mayúscula no dice nada). Se salta la negrita, la cursiva y las etiquetas.
-const empiezaFrase = (s, i) => { const a = s.slice(0, i).replace(/\[\/?(?:[cft]=?[^\]]*|centro)\]/g, '').replace(/[*\s]+$/, ''); return !a || /[.:;!?…–—•"“«(\]>\n-]$/.test(a) || /\n[*\s>-]*$/.test(s.slice(0, i)); };
+const empiezaFrase = (s, i) => { const antes = unirLineas(s.slice(0, i)), a = antes.replace(/\[\/?(?:[cft]=?[^\]]*|centro)\]/g, '').replace(/[*\s↵]+$/, ''); return !a || /[.:;!?…–—•"“«(\]>\n-]$/.test(a) || /\n[*\s>-]*$/.test(antes); };
 const CAMPOS_REGLAS = /^(texto|encabezado|nota|craneo|sectario|tablilla|antiguo|dificultad|ficha\d_?t)/;
 // Textos escritos por el usuario en una carta: [{ k, v, reglas }]. Los de ejemplo de la plantilla van aparte.
 function textosDe(c) {
@@ -9337,7 +9354,7 @@ function textosDe(c) {
   ks.forEach(k => { const v = own[k]; if (typeof v === 'string' && v.trim()) { if (/[a-záéíóúñ]{2}/i.test(v)) out.push({ k, v, reglas: CAMPOS_REGLAS.test(k) }); } else if (/^(texto|ambientacion)/.test(k) && String(r.data[k] || '').trim()) ejemplo.push(k); });
   return { out, ejemplo };
 }
-const lineaAmbientacion = (v, i) => /^\s*>/.test(v.slice(v.lastIndexOf('\n', i - 1) + 1, i + 1));
+const lineaAmbientacion = (v, i) => /^\s*>/.test(v.slice(inicioParrafo(v, i), i + 1));
 const marca = s => `<mark>${esc(s)}</mark>`;
 function contexto(v, i, n) {
   const a = Math.max(0, i - 24), b = Math.min(v.length, i + n + 24);
@@ -9390,7 +9407,7 @@ function revisarTextos() {
       const cerca = [...Object.keys(GLYPHS), ...Object.keys(SIMBOLOS_TY)].filter(g => distancia(llano(k), g) <= (g.length > 5 ? 2 : 1)).sort((a, b) => distancia(llano(k), a) - distancia(llano(k), b))[0];
       pon(c, 'grave', `No hay ningún icono «${esc(m[0])}»${cerca ? `: ¿es [${cerca}]?` : ''}`, cerca ? { ...o, sub: `[${cerca}]` } : o);
     }
-    if (f.v.split('\n').some(l => (l.match(/\*\*/g) || []).length % 2)) pon(c, 'aviso', `Falta cerrar una negrita (**) en «${esc((FIELD_LBL[f.k] || f.k).toLowerCase())}»`, {});
+    if (unirLineas(f.v).split('\n').some(l => (l.match(/\*\*/g) || []).length % 2)) pon(c, 'aviso', `Falta cerrar una negrita (**) en «${esc((FIELD_LBL[f.k] || f.k).toLowerCase())}»`, {});
     ['c', 'f', 't'].forEach(e => { const a = (f.v.match(new RegExp(`\\[${e}=`, 'g')) || []).length, z = (f.v.match(new RegExp(`\\[/${e}\\]`, 'g')) || []).length; if (a !== z) pon(c, 'aviso', `La etiqueta [${e}=…] no está cerrada con [/${e}] en «${esc((FIELD_LBL[f.k] || f.k).toLowerCase())}»`, {}); });
     if (!f.reglas) return;
     const icono = (re, que) => { for (m of L.matchAll(re)) { if (lineaAmbientacion(f.v, m.index)) continue; const i = m.index + m[0].length - m[1].length, s = que(m[1]); pon(c, 'aviso', `Falta el icono [${s}]`, { k: f.k, i, n: m[1].length, sub: `[${s}]` }); } };
@@ -10411,7 +10428,7 @@ function revisarGuia() {
         if (!ok) pon('grave', tipo === 'col' ? `No hay ninguna colección «${esc(n)}» con icono` : `«${esc(m[0])}» no es ningún icono ni pieza: saldría escrito tal cual`, k, m.index, m[0].length);
       }
       if (k === 'titulo') return;
-      const t = sinEtiquetas(v), narra = i => s.tipo === 'intro' || /^\s*>/.test(t.slice(t.lastIndexOf('\n', i - 1) + 1, i + 1)), W = palabras(t), libre = W.map(() => true);
+      const t = sinEtiquetas(v), narra = i => s.tipo === 'intro' || /^\s*>/.test(t.slice(inicioParrafo(t, i), i + 1)), W = palabras(t), libre = W.map(() => true);
       const fin = j => W[j].i + W[j].w.length, junto = (a, b) => !/[\n.:;!?]/.test(t.slice(fin(a), W[b].i).replace(/^\./, W[a].w.length < 4 ? '' : '.')); // «Dra. Cordelia»
       // 2. Nombres de cartas y colecciones que sí existen
       const halla = (lista, usar) => lista.forEach(x => { for (let j = 0; j + x.ns.length <= W.length; j++) if (libre[j] && x.ns.every((n, q) => W[j + q].n === n && libre[j + q]) && /^[\p{Lu}\d]/u.test(W[j].w) && x.ns.every((n, q) => !q || junto(j + q - 1, j + q))) { for (let q = 0; q < x.ns.length; q++) libre[j + q] = false; usar(x, W[j].i, fin(j + x.ns.length - 1), j); } });
@@ -12017,7 +12034,7 @@ function buscarCartas(q) {
   allCards().forEach(c => {
     const d = c.props.data || {}, tit = cardTitle(c);
     let donde = sinAcentos(tit).includes(t) ? 'título' : '', trozo = '';
-    if (!donde) for (const [k, v] of [...Object.entries(d), ...Object.entries(c.props.en || {})]) { if (typeof v !== 'string') continue; const i = sinAcentos(v).indexOf(t); if (i >= 0) { donde = (FIELD_LBL[k] || k).toLowerCase(); const a = i > 25 ? v.lastIndexOf(' ', i - 20) + 1 : 0; trozo = (a > 0 ? '…' : '') + v.slice(a, i + t.length + 40).replace(/\s+/g, ' ').replace(/\*\*/g, '') + (i + t.length + 40 < v.length ? '…' : ''); break; } }
+    if (!donde) for (const [k, v] of [...Object.entries(d), ...Object.entries(c.props.en || {})]) { if (typeof v !== 'string') continue; const i = sinAcentos(v).indexOf(t); if (i >= 0) { donde = (FIELD_LBL[k] || k).toLowerCase(); const a = i > 25 ? v.lastIndexOf(' ', i - 20) + 1 : 0; trozo = (a > 0 ? '…' : '') + v.slice(a, i + t.length + 40).replace(/[\s↵]+/g, ' ').replace(/\*\*/g, '') + (i + t.length + 40 < v.length ? '…' : ''); break; } }
     if (donde) out.push({ c, donde, trozo, num: (nb[c.id] || {}).numero });
   });
   return out;

@@ -29,7 +29,7 @@ GUIA_EN['guía de campaña'] = 'Campaign Guide';
 // v0.54: el bolo de las guías (de Eloi); el rombo de las cartas queda para el segundo nivel, «  -- » con espacios delante
 const BOLO_GUIA = PERSONAL.boloGuia || `<svg class="bolo bolog" viewBox="0 0 28 28"><path d="M14 2 26 14 14 26 2 14Z"/></svg>`;
 const guiaLinea = l => /^\s+-- /.test(l) ? richText(l.trim()).replace('class="bullet"', 'class="bullet nivel2"') : l.startsWith('-- ') ? richText(l).replace(BOLO, BOLO_GUIA) : richText(l);
-const guiaTexto = t => guiaTablas(String(t || '').split('\n').filter(l => l.trim())).map(l => Array.isArray(l) ? `<table class="gtab">${l.map((f, i) => `<tr>${f.map(c => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('')}</tr>`).join('')}</table>` : /^#+\s/.test(l) ? `<h3>${inline(l.replace(/^#+\s*/, ''))}</h3>` : guiaLinea(l)).join('');
+const guiaTexto = t => guiaTablas(unirLineas(t || '').split('\n').filter(l => l.trim())).map(l => Array.isArray(l) ? `<table class="gtab">${l.map((f, i) => `<tr>${f.map(c => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('')}</tr>`).join('')}</table>` : /^#+\s/.test(l) ? `<h3>${inline(l.replace(/^#+\s*/, ''))}</h3>` : guiaLinea(l)).join('');
 // v0.43 · Salto de página delante de un título: s.nueva = true (título del apartado) o una línea «---» en el texto (títulos pequeños «# »)
 const GUIA_SALTO = /^\s*-{3,}\s*$/, GUIA_H3 = /^#+\s/;
 // Trozos del texto entre saltos: [{ t, nueva }]. Un salto antes de cualquier texto no cuenta: para eso está el del título
@@ -182,7 +182,7 @@ const guiaCierrePropio = G => Object.keys(GUIA_CIERRE).some(k => G[k] != null ||
 function guiaCierre(G, ed) {
   if (G.base || G.cierre === false) return '';
   const img = assetByName(guiaCierreV(G, 'cierreLogo')), a = guiaCierreV(G, 'cierreNombre').trim(), k = guiaCierreV(G, 'cierreTexto').trim(); if (!img && !a && !k) return '';
-  return `${img ? `<div class="glogo"><img src="${img}">${ed ? '<i class="gasa ne"></i>' : ''}</div>` : ''}${a || k ? `<div class="gcont">${a ? `<b>${inline(a)}</b>` : ''}${k.split('\n').filter(l => l.trim()).map(l => `<span>${inline(l)}</span>`).join('')}</div>` : ''}`;
+  return `${img ? `<div class="glogo"><img src="${img}">${ed ? '<i class="gasa ne"></i>' : ''}</div>` : ''}${a || k ? `<div class="gcont">${a ? `<b>${inline(a)}</b>` : ''}${unirLineas(k).split('\n').filter(l => l.trim()).map(l => `<span>${inline(l)}</span>`).join('')}</div>` : ''}`;
 }
 // Va abajo del todo en la última página, en la primera columna con sitio (sin texto ni cajas de imagen); si no cabe, en una página nueva
 function guiaPonCierre(G, pags, ed) {
@@ -264,7 +264,7 @@ function guiaPortadaPanel(G) {
       <div class="row"><button data-glogo>📁 Elegir un logotipo del ordenador…</button></div>
       ${tam('logoMm', 'Alto del logotipo (mm)', guiaAltoLogo(G), 10, GUIA_LOGO_MAX)}
       <div class="field"><label>Nombre (en negrita)</label><input type="text" data-gcie="cierreNombre${suf}" value="${esc(guiaCierreV(G, 'cierreNombre'))}" style="width:100%"></div>
-      <div class="field"><label>Texto de contacto (correo, web…)</label><textarea data-gcie="cierreTexto${suf}" rows="3">${esc(guiaCierreV(G, 'cierreTexto'))}</textarea></div>
+      <div class="field"><label>Texto de contacto (correo, web…)</label><textarea data-linea data-gcie="cierreTexto${suf}" rows="3">${esc(guiaCierreV(G, 'cierreTexto'))}</textarea></div>
       ${guiaCierrePropio(G) && laPortada() ? '<div class="row"><button data-gdeport>↺ Volver a los de la Portada</button></div>' : ''}
       <div class="hint">Lo que cambies aquí es solo para la guía A4: la contraportada no se toca.</div>` : ''}</details>`;
 }
@@ -370,8 +370,8 @@ function bindGuia() {
 function guiaSecPanel(s, i, n) {
   const en = IDIOMA === 'en', suf = en ? '_en' : '', ref = k => en && s[k] ? `<div class="esref">${esc(s[k])}</div>` : '';
   const pz = [['', '(ninguna)'], ...Object.keys(ASSETS).sort().map(a => [a, a])];
-  const cuerpo = s.tipo === 'imagen' ? `<div class="field"><label>Imagen (pieza)</label><select data-sk="imagen" style="width:100%">${regOpts(pz.some(o => o[0] === s.imagen) || !s.imagen ? pz : [...pz, [s.imagen, s.imagen + ' (no está en piezas)']], s.imagen || '')}</select></div><div class="row"><label>Alto (mm) <input type="number" data-sk="alto" value="${esc(s.alto)}" min="10" max="250"></label></div>${guiaEsCarta() ? `<div class="field"><label>En tamaño carta, este texto en vez de la imagen</label>${ref('textoC')}<textarea data-sk="textoC${suf}" rows="5" placeholder="Vacío = sale la imagen, reducida&#10;Tabla: | una | dos |">${esc(s['textoC' + suf] || '')}</textarea></div>` : ''}`
-    : `<div class="field"><label>${s.tipo === 'aviso' ? 'Texto del aviso' : 'Título'}</label>${ref('titulo')}<div class="gtitcol"><input type="text" data-sk="titulo${suf}" value="${esc(s['titulo' + suf] || '')}" placeholder="${en ? esc(guiaFijo(s.titulo) || '') : ''}">${guiaCampoColor(s)}</div></div>` + (s.tipo === 'aviso' ? '' : `<div class="field"><label>Texto</label>${ref('texto')}<textarea data-sk="texto${suf}" rows="9">${esc(s['texto' + suf] || '')}</textarea></div>`);
+  const cuerpo = s.tipo === 'imagen' ? `<div class="field"><label>Imagen (pieza)</label><select data-sk="imagen" style="width:100%">${regOpts(pz.some(o => o[0] === s.imagen) || !s.imagen ? pz : [...pz, [s.imagen, s.imagen + ' (no está en piezas)']], s.imagen || '')}</select></div><div class="row"><label>Alto (mm) <input type="number" data-sk="alto" value="${esc(s.alto)}" min="10" max="250"></label></div>${guiaEsCarta() ? `<div class="field"><label>En tamaño carta, este texto en vez de la imagen</label>${ref('textoC')}<textarea data-linea data-sk="textoC${suf}" rows="5" placeholder="Vacío = sale la imagen, reducida&#10;Tabla: | una | dos |">${esc(s['textoC' + suf] || '')}</textarea></div>` : ''}`
+    : `<div class="field"><label>${s.tipo === 'aviso' ? 'Texto del aviso' : 'Título'}</label>${ref('titulo')}<div class="gtitcol"><input type="text" data-sk="titulo${suf}" value="${esc(s['titulo' + suf] || '')}" placeholder="${en ? esc(guiaFijo(s.titulo) || '') : ''}">${guiaCampoColor(s)}</div></div>` + (s.tipo === 'aviso' ? '' : `<div class="field"><label>Texto</label>${ref('texto')}<textarea data-linea data-sk="texto${suf}" rows="9">${esc(s['texto' + suf] || '')}</textarea></div>`);
   if (s.tipo === 'mapa') return guiaMapaPanel(s, i, n, ref, suf);
   return `<details class="rsecpan" data-si="${s.id}"${GU.abiertas.has(s.id) ? ' open' : ''}><summary><b>${esc(GUIA_TIPOS[s.tipo].replace(/ \(.*/, ''))}</b>${s.titulo && s.tipo !== 'aviso' && s.titulo !== GUIA_TIPOS[s.tipo].replace(/ \(.*/, '') ? ' · ' + esc(s.titulo) : ''}${guiaMarcaSec(s)}</summary>
     <label class="rchk"><input type="checkbox" data-sk="${guiaEsCarta() ? 'nuevaC' : 'nueva'}"${guiaNueva(guiaVer(), s) ? ' checked' : ''}> ${guiaEsCarta() ? 'Empieza en otra cara, delante' : 'Salto de página delante'} ${s.tipo === 'imagen' ? 'de la imagen' : 'del título'}</label>${cuerpo}

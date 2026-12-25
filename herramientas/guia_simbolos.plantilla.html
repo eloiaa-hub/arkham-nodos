@@ -74,7 +74,8 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 const LUG = [['Círculo','Circulo'],['Cuadrado','Cuadrado'],['Triángulo','Triangulo'],['Rombo','Rombo'],['Cruz','Cruz'],['T','T'],['Tilde','Tilde'],['Luna','Luna'],['Igual','Igual'],['Corazón','Corazon'],['Picas','Picas'],['Coma','Coma'],['Estrella','Estrella'],['Reloj de arena','Reloj Arena','Reloj-Arena'],['Trilobites','Trilobites']];
 const HAB = [['Voluntad','voluntad'],['Intelecto','intelecto'],['Combate','combate'],['Agilidad','agilidad'],['Comodín','comodin']];
 const SEC = [
- { id:'formato', t:'Formato', p:'Cada línea es un párrafo. Las marcas se abren y se cierran en la misma línea.', fo:[
+ { id:'formato', t:'Formato', p:'Cada línea es un párrafo. Las marcas se abren y se cierran en el mismo párrafo.', fo:[
+  ['Salto de línea sin cambiar de párrafo: Mayús + Intro, o ↵ al final de la línea','*Los animales dudan,↵\nse estorban.*'],
   ['Negrita','**Revelación** – Roba una carta.'],['Cursiva','Un *Sectario* cualquiera.'],['Negrita y cursiva','***Presagio.***'],
   ['Lista con bolo: dos guiones y un espacio al empezar la línea','-- Primera opción.\n-- Segunda opción.'],['Bolo suelto, en cualquier sitio','Uno [bolo] dos [bolo] tres'],
   ['Ambientación: cursiva y centrada','> La luz te llama desde el faro.'],['Línea centrada','[centro]**Victoria 1.**'],
@@ -132,6 +133,7 @@ $('#vaciar').onclick = () => { cambia(''); ta.focus(); };
 $('#ejemplo').onclick = () => cambia(EJ);
 $('#copiar').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar el texto', 1500); };
 ta.oninput = () => cambia();
+ta.onkeydown = e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); mete('↵\n'); } };
 ta.value = guarda.get() || EJ; ta.setSelectionRange(ta.value.length, ta.value.length);
 addEventListener('resize', pinta); pinta();
 Promise.all([...document.fonts].map(f => f.load().catch(() => {}))).then(pinta);

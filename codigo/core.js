@@ -116,8 +116,12 @@ const traseraVista = t => { const v = juegoReversos() === 'propios' ? TRASERAS_P
 function fill(str, data) {
   return String(str ?? '').replace(/\{([\w]+)\}/g, (_, k) => k === 'marco' || k === 'marco_b' || k === 'marco_h' ? marcoVisto(data[k] ?? '') : k === 'trasera' ? traseraVista(data[k] ?? '') : data[k] ?? '');
 }
+// v0.88 · Salto de línea dentro del párrafo (Mayús + Intro): se guarda como «↵» al final de la línea. unirLineas junta esas líneas, para que las marcas y el estilo sigan al otro lado; inline pone el salto
+const SALTO = '↵', unirLineas = t => String(t ?? '').replace(/↵[ \t]*\n/g, SALTO);
+// Dónde empieza el párrafo en el que está la posición i
+function inicioParrafo(v, i) { let a = i; do a = v.lastIndexOf('\n', a - 1); while (a > 0 && /↵[ \t]*$/.test(v.slice(0, a))); return a + 1; }
 function inline(s) {
-  s = esc(s);
+  s = esc(s).replace(/[\s↵]+$/, m => m.includes(SALTO) ? '' : m); // un salto al final no deja una línea vacía
   s = s.replace(/\[f=([^\]]+)\](.*?)\[\/f\]/g, (m, f, t) => `<span style="font-family:${FONTS[f] || "'" + f + "'"}">${t}</span>`);
   s = s.replace(/\[c=(#[0-9a-fA-F]{3,6})\](.*?)\[\/c\]/g, '<span style="color:$1">$2</span>');
   s = s.replace(/\[t=([\d.]+)\](.*?)\[\/t\]/g, '<span style="font-size:$1em">$2</span>');
@@ -135,19 +139,19 @@ function inline(s) {
     if (asset) return `<img class="inl" src="${asset}"/>`;
     return m;
   });
-  return s;
+  return s.replace(/[ \t]*↵[ \t]*/g, '<br/>');
 }
 // Rellena un texto línea a línea. «[centro]**{campo}**» en la capa: si el dato tiene varias líneas, todas van centradas y con el mismo estilo
 function fillText(str, data) {
   return String(str ?? '').split('\n').map(l => {
     const m = /^\[centro\](\**)\{(\w+)\}\1$/.exec(l); if (!m) return fill(l, data);
-    const v = String(data[m[2]] ?? ''); return v.trim() ? v.split('\n').map(x => x.trim() ? `[centro]${m[1]}${x}${m[1]}` : '').join('\n') : null;
+    const v = String(data[m[2]] ?? ''); return v.trim() ? unirLineas(v).split('\n').map(x => x.trim() ? `[centro]${m[1]}${x}${m[1]}` : '').join('\n') : null;
   }).filter(l => l !== null).join('\n');
 }
 // v0.48 el bolo es un trazo dentro del texto: como máscara CSS, Firefox lo guardaba en el PDF como una imagen de 10 × 6 píxeles
 const BOLO = PERSONAL.bolo || `<svg class="bolo" viewBox="0 0 860 547" preserveAspectRatio="xMidYMid meet"><path d="M430 30 673 273 430 516 187 273Z"/></svg>`;
 function richText(str) {
-  return str.split('\n').map(l => {
+  return unirLineas(str).split('\n').map(l => {
     if (l.startsWith('[centro]')) return `<p class="centro">${inline(l.slice(8).trim()) || '&#160;'}</p>`; // párrafo centrado
     if (/^>\s*$/.test(l)) return '';                       // ambientación vacía
     if (l.startsWith('>')) return `<p class="flavor">${inline(l.slice(1).trim())}</p>`;
