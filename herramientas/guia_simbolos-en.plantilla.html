@@ -74,7 +74,8 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 const LUG = [['Circle','Circulo'],['Square','Cuadrado'],['Triangle','Triangulo'],['Diamond','Rombo'],['Cross','Cruz'],['T','T'],['Tilde','Tilde'],['Moon','Luna'],['Equals','Igual'],['Heart','Corazon'],['Spade','Picas'],['Comma','Coma'],['Star','Estrella'],['Hourglass','Reloj Arena','Reloj-Arena'],['Trilobite','Trilobites']];
 const HAB = [['Willpower','voluntad'],['Intellect','intelecto'],['Combat','combate'],['Agility','agilidad'],['Wild','comodin']];
 const SEC = [
- { id:'formato', t:'Formatting', p:'Each line is a paragraph. Marks open and close on the same line. The names of the symbols are in Spanish: click one to write it in the test box, or copy it from here.', fo:[
+ { id:'formato', t:'Formatting', p:'Each line is a paragraph. Marks open and close in the same paragraph. The names of the symbols are in Spanish: click one to write it in the test box, or copy it from here.', fo:[
+  ['Line break without a new paragraph: Shift + Enter, or ↵ at the end of the line','*The animals hesitate,↵\nget in each other\'s way.*'],
   ['Bold','**Revelation** – Draw a card.'],['Italics','Any *Cultist* enemy.'],['Bold and italics','***Omen.***'],
   ['Bulleted list: two hyphens and a space at the start of the line','-- First option.\n-- Second option.'],['A bullet on its own, anywhere','One [bolo] two [bolo] three'],
   ['Flavor text: italic and centered','> The light calls you from the lighthouse.'],['Centered line','[centro]**Victory 1.**'],
@@ -132,6 +133,7 @@ $('#vaciar').onclick = () => { cambia(''); ta.focus(); };
 $('#ejemplo').onclick = () => cambia(EJ);
 $('#copiar').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy the text', 1500); };
 ta.oninput = () => cambia();
+ta.onkeydown = e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); mete('↵\n'); } };
 ta.value = guarda.get() || EJ; ta.setSelectionRange(ta.value.length, ta.value.length);
 addEventListener('resize', pinta); pinta();
 Promise.all([...document.fonts].map(f => f.load().catch(() => {}))).then(pinta);

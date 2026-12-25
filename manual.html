@@ -37,7 +37,7 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 <div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="primera-carta.html">Tu primera carta</a><a href="que-es.html">Cómo funciona</a><a href="guia-simbolos.html">Guía de símbolos</a><a class="otro" href="manual-en.html" lang="en" hreflang="en" onclick="try{localStorage.setItem('arkham.idioma','en')}catch(e){}">English</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
-  <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.87)</p>
+  <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.88)</p>
 </header>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">Programa no oficial hecho por fans. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. Arkham Horror: El juego de cartas es una marca de Fantasy Flight Games.</p>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>En la página web</b> no hay que instalar nada: los proyectos, las piezas y las plantillas se guardan en tu navegador, y «⇩ Descargar» baja el proyecto en un archivo. «⇩ Exportar CMYK» y «🎲 TTS» descargan un ZIP; ábrelo con el <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exportador</a> para sacar los TIFF y PDF en CMYK, medir la tinta o pasar el escenario a Tabletop Simulator. Lo que este manual cuenta de carpetas, TIFF y copia completa es de la versión descargable.</p>
@@ -285,7 +285,8 @@ Cada desplegable muestra primero las piezas de su carpeta y después «Otras pie
   <tr><td>Línea que empieza por <code>-- </code></td><td>Viñeta con el bolo (el rombo de las listas de las cartas originales). Desde la v0.32 es la misma en todas las cartas</td></tr>
   <tr><td><code>[bolo]</code></td><td>El bolo suelto, en cualquier sitio del texto. Es un símbolo de la tipografía «Símbolos»: se puede retocar en <b>Aa Tipos</b></td></tr>
 </table>
-<p>Cada salto de línea es un párrafo. En el panel «Datos», «Iconos y formato» tiene todos los símbolos para insertarlos con un clic.</p>
+<p>Cada <kbd>Intro</kbd> empieza un párrafo. Para pasar a la línea siguiente <b>sin salir del párrafo</b> (v0.88), pulsa <kbd>Mayús</kbd> + <kbd>Intro</kbd>: aparece «↵» al final de la línea, y en la carta la frase sigue debajo, sin separación y con el mismo estilo. El «↵» no se imprime; si lo borras, vuelve a ser un párrafo. Vale en los textos de las cartas y de la guía, y en un Excel se escribe igual, con «↵» donde quieras el salto.</p>
+<p>En el panel «Datos», «Iconos y formato» tiene todos los símbolos para insertarlos con un clic.</p>
 <p>Símbolos: voluntad, intelecto, combate, agilidad, comodin, accion, reaccion, libre, porinvestigador, craneo, sectario, tablilla, antiguo, fracaso, bendicion, maldicion, unico, debilidad, guardian, buscador, rebelde, mistico, superviviente, arcano.</p>
 
 <h2 id="numeracion">7. Numeración por bloques (v0.26)</h2>

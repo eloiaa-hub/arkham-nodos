@@ -196,12 +196,22 @@ let lastTA = null;
 // Campos de cifra (Eloi): junto al número solo puede ir [porinvestigador]
 const STAT_FIELDS = ['perdicion', 'umbral', 'pistas', 'combate', 'vida', 'evitar'];
 function glyphStripHTML(campo) {
-  if (STAT_FIELDS.includes(sinB(campo))) return `<button type="button" data-ins="[porinvestigador]" title="Inserta [porinvestigador]"><span class="ahi" style="font-family:AHIcons">${GLYPHS.porinvestigador}</span><small>${esc(GLYPH_LBL.porinvestigador || 'por investigador')}</small></button>`;
-  return Object.entries(GLYPHS).map(([k, g]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
+  if (campo && STAT_FIELDS.includes(sinB(campo))) return `<button type="button" data-ins="[porinvestigador]" title="Inserta [porinvestigador]"><span class="ahi" style="font-family:AHIcons">${GLYPHS.porinvestigador}</span><small>${esc(GLYPH_LBL.porinvestigador || 'por investigador')}</small></button>`;
+  return (!campo || LONG_FIELD(campo) ? `<button type="button" data-ins="↵&#10;" title="Pasa a la línea siguiente sin empezar otro párrafo (Mayús + Intro)"><span>↵</span><small>salto de línea</small></button>` : '') +
+    Object.entries(GLYPHS).map(([k, g]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
     Object.keys(HAB_TRAZO).map(k => `<button type="button" data-ins="[rombo:${k}]" title="Rombo de color dentro de la frase: inserta [rombo:${k}]"><span class="habtira">${habSVG(k, true)}</span><small>${esc(GLYPH_LBL[k] || k)}</small></button>`).join('') +
     Object.entries(typeof SIMBOLOS_TY !== 'undefined' ? SIMBOLOS_TY : {}).map(([k, v]) => `<button type="button" data-ins="[${k}]" title="Inserta [${k}] (tu tipografía ${esc(v.familia)})"><span style="font-family:'${esc(v.familia)}'">${v.ch}</span><small>${esc(k)}</small></button>`).join('') +
     ['Craneo', 'Sectario', 'Tablilla', 'Antiguos'].filter(k => typeof assetByName === 'function' && assetByName(k)).map(k => `<button type="button" data-ins="[img:${k}]" title="Inserta [img:${k}]"><img src="${assetByName(k)}"/><small>${esc(k.toLowerCase())}</small></button>`).join('');
 }
+// v0.88 · Mayús + Intro en un texto de carta o de la guía: «↵» y línea nueva, sin salir del párrafo. Al borrar, los dos se van juntos
+document.addEventListener('keydown', e => {
+  const ta = e.target; if (!ta.matches?.('textarea[data-linea]') || e.isComposing) return;
+  const s = ta.selectionStart, v = ta.value;
+  if (e.key === 'Enter' && e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!document.execCommand('insertText', false, SALTO + '\n')) insertAtCursor(ta, SALTO + '\n'); } // así se puede deshacer con Ctrl + Z
+  else if (s !== ta.selectionEnd) return;
+  else if (e.key === 'Backspace' && v.slice(s - 2, s) === SALTO + '\n') ta.setSelectionRange(s - 2, s);
+  else if (e.key === 'Delete' && v.slice(s, s + 2) === SALTO + '\n') ta.setSelectionRange(s, s + 2);
+}, true);
 function insertAtCursor(ta, ins) {
   const s = ta.selectionStart ?? ta.value.length;
   ta.value = ta.value.slice(0, s) + ins + ta.value.slice(ta.selectionEnd ?? s);
@@ -234,7 +244,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && GSTRIP_TA)
 setInterval(() => { if (GSTRIP_TA && !GSTRIP_TA.isConnected) closeGlyphStrip(); }, 250);
 function hideGlyphStrip(inp) { setTimeout(() => { if (GSTRIP && GSTRIP_TA === inp && document.activeElement !== inp) { GSTRIP.style.display = 'none'; GSTRIP_TA = null; } }, 0); }
 function iconPalette(p) {
-  p.insertAdjacentHTML('beforeend', `<details class="pal"><summary>Iconos y formato (clic para insertar)</summary><div class="hint">**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por &gt; = ambientación.</div><div class="palette"></div></details>`);
+  p.insertAdjacentHTML('beforeend', `<details class="pal"><summary>Iconos y formato (clic para insertar)</summary><div class="hint">**negrita**, *cursiva*, iconos [voluntad], otra fuente [f=Teutonic]texto[/f], color [c=#7a2a1c]…[/c], tamaño [t=1.2]…[/t]. Línea que empieza por &gt; = ambientación. Mayús + Intro = línea nueva en el mismo párrafo.</div><div class="palette"></div></details>`);
   const pal = p.lastElementChild.querySelector('.palette');
   Object.entries(GLYPHS).forEach(([k, g]) => pal.insertAdjacentHTML('beforeend', `<button title="[${k}]" data-ins="[${k}]"><span class="ahi" style="font-family:AHIcons">${g}</span></button>`));
   Object.entries(typeof SIMBOLOS_TY !== 'undefined' ? SIMBOLOS_TY : {}).forEach(([k, v]) => pal.insertAdjacentHTML('beforeend', `<button title="[${k}]" data-ins="[${k}]"><span style="font-family:'${esc(v.familia)}'">${v.ch}</span></button>`));
@@ -321,7 +331,7 @@ function fieldsEditor(p, target, onLive, opt) {
     } else {
       const long = String(val).length > 40 || /^(texto|ambientacion)/.test(k) || /^(craneo|sectario|tablilla|antiguo)/.test(k);
       d.innerHTML = `<label>${esc(FIELD_LBL[k] || k)} <span class="key">{${k}}</span> ${tag}</label>` +
-        (enIng && store[k] ? `<div class="esref">${esc(store[k])}</div>` : '') + (long ? `<textarea rows="${/^texto/.test(k) ? 7 : 3}"></textarea>` : `<input type="text" style="width:100%"/>`);
+        (enIng && store[k] ? `<div class="esref">${esc(store[k])}</div>` : '') + (long ? `<textarea data-linea rows="${/^texto/.test(k) ? 7 : 3}"></textarea>` : `<input type="text" style="width:100%"/>`);
       const inp = d.querySelector('input,textarea'); inp.value = own; inp.placeholder = own ? '' : String(val);
       inp.addEventListener('focus', () => { lastTA = inp; if (!NO_GLYPH_FIELDS.includes(k)) showGlyphStrip(inp, k); });
       inp.addEventListener('blur', () => hideGlyphStrip(inp));
@@ -399,7 +409,7 @@ function renderPropsL(p) {
   rows.forEach(r => {
     const v = n[r.key] ?? '';
     let html;
-    if (r.kind === 'textarea') html = `<textarea rows="${r.key === 'd' ? 4 : 5}"></textarea>`;
+    if (r.kind === 'textarea') html = `<textarea${r.key === 'text' ? ' data-linea' : ''} rows="${r.key === 'd' ? 4 : 5}"></textarea>`;
     else if (r.kind === 'select') html = `<select>${r.opts.map(o => `<option ${String(o) === String(v) ? 'selected' : ''} value="${esc(o)}">${r.key === 'font' ? esc(fuNombre(o)) : o}</option>`).join('')}</select>`;
     else if (r.kind === 'check') html = `<input type="checkbox" ${v ? 'checked' : ''}/>`;
     else if (r.kind === 'range') html = `<input type="range" min="${r.opts[0]}" max="${r.opts[1]}" step="${r.opts[2]}"/>`;
@@ -545,7 +555,7 @@ function editTextInPlace(n) {
   const h = Math.max(n.h, multi ? 260 : 90);
   const S = sizeOf(ltpl().props), W = Math.max(n.w, 360), below = n.y + n.h + 12, above = n.y - h - 70; // debajo (o encima) de la caja: el texto se ve cambiar en la carta
   Object.assign(box.style, { left: Math.max(0, Math.min(n.x, S.w - W - 20)) + 'px', top: (below + h + 70 <= S.h || above < 0 ? below : above) + 'px', width: W + 'px' });
-  box.innerHTML = `<div class="iplbl">${esc(label)} · ${multi ? 'Ctrl+Intro' : 'Intro'}: aceptar · Esc: cancelar</div><textarea spellcheck="true"></textarea><div class="glyphstrip inbox">${glyphStripHTML(campo)}</div>`;
+  box.innerHTML = `<div class="iplbl">${esc(label)} · ${multi ? 'Ctrl+Intro' : 'Intro'}: aceptar${multi ? ' · Mayús+Intro: salto de línea' : ''} · Esc: cancelar</div><textarea${multi ? ' data-linea' : ''} spellcheck="true"></textarea><div class="glyphstrip inbox">${glyphStripHTML(campo)}</div>`;
   const ta = box.querySelector('textarea'); ta.value = orig;
   wireGlyphStrip(box.querySelector('.glyphstrip'), () => ta); box.addEventListener('pointerdown', e => e.stopPropagation()); box.addEventListener('dblclick', e => e.stopPropagation());
   Object.assign(ta.style, { height: h + 'px', fontSize: Math.max(28, Math.min(48, (n.size || 36))) + 'px' });
