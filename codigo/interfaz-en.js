@@ -2464,8 +2464,11 @@ const INTERFAZ_EN = {
   "Reversos oficiales en Encuentros y Jugador": "Official backs on Encounter and Player cards",
   // ---- v0.70: capítulo de los marcos propios ----
   "Capítulo 1": "Chapter 1",
+  "Cap. 1": "Ch. 1",
+  "Cap. 2": "Ch. 2",
   "Capítulo 2": "Chapter 2",
   "Capítulo de los marcos propios": "Chapter of the own frames",
+  "El capítulo solo se elige con los marcos propios": "The chapter can only be chosen with your own frames",
   "El modelo de carta del Capítulo 1": "The Chapter 1 card layout",
   "El modelo de carta del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad; los demás son iguales": "The Chapter 2 card layout: Enemy, Unique enemy and Skill change; the others are the same",
   "Marcos propios del Capítulo 1": "Own Chapter 1 frames",

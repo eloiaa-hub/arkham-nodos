@@ -2670,8 +2670,11 @@ const INTERFAZ_EN = {
   "Reversos oficiales en Encuentros y Jugador": "Official backs on Encounter and Player cards",
   // ---- v0.70: capítulo de los marcos propios ----
   "Capítulo 1": "Chapter 1",
+  "Cap. 1": "Ch. 1",
+  "Cap. 2": "Ch. 2",
   "Capítulo 2": "Chapter 2",
   "Capítulo de los marcos propios": "Chapter of the own frames",
+  "El capítulo solo se elige con los marcos propios": "The chapter can only be chosen with your own frames",
   "El modelo de carta del Capítulo 1": "The Chapter 1 card layout",
   "El modelo de carta del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad; los demás son iguales": "The Chapter 2 card layout: Enemy, Unique enemy and Skill change; the others are the same",
   "Marcos propios del Capítulo 1": "Own Chapter 1 frames",
@@ -10622,8 +10625,9 @@ function marcosEnUso(tipos = tiposMarcos()) {
 function marcosBotones(tipos) {
   const j = marcosEnUso(tipos), lista = [...new Set(tiposMarcos().map(k => MARCOS_TIPOS[k]))].join(', ').replace(/, ([^,]*)$/, INV ? ' e $1' : ' y $1'); // acaba en «Investigador» o en «Carta de Escenario»
   const b = (id, txt, tit) => `<button data-marcos="${id}" class="${j === id ? 'on' : ''}" aria-pressed="${j === id}" title="${esc(tit)}">${txt}</button>`;
-  const c = capituloMarcos(), bc = n => `<button data-capitulo="${n}" class="${c === n ? 'on' : ''}" aria-pressed="${c === n}" title="${n === '1' ? 'El modelo de carta del Capítulo 1' : 'El modelo de carta del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad; los demás son iguales'}">Capítulo ${n}</button>`;
-  const caps = j === 'propios' && (!tipos || tipos.some(k => CAP2_TIPOS.includes(P.tipos[k]?.tipo))) ? `<span class="fuver caps" role="group" aria-label="Capítulo de los marcos propios">${bc('1')}${bc('2')}</span>` : '';
+  // Con los de Shoggoth el capítulo se queda a la vista, apagado: si se quitara, la barra cambiaría de alto al pasar de unos a otros
+  const c = capituloMarcos(), sin = j !== 'propios', bc = n => `<button data-capitulo="${n}" class="${c === n && !sin ? 'on' : ''}" aria-pressed="${c === n && !sin}" ${sin ? 'disabled' : ''} title="${sin ? 'El capítulo solo se elige con los marcos propios' : n === '1' ? 'El modelo de carta del Capítulo 1' : 'El modelo de carta del Capítulo 2: cambian Enemigo, Enemigo único y Habilidad; los demás son iguales'}">Cap. ${n}</button>`;
+  const caps = (!tipos || tipos.some(k => CAP2_TIPOS.includes(P.tipos[k]?.tipo))) ? `<span class="fuver caps" role="group" aria-label="Capítulo de los marcos propios">${bc('1')}${bc('2')}</span>` : '';
   if (!hayOtrosMarcos()) return `${caps}${MAQ ? '' : reversosBotones()}`;
   return `<span class="suave">Marcos</span>${b('shoggoth', 'Shoggoth', 'Los marcos de antes, los de Shoggoth')}${b('propios', 'Propios', `Tus marcos nuevos: ${lista}. ${INV ? 'Los demás tipos siguen con los de Shoggoth' : 'Los reversos de Encuentros y Jugador se eligen aparte, en «Reversos»'}`)}${caps}${MAQ ? '' : reversosBotones()}`;
 }

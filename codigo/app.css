@@ -41,6 +41,8 @@ body:has(#banner[style*=block]) #app { height: calc(100vh - 34px); }
 .nombreProy { flex: none; width: 200px; min-width: 120px; max-width: 34vw; text-overflow: ellipsis; /* el ancho lo pone anchoNombre() */ background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.18) !important; color: var(--barraTxt) !important; }
 .barra .grupo { margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; padding: 6px 0; } /* si no cabe en la ventana, pasa a dos filas */
 body[data-prog="creador"] .barra .grupo .grupo { display: contents; } /* los botones llenan cada fila antes de pasar a la siguiente */
+/* apretada para que quepa en dos filas; el botón pulsado, sin negrita, para que no cambie de ancho */
+.barra .grupo { gap: 4px; font-size: 12.5px; } .barra .grupo button { padding-inline: 6px; } .barra .sep { margin: 0 1px; } .barra .fuver button.on { font-weight: inherit; } .barra .fuver.caps { margin-left: 4px; } .barra .fuver .suave { margin-right: 4px; }
 .barra button, .barra select { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.15); color: var(--barraTxt); }
 .barra select option { color: #000; }
 .barra #idioma button { color: rgba(255,255,255,.5); } /* v0.57: el idioma activo, en blanco y subrayado; en azul parecía un botón pulsado */
@@ -746,7 +748,7 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .ntipos { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; } .ntipos button { font-size: 12px; padding: 2px 8px; } .ntipos button.on { background: var(--acento2); border-color: var(--acento); }
 .nform .row input { flex: 1; min-width: 0; } .ncuenta { background: var(--acento); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 11px; }
 .bnota { position: absolute; right: 4px; top: 4px; background: #ffe38a; color: #40300a; border-radius: 8px; padding: 1px 6px; font-size: 13px; pointer-events: auto; z-index: 2; }
-@media (max-width: 1500px) { .barra button, .barra select { padding: 4px 7px; font-size: 12px; } .barra .grupo { gap: 4px; } } /* que los botones nuevos no añadan otra fila */
+@media (max-width: 1500px) { .barra button, .barra select { padding: 4px 7px; font-size: 12px; } .barra .grupo { gap: 4px; font-size: 12.5px; } } /* que los botones nuevos no añadan otra fila */
 /* v0.52 color de cada titular de la guía */
 #guiapan .gtitcol { display: flex; gap: 5px; align-items: center; } #guiapan .gtitcol input[type=text] { flex: 1; min-width: 0; } #guiapan .gtitcol input[type=color] { flex: none; width: 34px; height: 28px; padding: 1px; } #guiapan .gtitcol button { flex: none; padding: 3px 7px; }
 /* v0.53 guía en tamaño carta (63,5 × 88,9 mm) */
