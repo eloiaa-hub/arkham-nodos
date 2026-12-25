@@ -790,7 +790,7 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .ivicos .puestos, .ivicos .poner { display: flex; gap: 4px; align-items: center; min-height: 32px; flex-wrap: wrap; } .ivicos .puestos button { background: #f3ead6; padding: 3px 8px; } .ivicos .poner button { padding: 1px 6px; } .ivicos .poner .ivg { font-size: 17px; background: #f3ead6; border-radius: 3px; margin-left: 2px; padding: 0 2px; } .ivg { display: inline-block; font-size: 22px; line-height: 0; vertical-align: middle; }
 .ivelige { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; } .ivlista li { cursor: pointer; } .ivlista em { font-style: normal; color: var(--suave); }
 /* v0.63 Guía A4: rótulo de la portada encima del título; logotipo y contacto al final */
-.gpag .grotulo { position: relative; margin: 0 0 2.5mm; } .gpag .grotulo img { position: absolute; display: block; max-width: none; }
+.gpag .grotulo { position: relative; container-type: inline-size; margin: 0 0 2.5mm; } .gpag .grotulo img { position: absolute; display: block; max-width: none; }
 .gpag .gcierre { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4mm; } .gpag .gcierre .glogo { position: relative; height: 100%; max-width: 60%; flex: 0 1 auto; } .gpag .gcierre img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .gpag .gcierre .gcont { text-align: center; line-height: 1.35; } .gpag .gcierre b, .gpag .gcierre span { display: block; } .gpag .gcierre b { font-size: 1.15em; }
 .gasa { display: none; } #guia .grotulo:hover, #guia .gcierre:hover { outline: 2px dashed var(--acento); } #guia .gcierre { cursor: pointer; }
