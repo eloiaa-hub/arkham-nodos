@@ -431,6 +431,12 @@ function bindMain() {
   $('#gadd').onclick = e => { const r = $('#graph').getBoundingClientRect(); addMenu({ clientX: r.left + 60, clientY: r.top + 50 }); };
   $('#btnNewP').onclick = () => { if (!confirm('¿Empezar un proyecto vacío? (Guarda antes el actual si lo necesitas)')) return; leaveCardEdit(); INV ? proyectoInv() : newProject(P.library); try { const j = localStorage.getItem('arkham.marcos'), c = localStorage.getItem('arkham.capitulo'); if (j) P.marcos = j; if (c) P.capitulo = c; } catch (e) {} L.lastCard = null; G.sel = null; G.thumbCache.clear(); commit(); setTab(INV ? 'clases' : 'nodos'); pintaMarcos(); };
   $('#btnExample').onclick = cargaEjemplo;
+  $('#aInicio').onclick = async e => { // guarda ya lo último que se ha escrito; el Maquetador avisa él solo si falta guardar una plantilla
+    if (MAQ || !WEB || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); closeInPlace(true); document.activeElement?.blur?.(); clearTimeout(saveT);
+    try { await webGuardaActual(snapshot()); } catch (x) { if (!confirm('No se ha podido guardar el proyecto en el navegador. Si sales ahora, pierdes los últimos cambios. ¿Salir de todas formas?')) return; }
+    location.href = 'index.html';
+  };
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open('manual.html', '_blank');

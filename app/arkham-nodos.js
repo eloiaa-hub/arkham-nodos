@@ -187,6 +187,9 @@ const INTERFAZ_EN = {
   "No se ha podido guardar una copia de tu proyecto, así que no se ha cambiado nada. Guárdalo y vuelve a probar.": "Your project could not be backed up, so nothing has changed. Save it and try again.",
   "Proyecto de ejemplo abierto. Cambia lo que quieras: es solo tuyo": "Example project open. Change anything you like: it is yours only",
   "🃏 Ver con": "🃏 View with",
+  "Inicio": "Home",
+  "Volver a la página de inicio. Lo que tienes abierto se queda guardado en este navegador": "Back to the home page. What you have open stays saved in this browser",
+  "No se ha podido guardar el proyecto en el navegador. Si sales ahora, pierdes los últimos cambios. ¿Salir de todas formas?": "The project could not be saved in the browser. If you leave now, you will lose your latest changes. Leave anyway?",
   "Textos de la plantilla": "Template texts",
   "Prueba con textos largos": "Long text test",
   "Solo cambia lo que ves: sirve para probar la plantilla con cartas de verdad. No se guarda en la plantilla": "Only changes what you see: use it to try the template with real cards. It is not saved in the template",
@@ -11001,6 +11004,12 @@ function bindMain() {
   $('#gadd').onclick = e => { const r = $('#graph').getBoundingClientRect(); addMenu({ clientX: r.left + 60, clientY: r.top + 50 }); };
   $('#btnNewP').onclick = () => { if (!confirm('¿Empezar un proyecto vacío? (Guarda antes el actual si lo necesitas)')) return; leaveCardEdit(); INV ? proyectoInv() : newProject(P.library); try { const j = localStorage.getItem('arkham.marcos'), c = localStorage.getItem('arkham.capitulo'); if (j) P.marcos = j; if (c) P.capitulo = c; } catch (e) {} L.lastCard = null; G.sel = null; G.thumbCache.clear(); commit(); setTab(INV ? 'clases' : 'nodos'); pintaMarcos(); };
   $('#btnExample').onclick = cargaEjemplo;
+  $('#aInicio').onclick = async e => { // guarda ya lo último que se ha escrito; el Maquetador avisa él solo si falta guardar una plantilla
+    if (MAQ || !WEB || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); closeInPlace(true); document.activeElement?.blur?.(); clearTimeout(saveT);
+    try { await webGuardaActual(snapshot()); } catch (x) { if (!confirm('No se ha podido guardar el proyecto en el navegador. Si sales ahora, pierdes los últimos cambios. ¿Salir de todas formas?')) return; }
+    location.href = 'index.html';
+  };
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open('manual.html', '_blank');
