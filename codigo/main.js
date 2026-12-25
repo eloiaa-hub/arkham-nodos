@@ -449,6 +449,7 @@ function bindMain() {
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open(pagina('manual.html'), '_blank');
+  $('#aFallo').onclick = e => { e.currentTarget.href = `https://github.com/eloiaa-hub/arkham-nodos/issues/new?template=${INTERFAZ === 'en' ? 'bug' : 'fallo'}.yml&equipo=${encodeURIComponent(`${$('.vers').textContent} · ${navigator.userAgent}`)}`; }; // el formulario ya lleva la versión y el navegador
   $('#btnSimbolos').onclick = () => window.open(pagina('guia-simbolos.html'), '_blank');
   $('#btnTipos').onclick = abrirTipografias;
   $('#btnFuentes').onclick = abrirFuentes;
