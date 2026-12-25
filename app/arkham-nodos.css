@@ -791,3 +791,5 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .gpag .grotulo { position: relative; margin: 0 auto 2.5mm; } .gpag .grotulo img { position: absolute; display: block; max-width: none; }
 .gpag .gcierre { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4mm; } .gpag .gcierre img { height: 100%; width: auto; max-width: 60%; object-fit: contain; }
 .gpag .gcierre div { text-align: center; line-height: 1.35; } .gpag .gcierre b, .gpag .gcierre span { display: block; } .gpag .gcierre b { font-size: 1.15em; }
+/* libro abierto dibujado, cuando no está la imagen */
+.rsec.rlibro { border: .5mm solid #6b6152; border-radius: 1.5mm; background: linear-gradient(90deg, transparent 47%, rgba(70,55,35,.16) 50%, transparent 53%), rgba(255,252,240,.6); outline: .2mm solid #6b6152; outline-offset: -1.6mm; }

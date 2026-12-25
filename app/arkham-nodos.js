@@ -7146,12 +7146,14 @@ function regLayout(R) {
   const pages = [];
   for (let p = 1; p <= nPag; p++) {
     const prim = R.secciones.find(s => (+s.pag || 1) === p && !s.pos), cabEn = p === 1 && prim && prim.tipo === 'investigadores' && +prim.ancho === 2 && regInvImg(prim);
+    // el alto de la tabla cuenta con la cabecera de su imagen: si la imagen no está en piezas (versión web), se le descuenta la cabecera, que va encima
+    const sinImg = p === 1 && !cabEn && prim && prim.tipo === 'investigadores' && +prim.ancho === 2 && prim.imagen && !assetByName(prim.imagen);
     const y0 = m + (p === 1 && !cabEn ? 15 : 0); // la 1ª página lleva la cabecera «Registro de campaña: …» (dentro de la tabla si tiene imagen)
     let yL = y0, yR = y0; const boxes = [];
     const encima = [];
     R.secciones.filter(s => (+s.pag || 1) === p).forEach(s => {
       if (s.sobre && !s.pos && s.rel && R.secciones.some(q => q.id === s.sobre)) { encima.push(s); return; }
-      const h = Math.max(10, +s.alto || 40);
+      const h = Math.max(10, (+s.alto || 40) - (sinImg && s === prim ? 15 : 0));
       if (s.pos) { boxes.push({ s, x: +s.pos.x, y: +s.pos.y, w: Math.max(20, +s.pos.w || half), h }); return; }
       if (+s.ancho === 2) { const y = Math.max(yL, yR); boxes.push({ s, x: m, y, w: W, h }); yL = yR = y + h + REG_GAP; }
       else if (s.col === 'dcha') { boxes.push({ s, x: m + half + REG_GAP, y: yR, w: half, h }); yR += h + REG_GAP; }
@@ -7179,7 +7181,9 @@ function regFicha(tok) {
 function regSecHTML(R, b, ed) {
   const s = b.s, k = s.id, tit = esc(s.titulo || ''), F = regFont(R.fuenteTit), T = regFont(R.fuenteTxt), C = regFont(R.fuenteCamp);
   const box = (cls, inner, extra = '') => `<section class="rsec ${cls}${s.pos ? ' libre' : ''}${s.transparente ? ' transp' : ''}" data-sid="${s.id}" style="left:${b.x}mm;top:${b.y}mm;width:${b.w}mm;height:${b.h}mm;font-family:${T};${extra}">${inner}${ed ? '<div class="rmover" title="Arrastra para mover el bloque">✥</div><div class="rtam" title="Arrastra para agrandar o reducir"></div>' : ''}</section>`;
-  if (s.tipo === 'imagen') { const img = assetByName(s.imagen); return box('rimgsec rimg', img ? '' : `<div class="hint">Falta la imagen «${esc(s.imagen || '')}»</div>`, img ? `background-image:url('${img}')` : ''); }
+  if (s.tipo === 'imagen') { const img = assetByName(s.imagen);
+    if (!img && R.secciones.some(q => q.sobre === s.id && !q.pos)) return box('rlibro', ''); // sin la imagen del libro: dos páginas dibujadas
+    return box('rimgsec rimg', img ? '' : `<div class="hint">Falta la imagen «${esc(s.imagen || '')}»</div>`, img ? `background-image:url('${img}')` : ''); }
   if (s.tipo === 'investigadores' && regInvImg(s)) {
     // celdas colocadas sobre las líneas de la imagen (en % de la imagen, se estira con la sección)
     const G = REG_IMG_INV, px = v => (v / G.w * 100).toFixed(3) + '%', py = v => (v / G.h * 100).toFixed(3) + '%', filas = s.filas || [];
