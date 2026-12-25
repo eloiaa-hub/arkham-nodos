@@ -2313,7 +2313,10 @@ const INTERFAZ_EN = {
   // ---- v0.82: tamaño del rótulo, logotipo y contacto propios de la guía ----
   "Pon un rótulo en la Portada (pestaña Otras) para que salga aquí": "Put a sign on the Cover (Others tab) to show it here",
   "Ancho del rótulo (mm)": "Sign width (mm)",
-  "El título va en la tabla: se escribe y se mueve en la Portada.": "The title is on the board: write it and move it on the Cover.",
+  "Los textos de la tabla: escríbelos aquí y muévelos en la hoja. Solo cambian en la guía A4, la Portada no se toca.": "The texts on the board: write them here and move them on the sheet. They only change in the A4 guide; the Cover stays as it is.",
+  "Primera línea del título": "First line of the title",
+  "Centrarlo en la tabla, a lo ancho": "Center it on the board, across its width",
+  "Arrastra para moverlo, tira del punto para cambiar su tamaño o haz clic para escribir": "Drag to move it, pull the dot to change its size, or click to write",
   "✎ Abrir la Portada": "✎ Open the Cover",
   "↔ Todo el ancho del texto": "↔ Full text width",
   "Ponerlos en la última página": "Show them on the last page",
