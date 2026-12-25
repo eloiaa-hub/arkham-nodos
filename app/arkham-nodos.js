@@ -2519,7 +2519,10 @@ const INTERFAZ_EN = {
   // ---- v0.82: tamaño del rótulo, logotipo y contacto propios de la guía ----
   "Pon un rótulo en la Portada (pestaña Otras) para que salga aquí": "Put a sign on the Cover (Others tab) to show it here",
   "Ancho del rótulo (mm)": "Sign width (mm)",
-  "El título va en la tabla: se escribe y se mueve en la Portada.": "The title is on the board: write it and move it on the Cover.",
+  "Los textos de la tabla: escríbelos aquí y muévelos en la hoja. Solo cambian en la guía A4, la Portada no se toca.": "The texts on the board: write them here and move them on the sheet. They only change in the A4 guide; the Cover stays as it is.",
+  "Primera línea del título": "First line of the title",
+  "Centrarlo en la tabla, a lo ancho": "Center it on the board, across its width",
+  "Arrastra para moverlo, tira del punto para cambiar su tamaño o haz clic para escribir": "Drag to move it, pull the dot to change its size, or click to write",
   "✎ Abrir la Portada": "✎ Open the Cover",
   "↔ Todo el ancho del texto": "↔ Full text width",
   "Ponerlos en la última página": "Show them on the last page",
@@ -7702,33 +7705,55 @@ const guiaFondoRes = s => s.fondo ? ` style="background:rgba(${guiaRGB(s.fondo).
 const GUIA_ROT_MAX = 200, GUIA_LOGO = 34, GUIA_LOGO_MAX = 90; // ancho máximo del rótulo y alto del logotipo, en mm
 const guiaDePortada = () => { const c = laPortada(); return c ? { c, d: resolveCard(c).data } : null; };
 // v0.83 · Los textos de la Portada (título y primera línea) que están encima de la tabla del rótulo, ya ajustados. Sus medidas van en cqw (% del ancho del rótulo) para que cambien de tamaño con él.
-const GUIA_ROT_TXT = new Map();
-function guiaRotuloTextos(p, T, x0, y0, w) {
-  const clave = JSON.stringify([T, T.map(n => fillText(n.text, p.d)), w, document.fonts.status]), ya = GUIA_ROT_TXT.get(clave); if (ya != null) return ya;
+// v0.86 · En la guía, cada uno se puede escribir, mover y cambiar de tamaño sin tocar la Portada: G.rotuloTxt[k] = { t, t_en (texto), x, y (centro de su caja), s (letra) }, en partes del ancho del rótulo. Sin poner, lo de la Portada.
+const GUIA_ROT_TXT = new Map(), GUIA_ROT_CAMPOS = { antetitulo: 'Primera línea del título', titulo: 'Título' };
+const guiaRotV = (G, k, d) => { const o = G.rotuloTxt?.[k] || {}; return (enIngles() ? o.t_en : null) ?? o.t ?? String(d[k] ?? ''); };
+// Un texto con el tamaño de la Portada: { h (html en px, con su esquina en 0,0), tinta (rectángulo de las letras) }
+function guiaRotuloMide(n, d) {
+  const clave = JSON.stringify([n, fillText(n.text, d), document.fonts.status]), ya = GUIA_ROT_TXT.get(clave); if (ya) return ya;
   const h = document.createElement('div'); h.style.cssText = 'position:fixed;left:-99999px;top:0';
-  h.innerHTML = `<div class="card" style="width:0;height:0;position:absolute;left:${-x0}px;top:${-y0}px;overflow:visible">${T.map(n => nodeHTML(n, p.d)).join('')}</div>`;
+  h.innerHTML = `<div class="card" style="width:0;height:0;position:absolute;left:0;top:0;overflow:visible">${nodeHTML(n, d)}</div>`;
   document.body.appendChild(h); autofit(h.firstChild); h.querySelectorAll('.txt').forEach(e => { delete e.dataset.over; e.dataset.autofit = 0; e.style.overflow = 'visible'; });
-  const html = h.innerHTML.replace(/(-?[\d.]+)px/g, (m, v) => (v / w * 100).toFixed(4) + 'cqw'); h.remove();
-  if (GUIA_ROT_TXT.size > 20) GUIA_ROT_TXT.clear(); GUIA_ROT_TXT.set(clave, html); return html;
+  const o = h.getBoundingClientRect(), L = [], tw = document.createTreeWalker(h.querySelector('.in') || h, NodeFilter.SHOW_TEXT), g = document.createRange(), alto = .42 * parseFloat(h.querySelector('.txt')?.style.fontSize || n.size);
+  while (tw.nextNode()) { g.selectNodeContents(tw.currentNode); for (const q of g.getClientRects()) if (q.width) { const y = (q.top + q.bottom) / 2 - o.top; L.push([q.left - o.left, y - alto, q.right - o.left, y + alto]); } }
+  const m = (i, f) => f(...L.map(q => q[i])), tinta = L.length ? { x: m(0, Math.min), y: m(1, Math.min), w: m(2, Math.max) - m(0, Math.min), h: m(3, Math.max) - m(1, Math.min) } : { x: 0, y: 0, w: n.w, h: n.h };
+  const res = { h: h.firstChild.innerHTML, tinta }; h.remove();
+  if (GUIA_ROT_TXT.size > 40) GUIA_ROT_TXT.clear(); GUIA_ROT_TXT.set(clave, res); return res;
 }
-// Las capas del rótulo tal como están colocadas en la Portada: { r (ancho entre alto), html, titulo (el título va en la tabla) }
+// T = capas de texto de la Portada; w = ancho del rótulo en ella. Cada texto: { k, t, x, y, s (como en G.rotuloTxt), s0 (letra en la Portada), html, tinta (en partes del ancho) }
+function guiaRotuloTextos(G, p, T, x0, y0, w) {
+  const vistos = {};
+  return T.map(n => {
+    const c = /\{titulo\}/.test(n.text) ? 'titulo' : 'antetitulo', num = vistos[c] = (vistos[c] || 0) + 1, k = c + (num > 1 ? num : ''), o = G.rotuloTxt?.[k] || {}, t = guiaRotV(G, k, { ...p.d, [k]: p.d[c] });
+    const s0 = n.size / w, s = o.s || s0, f = s / s0, x = o.x ?? (n.x + n.w / 2 - x0) / w, y = o.y ?? (n.y + n.h / 2 - y0) / w, q = { k, c, t, x, y, s, s0, html: '', tinta: null }; if (!t.trim()) return q;
+    const m = guiaRotuloMide({ ...n, x: 0, y: 0 }, { ...p.d, [c]: t }), a = x - n.w * f / 2 / w, b = y - n.h * f / 2 / w, cq = v => (v * 100).toFixed(4) + 'cqw';
+    q.html = `<div class="card" style="width:0;height:0;position:absolute;left:${cq(a)};top:${cq(b)};overflow:visible">${m.h.replace(/(-?[\d.]+)px/g, (_, v) => cq(v * f / w))}</div>`;
+    q.tinta = { x: a + m.tinta.x * f / w, y: b + m.tinta.y * f / w, w: m.tinta.w * f / w, h: m.tinta.h * f / w }; return q;
+  });
+}
+// Las capas del rótulo tal como están colocadas en la Portada: { r (ancho entre alto), html, titulo (el título va en la tabla), textos }
 function guiaRotulo(G) {
   const p = !G.base && guiaDePortada(); if (!p) return null;
   const L = templateOf(p.c).props.faces[0].nodes.filter(n => n.type === 'image' && n.visible !== false && /^\{rotulo(_letras)?\}$/.test(n.src)).map(n => ({ n, v: p.d[n.src.slice(1, -1)] })).filter(x => x.v && assetByName(x.v));
   if (!L.length) return null;
   const x0 = Math.min(...L.map(l => l.n.x)), y0 = Math.min(...L.map(l => l.n.y)), w = Math.max(...L.map(l => l.n.x + l.n.w)) - x0, h = Math.max(...L.map(l => l.n.y + l.n.h)) - y0, pc = (v, t) => (v / t * 100).toFixed(3) + '%';
   // en la tabla: los textos cuyo centro cae dentro de ella
-  const tabla = L.find(l => l.n.src === '{rotulo}')?.n, T = !tabla ? [] : templateOf(p.c).props.faces[0].nodes.filter(n => n.type === 'text' && n.visible !== false && /\{(ante)?titulo\}/.test(n.text) && fillText(n.text, p.d).trim()).map(n => cajaDe(n, p.d))
-    .filter(n => { const x = n.x + n.w / 2, y = n.y + n.h / 2; return x > tabla.x && x < tabla.x + tabla.w && y > tabla.y && y < tabla.y + tabla.h; }).map(n => ({ ...n, baja: '', sube: '' }));
-  return { r: w / h, titulo: T.some(n => /\{titulo\}/.test(n.text)), html: L.map(({ n, v }) => `<img src="${assetByName(v)}" style="left:${pc(n.x - x0, w)};top:${pc(n.y - y0, h)};width:${pc(n.w, w)};height:${pc(n.h, h)};object-fit:${n.fit === 'stretch' ? 'fill' : n.fit || 'contain'};object-position:${n.posX ?? 50}% ${n.posY ?? 50}%;opacity:${n.opacity ?? 1}${n.rot ? `;transform:rotate(${n.rot}deg)` : ''}">`).join('') + (T.length ? guiaRotuloTextos(p, T, x0, y0, w) : '') };
+  const tabla = L.find(l => l.n.src === '{rotulo}')?.n, T = !tabla ? [] : templateOf(p.c).props.faces[0].nodes.filter(n => n.type === 'text' && n.visible !== false && /\{(ante)?titulo\}/.test(n.text)).map(n => cajaDe(n, p.d))
+    .filter(n => { const x = n.x + n.w / 2, y = n.y + n.h / 2; return x > tabla.x && x < tabla.x + tabla.w && y > tabla.y && y < tabla.y + tabla.h; }).map(n => ({ ...n, baja: '', sube: '' })), textos = guiaRotuloTextos(G, p, T, x0, y0, w);
+  return { r: w / h, titulo: textos.some(q => q.c === 'titulo' && (q.t.trim() || G.rotuloTxt?.[q.k])), textos, html: L.map(({ n, v }) => `<img src="${assetByName(v)}" style="left:${pc(n.x - x0, w)};top:${pc(n.y - y0, h)};width:${pc(n.w, w)};height:${pc(n.h, h)};object-fit:${n.fit === 'stretch' ? 'fill' : n.fit || 'contain'};object-position:${n.posX ?? 50}% ${n.posY ?? 50}%;opacity:${n.opacity ?? 1}${n.rot ? `;transform:rotate(${n.rot}deg)` : ''}">`).join('') + textos.map(q => q.html).join('') };
 }
 // v0.82 · Sin tocarlo, el rótulo ocupa todo el ancho del texto; a mano puede entrar en los márgenes
 const guiaAnchoTexto = G => guiaHoja(G).w - 2 * (+G.margen || 0), guiaAnchoRot = G => Math.max(30, Math.min(GUIA_ROT_MAX, +G.rotuloMm || guiaAnchoTexto(G))), guiaAltoLogo = G => Math.max(10, Math.min(GUIA_LOGO_MAX, +G.logoMm || GUIA_LOGO));
 const guiaSubeRot = G => Math.max(0, (+G.margen || 0) - 12); // el rótulo entra en el margen de arriba para quitar menos sitio al texto
 const guiaRotCSS = (w, r) => `width:${w}mm;height:${(w / r).toFixed(2)}mm;margin-left:calc(50% - ${w / 2}mm)`;
+// En la pestaña, encima de cada texto va un marco para cogerlo; el de la primera línea queda delante, que suele ser el pequeño
+function guiaRotuloDentro(r, ed) {
+  const cq = v => (v * 100).toFixed(3) + 'cqw';
+  return r.html + (ed ? '<i class="gasa sw"></i><i class="gasa se"></i>' + r.textos.filter(q => q.tinta).sort((a, b) => (a.c === 'antetitulo') - (b.c === 'antetitulo')).map(q => `<div class="grt${GU.rtx === q.k ? ' on' : ''}" data-grt="${q.k}" title="${TR('Arrastra para moverlo, tira del punto para cambiar su tamaño o haz clic para escribir')}" style="left:${cq(q.tinta.x)};top:${cq(q.tinta.y)};width:${cq(q.tinta.w)};height:${cq(q.tinta.h)}"><i class="gasa se"></i></div>`).join('') : '');
+}
 function guiaRotuloHTML(G, ed) {
   const r = G.rotulo !== false && guiaRotulo(G); if (!r) return '';
-  return `<div class="grotulo"${ed ? ` data-grot="${r.r}" title="${TR('Tira de un punto para cambiar el tamaño')}"` : ''} style="${guiaRotCSS(guiaAnchoRot(G), r.r)}">${r.html}${ed ? '<i class="gasa sw"></i><i class="gasa se"></i>' : ''}</div>`;
+  return `<div class="grotulo"${ed ? ` data-grot="${r.r}" title="${TR('Tira de un punto para cambiar el tamaño')}"` : ''} style="${guiaRotCSS(guiaAnchoRot(G), r.r)}">${guiaRotuloDentro(r, ed)}</div>`;
 }
 // Al salir el rótulo, o al cambiar su tamaño, se mueve el texto de la página 1: las cajas de imagen que estaban debajo de ese texto se recolocan en el hueco que queda, sin tocar las demás.
 // G.rotuloPara = ancho para el que están colocadas (0 = sin rótulo). En la v0.63 solo se guardaba G.rotuloCajas, y el rótulo medía 110 mm si no se cambiaba.
@@ -7824,7 +7849,10 @@ function guiaPortadaPanel(G) {
   const tam = (k, l, v, min, max) => `<div class="gran gtam"><label>${l}</label><input type="range" data-gtam="${k}" min="${min}" max="${max}" value="${v}"><input type="number" data-gtam="${k}" min="${min}" max="${max}" value="${v}"></div>`;
   return `<label class="rchk"${r ? '' : ' style="opacity:.55" title="Pon un rótulo en la Portada (pestaña Otras) para que salga aquí"'}><input type="checkbox" data-gk="rotulo"${r && on ? ' checked' : ''}${r ? '' : ' disabled'}> Rótulo de la portada</label>
     ${r && on ? tam('rotuloMm', 'Ancho del rótulo (mm)', guiaAnchoRot(G), 30, GUIA_ROT_MAX) + (+G.rotuloMm ? '<div class="row"><button data-gauto>↔ Todo el ancho del texto</button></div>' : '') : ''}
-    ${r && on && r.titulo ? '<div class="hint">El título va en la tabla: se escribe y se mueve en la Portada.</div><div class="row"><button data-ga="portada">✎ Abrir la Portada</button></div>' : ''}
+    ${r && on && r.textos.length ? `<div class="grtxs"><div class="hint">Los textos de la tabla: escríbelos aquí y muévelos en la hoja. Solo cambian en la guía A4, la Portada no se toca.</div>
+      ${r.textos.map(q => `<div class="field"><label>${GUIA_ROT_CAMPOS[q.c]}</label><input type="text" data-grx="${q.k}" value="${esc(q.t)}" style="width:100%"></div>
+      <div class="gran gtam"><label>Tamaño (%)</label><input type="range" data-grs="${q.k}" min="${GUIA_ROT_TAM[0]}" max="${GUIA_ROT_TAM[1]}" value="${Math.round(q.s / q.s0 * 100)}"><input type="number" data-grs="${q.k}" min="${GUIA_ROT_TAM[0]}" max="${GUIA_ROT_TAM[1]}" value="${Math.round(q.s / q.s0 * 100)}"><button data-grc="${q.k}" title="Centrarlo en la tabla, a lo ancho">↔</button></div>`).join('')}
+      <div class="row">${G.rotuloTxt ? '<button data-grport>↺ Volver a los de la Portada</button>' : ''}<button data-ga="portada">✎ Abrir la Portada</button></div></div>` : ''}
     <details class="rsecpan" data-si="_fin"${GU.abiertas.has('_fin') ? ' open' : ''}><summary><b>✉ Logotipo y contacto al final</b></summary>
       <label class="rchk"><input type="checkbox" data-gk="cierre"${fin ? ' checked' : ''}> Ponerlos en la última página</label>
       ${fin ? `<div class="field"><label>Logotipo (pieza)</label><select data-gcie="cierreLogo" style="width:100%">${regOpts(pz, logo)}</select></div>
@@ -7853,11 +7881,56 @@ function bindPortadaPanel(q, G) {
   clic('[data-gdeport]', () => { Object.keys(GUIA_CIERRE).forEach(k => { delete G[k]; delete G[k + '_en']; }); guiaCajaTodo(); });
   clic('[data-glogo]', () => pickFiles('image/*', false, async ([f]) => { try { G.cierreLogo = await guiaCargaImagen(f); guiaCajaTodo(); } catch (x) { alert('No se puede leer esa imagen. Usa JPG, PNG, WEBP o SVG; los TIFF van en la carpeta piezas/.'); } }));
 }
+// v0.86 · Textos de la tabla del rótulo, solo en la guía
+const GUIA_ROT_TAM = [30, 300];
+const guiaRotTexto = (G, k) => guiaRotulo(G)?.textos.find(q => q.k === k);
+// Guarda el cambio con el sitio y el tamaño enteros: a partir de ahí, mover el texto en la Portada ya no lo mueve en la guía
+function guiaRotCambia(G, k, v) {
+  const q = guiaRotTexto(G, k); if (!q) return; const r4 = x => +x.toFixed(4), n = { x: q.x, y: q.y, s: q.s, ...v }, lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  G.rotuloTxt = { ...G.rotuloTxt, [k]: { ...G.rotuloTxt?.[k], x: r4(lim(n.x, 0, 1)), y: r4(lim(n.y, 0, 1 / guiaRotulo(G).r)), s: +lim(n.s, q.s0 * GUIA_ROT_TAM[0] / 100, q.s0 * GUIA_ROT_TAM[1] / 100).toFixed(5) } };
+}
+function guiaRotPinta(G) { // solo la tabla, mientras se mueve algo
+  const el = document.querySelector('#guia .grotulo'), r = el && guiaRotulo(G); if (!r) return; el.innerHTML = guiaRotuloDentro(r, true);
+  r.textos.forEach(q => document.querySelectorAll(`#guiapan [data-grs="${q.k}"]`).forEach(x => { if (x !== document.activeElement) x.value = Math.round(q.s / q.s0 * 100); }));
+}
+function guiaRotElige(k) { if ((GU.rtx || null) === k) return; GU.rtx = k; document.querySelectorAll('#guia .grt').forEach(e => e.classList.toggle('on', e.dataset.grt === k)); }
+function bindRotTextosPanel(q, G) {
+  q.querySelectorAll('[data-grx]').forEach(x => { const k = x.dataset.grx, c = IDIOMA === 'en' ? 't_en' : 't';
+    x.addEventListener('focus', () => { lastTA = x; guiaRotElige(k); });
+    x.addEventListener('input', () => { G.rotuloTxt = { ...G.rotuloTxt, [k]: { ...G.rotuloTxt?.[k], [c]: x.value } }; guiaRotPinta(G); clearTimeout(GU.t); GU.t = setTimeout(() => { if (P.guia !== G) return; commit(); if (TAB === 'guia' && MODE === 'graph') renderGuia(); }, 250); }); });
+  const tam = x => { const t = guiaRotTexto(G, x.dataset.grs); if (t && +x.value) { guiaRotCambia(G, t.k, { s: t.s0 * x.value / 100 }); guiaRotPinta(G); } };
+  q.querySelectorAll('[data-grs]').forEach(x => { x.addEventListener('input', () => { if (x.type === 'range') tam(x); }); x.addEventListener('change', () => { tam(x); guiaCajaTodo(); }); });
+  q.querySelectorAll('[data-grc]').forEach(b => { b.onclick = () => { const t = guiaRotTexto(G, b.dataset.grc); if (!t?.tinta) return; guiaRotCambia(G, t.k, { x: t.x + .5 - t.tinta.x - t.tinta.w / 2 }); guiaCajaTodo(); }; });
+  const v = q.querySelector('[data-grport]'); if (v) v.onclick = () => { delete G.rotuloTxt; guiaCajaTodo(); };
+}
+// En la hoja: arrastrar un texto, tirar de su punto o, con un clic, escribirlo en el panel. Flechas: moverlo poco a poco
+function bindGuiaRotTextos(host) {
+  let ar = null;
+  host.addEventListener('pointerdown', e => {
+    const m = e.target.closest('.grt'); if (e.target.closest('.rtools')) return; if (!m || e.button) return guiaRotElige(null);
+    document.activeElement?.blur?.(); const G = guia(), k = m.dataset.grt, el = m.closest('.grotulo'), q = guiaRotTexto(G, k); if (!q) return; guiaRotElige(k); // tras el blur puede haberse vuelto a pintar
+    const p = guiaEnMM(e, el), b = m.getBoundingClientRect(); ar = { G, k, q, p, el, asa: !!e.target.closest('.gasa'), c: guiaEnMM({ clientX: (b.left + b.right) / 2, clientY: (b.top + b.bottom) / 2 }, el), mm: guiaAnchoRot(G), movido: false }; host.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  host.addEventListener('pointermove', e => {
+    if (!ar) return; const el = document.querySelector('#guia .grotulo'); if (!el) return; const p = guiaEnMM(e, el), dx = p.x - ar.p.x, dy = p.y - ar.p.y, { G, k, q, c } = ar; if (!ar.movido && Math.hypot(dx, dy) < .6) return; ar.movido = true;
+    guiaRotCambia(G, k, ar.asa ? { x: q.x, y: q.y, s: q.s * Math.hypot(Math.max(1, p.x - c.x), Math.max(1, p.y - c.y)) / Math.hypot(ar.p.x - c.x, ar.p.y - c.y) } : { x: q.x + dx / ar.mm, y: q.y + dy / ar.mm }); guiaRotPinta(G);
+  });
+  const suelta = e => {
+    const a = ar; ar = null; if (!a || P.guia !== a.G) return; if (a.movido) return guiaCajaTodo(); if (e.type === 'pointercancel') return;
+    const x = document.querySelector(`#guiapan [data-grx="${a.k}"]`); if (x) { x.scrollIntoView({ block: 'nearest' }); x.focus(); }
+  };
+  host.addEventListener('pointerup', suelta); host.addEventListener('pointercancel', suelta);
+  document.addEventListener('keydown', e => {
+    if (TAB !== 'guia' || MODE !== 'graph' || !GU.rtx || GU.caja || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') return guiaRotElige(null); const G = guia(), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], q = d && !guiaEsCarta() && guiaRotTexto(G, GU.rtx); if (!q) return;
+    e.preventDefault(); const f = (e.shiftKey ? 5 : .5) / guiaAnchoRot(G); guiaRotCambia(G, q.k, { x: q.x + d[0] * f, y: q.y + d[1] * f }); guiaRotPinta(G); clearTimeout(GU.tc); GU.tc = setTimeout(() => { if (P.guia === G) guiaCajaTodo(); }, 400);
+  });
+}
 // En la hoja: tirar de los puntos del rótulo y del logotipo
 function bindGuiaRotulo(host) {
   let ar = null;
   host.addEventListener('pointerdown', e => {
-    const asa = e.target.closest('.gasa'); if (!asa || e.button) return;
+    const asa = e.target.closest('.gasa'); if (!asa || e.button || asa.closest('.grt')) return;
     const k = asa.closest('.grotulo') ? 'rotuloMm' : 'logoMm', G = guia(); ar = { k, G, el: asa, p: guiaEnMM(e, asa), v0: k === 'rotuloMm' ? guiaAnchoRot(G) : guiaAltoLogo(G), v: null, s: asa.classList.contains('sw') ? -1 : 1 };
     host.setPointerCapture(e.pointerId); e.preventDefault();
   });
@@ -7877,7 +7950,7 @@ function renderGuia() {
   host.scrollTop = st; guiaMapaMarca();
 }
 function bindGuia() {
-  const host = $('#guia'); bindGuiaMapa(host); bindGuiaCajas(host); bindGuiaRotulo(host);
+  const host = $('#guia'); bindGuiaMapa(host); bindGuiaCajas(host); bindGuiaRotulo(host); bindGuiaRotTextos(host);
   host.addEventListener('click', e => {
     const z = e.target.closest('[data-gz]');
     if (z) { const cur = guiaZoom(); GU[guiaEsCarta() ? 'zoomC' : 'zoom'] = z.dataset.gz === '0' ? 0 : Math.max(0.3, Math.min(3, cur * (z.dataset.gz === '+' ? 1.15 : 1 / 1.15))); return renderGuia(); }
@@ -7923,7 +7996,7 @@ function renderGuiaPanel(p) {
     <div class="row"><label class="rchk"><input type="checkbox" data-gk="numeros"${G.numeros ? ' checked' : ''}> Números de página</label><label>Círculo <input type="color" data-gk="numColor" value="${esc(G.numColor || GUIA_NUM)}"></label>${carta ? '' : `<label>Tamaño (pt) <input type="number" data-gk="numPt" value="${guiaNum(G).pt}" min="8" max="30"></label>`}</div>
     ${carta ? '' : `<div class="row"><label class="rchk"><input type="checkbox" data-gk="papel"${G.papel ? ' checked' : ''}> Papel envejecido (sin imagen de fondo)</label><label class="rchk"><input type="checkbox" data-gk="fondoMarco"${G.fondoMarco !== false ? ' checked' : ''}> Fondo con marco</label></div>
     <div class="field"><label>Imagen de fondo (pieza)</label><select data-gk="fondo" style="width:100%">${regOpts(piezas.some(o => o[0] === G.fondo) || !G.fondo ? piezas : [...piezas, [G.fondo, G.fondo + ' (no está en piezas)']], G.fondo)}</select></div>`}</div>`;
-  const q = p.firstElementChild; iconPalette(q.querySelector('.gpal')); guiaPaletaCol(q); bindCajasPanel(q, G); if (!carta) bindPortadaPanel(q, G);
+  const q = p.firstElementChild; iconPalette(q.querySelector('.gpal')); guiaPaletaCol(q); bindCajasPanel(q, G); if (!carta) { bindPortadaPanel(q, G); bindRotTextosPanel(q, G); }
   const val = el => el.dataset.sk === 'cara' ? +el.value : el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value || 0 : el.value, sec = el => G.secciones.find(s => s.id === el.closest('[data-si]')?.dataset.si);
   const luego = full => { clearTimeout(GU.t); if (full) { commit(); renderGuia(); renderGuiaPanel(p); } else GU.t = setTimeout(() => { if (P.guia !== G) return; commit(); if (TAB === 'guia' && MODE === 'graph') renderGuia(); }, 250); };
   q.querySelectorAll('details[data-si]').forEach(d => d.addEventListener('toggle', () => d.open ? GU.abiertas.add(d.dataset.si) : GU.abiertas.delete(d.dataset.si)));

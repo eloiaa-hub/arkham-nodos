@@ -797,7 +797,10 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .gasa { display: none; } #guia .grotulo:hover, #guia .gcierre:hover { outline: 2px dashed var(--acento); } #guia .gcierre { cursor: pointer; }
 #guia .grotulo .gasa, #guia .gcierre .gasa { display: block; position: absolute; width: 13px; height: 13px; margin: -7px; background: #fff; border: 2px solid var(--acento); border-radius: 50%; box-sizing: border-box; touch-action: none; opacity: .75; cursor: nwse-resize; }
 #guia .gasa.sw { left: 0; top: 100%; cursor: nesw-resize; } #guia .gasa.se { left: 100%; top: 100%; } #guia .gasa.ne { left: 100%; top: 0; cursor: nesw-resize; }
-#guiapan .gtam label { flex-basis: 140px; } #guiapan .gtam input[type=number] { flex: 0 0 58px; }
+/* v0.86 textos de la tabla del rótulo: marco para cogerlos en la hoja */
+#guia .grt { position: absolute; cursor: move; touch-action: none; border-radius: 3px; } #guia .grt:hover, #guia .grt.on { outline: 1.5px dashed #2e9b4f; outline-offset: 2px; } #guia .grotulo .grt .gasa { display: none; border-color: #2e9b4f; } #guia .grotulo .grt:hover .gasa, #guia .grotulo .grt.on .gasa { display: block; opacity: 1; }
+#guiapan .grtxs { margin: 6px 0 8px; padding-left: 8px; border-left: 3px solid #2e9b4f; }
+#guiapan .gtam label { flex-basis: 140px; } #guiapan .grtxs .gtam label { flex-basis: 74px; } #guiapan .gtam input[type=number] { flex: 0 0 58px; }
 /* libro abierto dibujado, cuando no está la imagen */
 .rsec.rlibro { border: .5mm solid #6b6152; border-radius: 1.5mm; background: linear-gradient(90deg, transparent 47%, rgba(70,55,35,.16) 50%, transparent 53%), rgba(255,252,240,.6); outline: .2mm solid #6b6152; outline-offset: -1.6mm; }
 /* pantalla de carga */
