@@ -5,7 +5,7 @@
 let ASSETS = {}, ASSET_INFO = {}, FONT_CSS = '', SERVER = false;
 // Un mismo código para los tres programas: «Creador de escenarios» (arkham-nodos.html), «Maquetador de cartas» (maquetador.html)
 // y «Creador de investigadores» (investigadores.html, v0.59; lo suyo está en investigadores.js)
-const MAQ = document.body?.dataset?.prog === 'maquetador', INV = document.body?.dataset?.prog === 'investigadores';
+const MAQ = document.body?.dataset?.prog === 'maquetador', INV = document.body?.dataset?.prog === 'investigadores', LECTOR = document.body?.dataset?.prog === 'lector'; // LECTOR: leer.html, solo para leer (lector.js)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -26,7 +26,9 @@ function abrirRespaldo() {
     <label class="ckop"><input type="radio" name="rq" value="usa" checked><span><b>Solo las imágenes de este proyecto</b><small>${usa.length} imágenes, ${peso(usa)}</small></span></label>
     <label class="ckop"><input type="radio" name="rq" value="todas"><span><b>Toda la carpeta de piezas</b><small>${todas.length} imágenes, ${peso(todas)}</small></span></label>
     <p class="suave">Si usas fuentes con licencia, como Arno Pro, van dentro: guarda el archivo para ti.</p>
-    <div class="row"><button class="primary" data-hacer>Hacer la copia completa</button><button data-recuperar>Recuperar una copia completa…</button></div>`);
+    <div class="row"><button class="primary" data-hacer>Hacer la copia completa</button><button data-recuperar>Recuperar una copia completa…</button></div>
+    ${INV ? '' : `<h4>📱 Leerlo en el móvil</h4><p>Crea un archivo más ligero, con las cartas y la guía, para leerlas durante la partida. Pásalo al móvil y ábrelo en <b translate="no">${LECTOR_URL}</b></p><div class="row"><button data-movil>Crear el archivo para el móvil</button></div>`}`);
+  if (!INV) m.querySelector('[data-movil]').onclick = e => descargaMovil(e.target);
   m.querySelector('[data-recuperar]').onclick = elegirRespaldo;
   m.querySelector('[data-hacer]').onclick = async () => {
     const q = m.querySelector('[name=rq]:checked').value, cuerpo = m.querySelector('.mbody');
