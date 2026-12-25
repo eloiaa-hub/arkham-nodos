@@ -4,7 +4,12 @@ let MODE = 'graph';
 let history = [], future = [], lastSnap = '';
 
 // ---------- persistencia / historial ----------
-const snapshot = () => JSON.stringify(P);
+// El proyecto sin la copia de capas de la carta que está abierta en el editor, si sigue igual que su plantilla (openCardEditor)
+function sinCopia(p) {
+  const c = p === P && cartaL(); if (!c?.props.maq || cartaCambiada()) return p;
+  const { maq, ...props } = c.props; return { ...p, nodes: p.nodes.map(n => n === c ? { ...n, props } : n) };
+}
+const snapshot = () => JSON.stringify(sinCopia(P));
 function commit() {
   if (MAQ && bloqueada() && snapshot() !== lastSnap) { restore(lastSnap); return avisaBloqueo(); } // último seguro: una oficial con candado no cambia
   history.push(lastSnap); if (history.length > 80) history.shift(); future = []; if (!MAQ) P.abierto ||= idAbierto(); lastSnap = snapshot(); save(); trasCommit();
@@ -13,6 +18,7 @@ function undo() { if (!history.length) return; future.push(snapshot()); restore(
 function redo() { if (!future.length) return; history.push(snapshot()); restore(future.pop()); }
 function restore(s) { // Deshacer no olvida lo que ya se exportó
   const { abierto, exportes } = P; P = JSON.parse(s); if (P.abierto === abierto && exportes) P.exportes = exportes;
+  const c = cartaL(); if (c && !c.props.maq) ponCopia(c); // con una carta abierta se sigue en ella
   lastSnap = snapshot(); invalidate(); save(); refresh(); }
 let saveT;
 function save() {
@@ -32,10 +38,10 @@ const deArchivo = () => ABIERTOS[P.abierto];
 function ponArchivo(archivo, fecha) { ABIERTOS = Object.fromEntries(Object.entries(ABIERTOS).slice(-20)); ABIERTOS[P.abierto ||= idAbierto()] = { archivo, fecha }; save(); }
 const infoProyecto = async q => { try { const r = await (await fetch('api/proyecto-info?' + new URLSearchParams(q), { cache: 'no-store' })).json(); return r.ok && r.fecha ? r : null; } catch (e) { return null; } };
 const leeProyecto = async a => (await fetch('proyectos/' + encodeURIComponent(a), { cache: 'no-store' })).json();
-const paraArchivo = p => { const { abierto, ...o } = p; return o; };
+const paraArchivo = p => { const { abierto, ...o } = sinCopia(p); return o; };
 function igualQueVeo(o) { // o recién leído del archivo: se completa como al abrirlo y se compara (sin contar el zoom)
   const t = p => JSON.stringify({ ...paraArchivo(p), view: 0 }), mio = P, veo = t(P); if (t(o) === veo) return true;
-  try { P = migrateProject(o); migrateV9(); ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); P.library = P.library || {}; return t(P) === veo; } catch (e) { return false; } finally { P = mio; invalidate(); }
+  try { P = migrateProject(o); migrateV9(); ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); P.library = P.library || {}; return t(P) === veo; } catch (e) { return false; } finally { P = mio; invalidate(); }
 }
 const fechaTxt = f => new Date(f).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
 let MIRANDO = false, MIRADO = 0;
@@ -326,7 +332,7 @@ async function printPackage(sel, op = {}) {
   manifest.vectores = [...previews].filter(esVector); // los SVG no tienen resolución
   manifest.warnings = warnings;
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 1) });
-  files.push({ name: 'proyecto.arkham.json', data: JSON.stringify(P) });
+  files.push({ name: 'proyecto.arkham.json', data: snapshot() });
   files.push({ name: 'LEEME.txt', data: `Paquete de impresión (${cards.length} cartas, ${dpi} ppp).\r\nPara generar los TIFF/PDF CMYK:\r\n  python exportar_cmyk.py paquete-impresion.zip --tiff "CARPETA_DE_TUS_TIFF" --salida "CARPETA_SALIDA" --pdf\r\nCada Imagen se busca en la carpeta de TIFF por su nombre: ${[...previews].join(', ')}\r\n` });
   status(`Paquete listo: ${cards.length} cartas${warnings.length ? ' · ' + warnings.length + ' avisos' : ''}`);
   return makeZip(files);
@@ -405,7 +411,7 @@ function noGuardado(que, error) {
 function loadProjectObj(o, de) { // de = { archivo, fecha } si sale de proyectos/
   if ((o.cards && !o.nodes) || (o.nodes || []).some(n => ['plantilla', 'carta', 'grupo', 'datos', 'imagen'].includes(n.kind))) return alert('Este proyecto es de una versión anterior (nodos genéricos) y no se puede abrir en esta.');
   if (deOtroPrograma(o)) return;
-  leaveCardEdit(); L.lastCard = null; P = migrateProject(o); P.abierto = idAbierto(); if (de) ABIERTOS[P.abierto] = de; P.library = P.library || {}; P.view = P.view || { x: 40, y: 40, z: 0.8 }; ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); G.sel = null; G.thumbCache.clear(); invalidate(); commit(); setMode('graph'); lastBackup = snapshot(); AVISO_OCULTO = ''; revisarPlantillas();
+  leaveCardEdit(); L.lastCard = null; P = migrateProject(o); P.abierto = idAbierto(); if (de) ABIERTOS[P.abierto] = de; P.library = P.library || {}; P.view = P.view || { x: 40, y: 40, z: 0.8 }; ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); G.sel = null; G.thumbCache.clear(); invalidate(); commit(); setMode('graph'); lastBackup = snapshot(); AVISO_OCULTO = ''; revisarPlantillas();
 }
 async function openProject() {
   const fromFile = () => pickFiles('.json', false, async ([f]) => loadProjectObj(JSON.parse(await f.text())));
@@ -468,6 +474,7 @@ function bindMain() {
     P.view = { x: -x0 * z + 10, y: -y0 * z + 52, z }; applyView(); drawLinks(); save();
   };
   window.addEventListener('keydown', e => {
+    if (MODE === 'layout' && teclaCarta(e)) return;
     if (isTyping()) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
@@ -487,7 +494,7 @@ async function init() {
   let ultima = null;
   if (APP_MODE && SERVER && !saved?.nodes) try { const u = await (await fetch('api/ultima-copia' + (INV ? '?investigadores=1' : ''), { cache: 'no-store' })).json(); if (u.ok) { const o = await (await fetch(u.archivo.split('/').map(encodeURIComponent).join('/'), { cache: 'no-store' })).json(); if (o?.nodes && o.version >= 5) { P = migrateProject(o); ultima = u.nombre; } } } catch (e) {}
   migrateV9();
-  ensureTipos(); board('mapa'); board('historia'); ensureGroups(true);
+  ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true);
   P.library = P.library || {}; P.abierto ||= idAbierto();
   lastSnap = snapshot();
   setMode('graph');
