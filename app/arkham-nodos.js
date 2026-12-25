@@ -2514,7 +2514,22 @@ const INTERFAZ_EN = {
   "Logotipo y contacto al final": "Logo and contact at the end",
   "Ancho (mm)": "Width (mm)",
   "Alto (mm)": "Height (mm)",
-  "El rótulo, el logotipo y el contacto son los de la Portada (pestaña Otras): cámbialos allí.": "The sign, the logo and the contact are the ones on the Cover (Others tab): change them there.",
+  // ---- v0.82: tamaño del rótulo, logotipo y contacto propios de la guía ----
+  "Pon un rótulo en la Portada (pestaña Otras) para que salga aquí": "Put a sign on the Cover (Others tab) to show it here",
+  "Ancho del rótulo (mm)": "Sign width (mm)",
+  "↔ Todo el ancho del texto": "↔ Full text width",
+  "Ponerlos en la última página": "Show them on the last page",
+  "(sin logotipo)": "(no logo)",
+  "Logotipo (pieza)": "Logo (asset)",
+  "📁 Elegir un logotipo del ordenador…": "📁 Choose a logo from your computer…",
+  "Alto del logotipo (mm)": "Logo height (mm)",
+  "Nombre (en negrita)": "Name (in bold)",
+  "Texto de contacto (correo, web…)": "Contact text (email, website…)",
+  "↺ Volver a los de la Portada": "↺ Back to the Cover's",
+  "Lo que cambies aquí es solo para la guía A4: la contraportada no se toca.": "What you change here is only for the A4 guide: the back cover stays the same.",
+  "Tira de un punto para cambiar el tamaño": "Pull a dot to change the size",
+  "Clic para cambiar el logotipo y el texto": "Click to change the logo and the text",
+  "Falta el logotipo «{0}» del final de la guía": "The logo «{0}» at the end of the guide is missing",
   // ---- v0.65: plantillas a la vez, copia completa, bolsa del caos, comparar y rombo en la frase ----
   "🗄 Copia": "🗄 Backup",
   "⇄ Comparar": "⇄ Compare",
@@ -7631,7 +7646,7 @@ function guiaNumHTML(G, i) {
 // Fondo de una resolución: s.fondo = color, s.transp = transparencia en %
 const guiaFondoRes = s => s.fondo ? ` style="background:rgba(${guiaRGB(s.fondo).join(',')},${(1 - Math.max(0, Math.min(100, s.transp ?? 60)) / 100).toFixed(2)})"` : '';
 // v0.63 · La guía A4 lleva el rótulo de la Portada encima del título y, al final, el logotipo con la asociación y el contacto de la contraportada
-const GUIA_ROT = 110, GUIA_LOGO = 34; // ancho del rótulo y alto del logotipo, en mm
+const GUIA_ROT_MAX = 200, GUIA_LOGO = 34, GUIA_LOGO_MAX = 90; // ancho máximo del rótulo y alto del logotipo, en mm
 const guiaDePortada = () => { const c = laPortada(); return c ? { c, d: resolveCard(c).data } : null; };
 // Las capas del rótulo tal como están colocadas en la Portada: { r (ancho entre alto), html }
 function guiaRotulo(G) {
@@ -7641,31 +7656,41 @@ function guiaRotulo(G) {
   const x0 = Math.min(...L.map(l => l.n.x)), y0 = Math.min(...L.map(l => l.n.y)), w = Math.max(...L.map(l => l.n.x + l.n.w)) - x0, h = Math.max(...L.map(l => l.n.y + l.n.h)) - y0, pc = (v, t) => (v / t * 100).toFixed(3) + '%';
   return { r: w / h, html: L.map(({ n, v }) => `<img src="${assetByName(v)}" style="left:${pc(n.x - x0, w)};top:${pc(n.y - y0, h)};width:${pc(n.w, w)};height:${pc(n.h, h)};object-fit:${n.fit === 'stretch' ? 'fill' : n.fit || 'contain'};object-position:${n.posX ?? 50}% ${n.posY ?? 50}%;opacity:${n.opacity ?? 1}${n.rot ? `;transform:rotate(${n.rot}deg)` : ''}">`).join('') };
 }
-const guiaAnchoRot = G => Math.max(30, Math.min(guiaHoja(G).w - 2 * G.margen, +G.rotuloMm || GUIA_ROT)), guiaAltoLogo = G => Math.max(10, Math.min(90, +G.logoMm || GUIA_LOGO));
+// v0.82 · Sin tocarlo, el rótulo ocupa todo el ancho del texto; a mano puede entrar en los márgenes
+const guiaAnchoTexto = G => guiaHoja(G).w - 2 * (+G.margen || 0), guiaAnchoRot = G => Math.max(30, Math.min(GUIA_ROT_MAX, +G.rotuloMm || guiaAnchoTexto(G))), guiaAltoLogo = G => Math.max(10, Math.min(GUIA_LOGO_MAX, +G.logoMm || GUIA_LOGO));
 const guiaSubeRot = G => Math.max(0, (+G.margen || 0) - 12); // el rótulo entra en el margen de arriba para quitar menos sitio al texto
-function guiaRotuloHTML(G) {
-  const r = G.rotulo !== false && guiaRotulo(G); if (!r) return ''; const w = guiaAnchoRot(G);
-  return `<div class="grotulo" style="width:${w}mm;height:${(w / r.r).toFixed(2)}mm">${r.html}</div>`;
+const guiaRotCSS = (w, r) => `width:${w}mm;height:${(w / r).toFixed(2)}mm;margin-left:calc(50% - ${w / 2}mm)`;
+function guiaRotuloHTML(G, ed) {
+  const r = G.rotulo !== false && guiaRotulo(G); if (!r) return '';
+  return `<div class="grotulo"${ed ? ` data-grot="${r.r}" title="${TR('Tira de un punto para cambiar el tamaño')}"` : ''} style="${guiaRotCSS(guiaAnchoRot(G), r.r)}">${r.html}${ed ? '<i class="gasa sw"></i><i class="gasa se"></i>' : ''}</div>`;
 }
-// La primera vez que sale el rótulo baja el texto de la página 1: las cajas de imagen que estaban debajo de ese texto se recolocan en el hueco que queda, sin tocar las demás
+// Al salir el rótulo, o al cambiar su tamaño, se mueve el texto de la página 1: las cajas de imagen que estaban debajo de ese texto se recolocan en el hueco que queda, sin tocar las demás.
+// G.rotuloPara = ancho para el que están colocadas (0 = sin rótulo). En la v0.63 solo se guardaba G.rotuloCajas, y el rótulo medía 110 mm si no se cambiaba.
 function guiaRotuloCajas(G) {
-  if (G.rotuloCajas || G.rotulo === false || !guiaRotulo(G) || document.fonts.status !== 'loaded') return;
-  G.rotuloCajas = true; const L = (G.cajas || []).filter(c => c.pag === 1); if (!L.length) return;
-  const [a, b] = [false, true].map(rotulo => guiaPaginas({ ...G, rotulo, cierre: false }, false)[0].cols || []), fin = c => c && c.bl.length ? c.y + c.h / GUIA_MM : 0;
+  if (!guiaRotulo(G) || document.fonts.status !== 'loaded') return;
+  const w = G.rotulo === false ? 0 : guiaAnchoRot(G), w0 = G.rotuloPara ?? (G.rotuloCajas ? Math.max(30, Math.min(guiaAnchoTexto(G), +G.rotuloMm || 110)) : 0);
+  G.rotuloCajas = true; G.rotuloPara = w; if (w === w0) return;
+  const L = (G.cajas || []).filter(c => c.pag === 1); if (!L.length) return;
+  const [a, b] = [w0, w].map(x => guiaPaginas({ ...G, rotulo: x > 0, rotuloMm: x, cierre: false }, false)[0].cols || []), fin = c => c && c.bl.length ? c.y + c.h / GUIA_MM : 0;
   a.forEach((c, i) => {
-    const t0 = fin(c), t1 = fin(b[i]), M = L.filter(k => k.x < c.x + c.w && k.x + k.w > c.x && k.y >= t0 - 1); if (!t0 || t1 <= t0 || !M.length) return;
-    const y0 = Math.min(...M.map(k => k.y)), y1 = Math.max(...M.map(k => k.y + k.h)), n = t1 + Math.min(2, y0 - t0 > 0 ? y0 - t0 : 2), z = (y1 - n) / (y1 - y0); if (y0 >= n || z < .4) return;
+    const t0 = fin(c), t1 = fin(b[i]), M = L.filter(k => k.x < c.x + c.w && k.x + k.w > c.x && k.y >= t0 - 1); if (!t0 || !t1 || Math.abs(t1 - t0) < .1 || !M.length) return;
+    const y0 = Math.min(...M.map(k => k.y)), y1 = Math.max(...M.map(k => k.y + k.h)), n = t1 + Math.min(2, y0 - t0 > 0 ? y0 - t0 : 2), z = (y1 - n) / (y1 - y0);
+    if (t1 > t0 ? y0 >= n || z < .4 : y0 - t0 > 6) return; // al bajar el texto, solo si estorba; al subir, solo si iban pegadas a él
     M.forEach(k => { k.y = +(n + (k.y - y0) * z).toFixed(1); k.h = +(k.h * z).toFixed(1); });
   });
 }
-function guiaCierre(G) {
-  const p = !G.base && G.cierre !== false && guiaDePortada(); if (!p) return '';
-  const { logo, asociacion: a, contacto: k } = p.d, img = logo && assetByName(logo); if (!img && !a && !k) return '';
-  return `${img ? `<img src="${img}">` : ''}${a || k ? `<div>${a ? `<b>${inline(a)}</b>` : ''}${k ? `<span>${inline(k)}</span>` : ''}</div>` : ''}`;
+// v0.82 · El logotipo y los textos del final pueden ser propios de la guía (G.cierreLogo, G.cierreNombre, G.cierreTexto); sin poner, los de la Portada. '' = nada
+const GUIA_CIERRE = { cierreLogo: 'logo', cierreNombre: 'asociacion', cierreTexto: 'contacto' };
+const guiaCierreV = (G, k) => (enIngles() && k !== 'cierreLogo' ? G[k + '_en'] : null) ?? G[k] ?? guiaDePortada()?.d[GUIA_CIERRE[k]] ?? '';
+const guiaCierrePropio = G => Object.keys(GUIA_CIERRE).some(k => G[k] != null || G[k + '_en'] != null);
+function guiaCierre(G, ed) {
+  if (G.base || G.cierre === false) return '';
+  const img = assetByName(guiaCierreV(G, 'cierreLogo')), a = guiaCierreV(G, 'cierreNombre').trim(), k = guiaCierreV(G, 'cierreTexto').trim(); if (!img && !a && !k) return '';
+  return `${img ? `<div class="glogo"><img src="${img}">${ed ? '<i class="gasa ne"></i>' : ''}</div>` : ''}${a || k ? `<div class="gcont">${a ? `<b>${inline(a)}</b>` : ''}${k.split('\n').filter(l => l.trim()).map(l => `<span>${inline(l)}</span>`).join('')}</div>` : ''}`;
 }
 // Va abajo del todo en la última página, en la primera columna con sitio (sin texto ni cajas de imagen); si no cabe, en una página nueva
-function guiaPonCierre(G, pags) {
-  const html = guiaCierre(G); if (!html) return pags;
+function guiaPonCierre(G, pags, ed) {
+  const html = guiaCierre(G, ed); if (!html) return pags;
   const HJ = guiaHoja(G), m = +G.margen || 0, cols = +G.columnas === 2 ? 2 : 1, w = (HJ.w - 2 * m - (cols - 1) * 8) / cols, h = guiaAltoLogo(G), y = HJ.h - m - guiaPie(G) - h, i = pags.length - 1, u = pags[i];
   const libre = x => !u.cols.some(c => Math.abs(c.x - x) < 1 && c.y + c.h / GUIA_MM > y - 3) && !(G.cajas || []).some(c => c.pag === i + 1 && c.x < x + w && c.x + c.w > x && c.y < y + h && c.y + c.h > y);
   const x = u.cols && [...Array(cols)].map((_, c) => m + c * (w + 8)).find(libre);
@@ -7681,11 +7706,11 @@ function guiaPaginas(G, ed) {
     if (!Array.isArray(t)) return pags.push({ mapa: t });
     if (guiaBloques(G, ed, t).length) { pags.push(...guiaTramo(G, ed, t, cab)); cab = false; }
   });
-  return guiaPonCierre(G, pags.length ? pags : guiaTramo(G, ed, [], true));
+  return guiaPonCierre(G, pags.length ? pags : guiaTramo(G, ed, [], true), ed);
 }
 function guiaTramo(G, ed, secs, conCab) {
   const HJ = guiaHoja(G), m = +G.margen || 0, cols = +G.columnas === 2 ? 2 : 1, hueco = 8, ancho = (HJ.w - 2 * m - (cols - 1) * hueco) / cols, bl = guiaBloques(G, ed, secs);
-  const rot = conCab ? guiaRotuloHTML(G) : '', sube = rot ? guiaSubeRot(G) : 0, cab = !conCab ? '' : `${rot}${G.titulo ? `<h1>${inline(guiaV(G, 'titulo'))}</h1>` : ''}${guiaV(G, 'subtitulo') ? `<div class="gsub">${inline(guiaV(G, 'subtitulo'))}</div>` : ''}`;
+  const rot = conCab ? guiaRotuloHTML(G, ed) : '', sube = rot ? guiaSubeRot(G) : 0, cab = !conCab ? '' : `${rot}${G.titulo ? `<h1>${inline(guiaV(G, 'titulo'))}</h1>` : ''}${guiaV(G, 'subtitulo') ? `<div class="gsub">${inline(guiaV(G, 'subtitulo'))}</div>` : ''}`;
   const med = document.createElement('div'); med.className = 'gpag gmide' + guiaClases(G); med.style.cssText = guiaVars(G) + `width:${ancho}mm;`;
   med.innerHTML = `<div class="gb gcab" style="width:${HJ.w - 2 * m}mm">${cab}</div>` + bl.map(b => `<div class="gb">${b.h}</div>`).join(''); document.body.appendChild(med);
   const els = [...med.children], alto = el => el.getBoundingClientRect(), hCab = cab ? alto(els[0]).height - sube * GUIA_MM : 0, y0 = alto(els[0]).bottom, cortes = [];
@@ -7723,15 +7748,59 @@ function guiaPagHTML(G, pg, i, ed) {
   if (pg.mapa) return G.base ? guiaMapaCarta(G, pg.mapa, i, ed) : guiaMapaHTML(G, pg.mapa, i, ed);
   return `<div class="rpage gpag${guiaClases(G)} ${hojaClase(G)}" style="${guiaVars(G)}">${guiaFondo(G)}${guiaCajasHTML(G, i, 0)}${pg.cab ? `<div class="gb gcab" style="position:absolute;left:${G.margen}mm;top:${G.margen - (pg.sube || 0)}mm;width:${guiaHoja(G).w - 2 * G.margen}mm">${pg.cab}</div>` : ''}
     ${pg.cols.map(c => `<div class="gcol" style="left:${c.x}mm;top:${c.y}mm;width:${c.w}mm;height:${c.h.toFixed(2)}px">${c.bl.map(b => `<div class="gb" data-gs="${b.id}" style="top:${b.t.toFixed(2)}px">${b.h}</div>`).join('')}</div>`).join('')}
-    ${pg.cierre ? `<div class="gcierre" style="left:${pg.cierre.x}mm;top:${pg.cierre.y.toFixed(2)}mm;width:${pg.cierre.w}mm;height:${pg.cierre.h}mm">${pg.cierre.html}</div>` : ''}${guiaNumHTML(G, i)}${guiaCajasHTML(G, i, 1)}${ed ? guiaCajasMarcos(G, i) : ''}</div>`;
+    ${pg.cierre ? `<div class="gcierre"${ed ? ` data-gfin title="${TR('Clic para cambiar el logotipo y el texto')}"` : ''} style="left:${pg.cierre.x}mm;top:${pg.cierre.y.toFixed(2)}mm;width:${pg.cierre.w}mm;height:${pg.cierre.h}mm">${pg.cierre.html}</div>` : ''}${guiaNumHTML(G, i)}${guiaCajasHTML(G, i, 1)}${ed ? guiaCajasMarcos(G, i) : ''}</div>`;
 }
 
 // ---------- pestaña ----------
 function guiaPortadaPanel(G) {
-  const r = guiaRotulo(G), k = guiaCierre({ ...G, cierre: true });
-  const fila = (hay, campo, on, txt, mm, v, tit) => `<div class="row"><label class="rchk"${hay ? '' : ' style="opacity:.55"'}><input type="checkbox" data-gk="${campo}"${on && hay ? ' checked' : ''}${hay ? '' : ' disabled'}> ${txt}</label>${on && hay ? `<label title="${tit}">${tit} <input type="number" data-gk="${mm}" value="${v}" min="10" max="190"></label>` : ''}</div>`;
-  return fila(!!r, 'rotulo', G.rotulo !== false, 'Rótulo de la portada', 'rotuloMm', guiaAnchoRot(G), 'Ancho (mm)') + fila(!!k, 'cierre', G.cierre !== false, 'Logotipo y contacto al final', 'logoMm', guiaAltoLogo(G), 'Alto (mm)') +
-    '<div class="hint">El rótulo, el logotipo y el contacto son los de la Portada (pestaña Otras): cámbialos allí.</div>';
+  const r = guiaRotulo(G), on = G.rotulo !== false, fin = G.cierre !== false, suf = IDIOMA === 'en' ? '_en' : '', logo = guiaCierreV(G, 'cierreLogo');
+  const pz = [['', '(sin logotipo)'], ...Object.keys({ ...ASSETS, ...P.library }).sort().map(a => [a, a])]; if (logo && !pz.some(o => o[0] === logo)) pz.push([logo, logo + ' (no está en piezas)']);
+  const tam = (k, l, v, min, max) => `<div class="gran gtam"><label>${l}</label><input type="range" data-gtam="${k}" min="${min}" max="${max}" value="${v}"><input type="number" data-gtam="${k}" min="${min}" max="${max}" value="${v}"></div>`;
+  return `<label class="rchk"${r ? '' : ' style="opacity:.55" title="Pon un rótulo en la Portada (pestaña Otras) para que salga aquí"'}><input type="checkbox" data-gk="rotulo"${r && on ? ' checked' : ''}${r ? '' : ' disabled'}> Rótulo de la portada</label>
+    ${r && on ? tam('rotuloMm', 'Ancho del rótulo (mm)', guiaAnchoRot(G), 30, GUIA_ROT_MAX) + (+G.rotuloMm ? '<div class="row"><button data-gauto>↔ Todo el ancho del texto</button></div>' : '') : ''}
+    <details class="rsecpan" data-si="_fin"${GU.abiertas.has('_fin') ? ' open' : ''}><summary><b>✉ Logotipo y contacto al final</b></summary>
+      <label class="rchk"><input type="checkbox" data-gk="cierre"${fin ? ' checked' : ''}> Ponerlos en la última página</label>
+      ${fin ? `<div class="field"><label>Logotipo (pieza)</label><select data-gcie="cierreLogo" style="width:100%">${regOpts(pz, logo)}</select></div>
+      <div class="row"><button data-glogo>📁 Elegir un logotipo del ordenador…</button></div>
+      ${tam('logoMm', 'Alto del logotipo (mm)', guiaAltoLogo(G), 10, GUIA_LOGO_MAX)}
+      <div class="field"><label>Nombre (en negrita)</label><input type="text" data-gcie="cierreNombre${suf}" value="${esc(guiaCierreV(G, 'cierreNombre'))}" style="width:100%"></div>
+      <div class="field"><label>Texto de contacto (correo, web…)</label><textarea data-gcie="cierreTexto${suf}" rows="3">${esc(guiaCierreV(G, 'cierreTexto'))}</textarea></div>
+      ${guiaCierrePropio(G) && laPortada() ? '<div class="row"><button data-gdeport>↺ Volver a los de la Portada</button></div>' : ''}
+      <div class="hint">Lo que cambies aquí es solo para la guía A4: la contraportada no se toca.</div>` : ''}</details>`;
+}
+// Tamaño del rótulo y del logotipo, a la vez que se mueve el mando; al soltar se vuelve a colocar el texto
+function guiaTamVer(k, v) {
+  const el = document.querySelector(k === 'rotuloMm' ? '#guia .grotulo' : '#guia .gcierre'); document.querySelectorAll(`#guiapan [data-gtam="${k}"]`).forEach(x => { if (x !== document.activeElement || x.type === 'range') x.value = v; }); if (!el) return;
+  if (k === 'rotuloMm') el.style.cssText = guiaRotCSS(v, +el.dataset.grot); else { el.style.top = (parseFloat(el.style.top) + parseFloat(el.style.height) - v).toFixed(2) + 'mm'; el.style.height = v + 'mm'; }
+}
+const guiaTamPon = (G, k, v) => { G[k] = v; commit(); renderGuia(); renderInspector(); };
+const guiaTamLim = (k, v) => Math.round(k === 'rotuloMm' ? Math.max(30, Math.min(GUIA_ROT_MAX, v)) : Math.max(10, Math.min(GUIA_LOGO_MAX, v)));
+function guiaAbreFin() { const d = document.querySelector('#guiapan [data-si="_fin"]'); if (d) { d.open = true; GU.abiertas.add('_fin'); d.scrollIntoView({ block: 'nearest' }); } }
+function bindPortadaPanel(q, G) {
+  q.querySelectorAll('[data-gtam]').forEach(x => { const k = x.dataset.gtam; x.addEventListener('input', () => { if (x.type === 'range') guiaTamVer(k, +x.value); }); x.addEventListener('change', () => guiaTamPon(G, k, guiaTamLim(k, +x.value || 0))); });
+  q.querySelectorAll('[data-gcie]').forEach(x => { const k = x.dataset.gcie;
+    if (x.tagName === 'SELECT') return x.addEventListener('change', () => { G[k] = x.value; guiaCajaTodo(); });
+    x.addEventListener('focus', () => { lastTA = x; }); x.addEventListener('input', () => { G[k] = x.value; clearTimeout(GU.t); GU.t = setTimeout(() => { if (P.guia !== G) return; commit(); if (TAB === 'guia' && MODE === 'graph') renderGuia(); }, 250); }); });
+  const clic = (s, f) => { const b = q.querySelector(s); if (b) b.onclick = f; };
+  clic('[data-gauto]', () => { delete G.rotuloMm; guiaCajaTodo(); });
+  clic('[data-gdeport]', () => { Object.keys(GUIA_CIERRE).forEach(k => { delete G[k]; delete G[k + '_en']; }); guiaCajaTodo(); });
+  clic('[data-glogo]', () => pickFiles('image/*', false, async ([f]) => { try { G.cierreLogo = await guiaCargaImagen(f); guiaCajaTodo(); } catch (x) { alert('No se puede leer esa imagen. Usa JPG, PNG, WEBP o SVG; los TIFF van en la carpeta piezas/.'); } }));
+}
+// En la hoja: tirar de los puntos del rótulo y del logotipo
+function bindGuiaRotulo(host) {
+  let ar = null;
+  host.addEventListener('pointerdown', e => {
+    const asa = e.target.closest('.gasa'); if (!asa || e.button) return;
+    const k = asa.closest('.grotulo') ? 'rotuloMm' : 'logoMm', G = guia(); ar = { k, G, el: asa, p: guiaEnMM(e, asa), v0: k === 'rotuloMm' ? guiaAnchoRot(G) : guiaAltoLogo(G), v: null, s: asa.classList.contains('sw') ? -1 : 1 };
+    host.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  host.addEventListener('pointermove', e => {
+    if (!ar) return; const p = guiaEnMM(e, ar.el), d = ar.k === 'rotuloMm' ? (p.x - ar.p.x) * 2 * ar.s : ar.p.y - p.y; if (ar.v == null && Math.abs(d) < 1) return;
+    ar.v = guiaTamLim(ar.k, ar.v0 + d); guiaTamVer(ar.k, ar.v);
+  });
+  const suelta = () => { const a = ar; ar = null; if (a && a.v != null && P.guia === a.G) guiaTamPon(a.G, a.k, a.v); };
+  host.addEventListener('pointerup', suelta); host.addEventListener('pointercancel', suelta);
+  host.addEventListener('click', e => { if (e.target.closest('[data-gfin]') && !e.target.closest('.gasa')) guiaAbreFin(); });
 }
 const guiaZoom = () => { if (guiaEsCarta()) return GU.zoomC || 1.5; if (GU.zoom) return GU.zoom; const h = $('#guia'), w = h ? h.clientWidth - 40 : 800; return Math.max(0.3, Math.min(1.6, w / (REG_A4.w * GUIA_MM))); };
 function renderGuia() {
@@ -7741,7 +7810,7 @@ function renderGuia() {
   host.scrollTop = st; guiaMapaMarca();
 }
 function bindGuia() {
-  const host = $('#guia'); bindGuiaMapa(host); bindGuiaCajas(host);
+  const host = $('#guia'); bindGuiaMapa(host); bindGuiaCajas(host); bindGuiaRotulo(host);
   host.addEventListener('click', e => {
     const z = e.target.closest('[data-gz]');
     if (z) { const cur = guiaZoom(); GU[guiaEsCarta() ? 'zoomC' : 'zoom'] = z.dataset.gz === '0' ? 0 : Math.max(0.3, Math.min(3, cur * (z.dataset.gz === '+' ? 1.15 : 1 / 1.15))); return renderGuia(); }
@@ -7787,11 +7856,11 @@ function renderGuiaPanel(p) {
     <div class="row"><label class="rchk"><input type="checkbox" data-gk="numeros"${G.numeros ? ' checked' : ''}> Números de página</label><label>Círculo <input type="color" data-gk="numColor" value="${esc(G.numColor || GUIA_NUM)}"></label>${carta ? '' : `<label>Tamaño (pt) <input type="number" data-gk="numPt" value="${guiaNum(G).pt}" min="8" max="30"></label>`}</div>
     ${carta ? '' : `<div class="row"><label class="rchk"><input type="checkbox" data-gk="papel"${G.papel ? ' checked' : ''}> Papel envejecido (sin imagen de fondo)</label><label class="rchk"><input type="checkbox" data-gk="fondoMarco"${G.fondoMarco !== false ? ' checked' : ''}> Fondo con marco</label></div>
     <div class="field"><label>Imagen de fondo (pieza)</label><select data-gk="fondo" style="width:100%">${regOpts(piezas.some(o => o[0] === G.fondo) || !G.fondo ? piezas : [...piezas, [G.fondo, G.fondo + ' (no está en piezas)']], G.fondo)}</select></div>`}</div>`;
-  const q = p.firstElementChild; iconPalette(q.querySelector('.gpal')); guiaPaletaCol(q); bindCajasPanel(q, G);
+  const q = p.firstElementChild; iconPalette(q.querySelector('.gpal')); guiaPaletaCol(q); bindCajasPanel(q, G); if (!carta) bindPortadaPanel(q, G);
   const val = el => el.dataset.sk === 'cara' ? +el.value : el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value || 0 : el.value, sec = el => G.secciones.find(s => s.id === el.closest('[data-si]')?.dataset.si);
   const luego = full => { clearTimeout(GU.t); if (full) { commit(); renderGuia(); renderGuiaPanel(p); } else GU.t = setTimeout(() => { if (P.guia !== G) return; commit(); if (TAB === 'guia' && MODE === 'graph') renderGuia(); }, 250); };
   q.querySelectorAll('details[data-si]').forEach(d => d.addEventListener('toggle', () => d.open ? GU.abiertas.add(d.dataset.si) : GU.abiertas.delete(d.dataset.si)));
-  q.querySelectorAll('textarea, input[data-sk^=titulo], input[data-gk^=titulo], input[data-gk^=subtitulo]').forEach(ta => { ta.addEventListener('focus', () => { lastTA = ta; }); ta.addEventListener('input', () => { // también cuando inserta un icono la paleta
+  q.querySelectorAll('textarea:not([data-gcie]), input[data-sk^=titulo], input[data-gk^=titulo], input[data-gk^=subtitulo]').forEach(ta => { ta.addEventListener('focus', () => { lastTA = ta; }); ta.addEventListener('input', () => { // también cuando inserta un icono la paleta
     const o = ta.dataset.gk ? G : sec(ta), k = ta.dataset.gk || ta.dataset.sk; if (/_en$/.test(k) && !ta.value) delete o[k]; else o[k] = ta.value; luego(false); }); });
   q.addEventListener('change', e => {
     if (e.target.closest('[data-caja]')) return; // cajas de imagen: bindCajasPanel
@@ -10203,6 +10272,7 @@ function revisarGuia() {
     });
   });
   (G.cajas || []).forEach(c => { if (c.img && !assetByName(c.img)) av.push({ g: 'grave', t: `Falta la imagen «${esc(c.img)}» de la página ${c.pag}` }); });
+  if (G.cierre !== false && G.cierreLogo && !assetByName(G.cierreLogo)) av.push({ g: 'grave', t: `Falta el logotipo «${esc(G.cierreLogo)}» del final de la guía` });
   // 6. Lo que dicen las cartas de la guía
   if (reso.length) cards.forEach(c => { const p = resolveCard(c).data; ['texto', 'texto_b', 'encabezado', 'notas', 'notas_b'].forEach(k => { const x = m => av.push({ c, g: 'aviso', t: `Manda a la «${esc(m[0])}», que no está en la guía` }); refReso(String(p[k] || ''), x); refFlecha(String(p[k] || ''), x); }); });
   if (usadas.size) reso.forEach(s => { if (/\d|[ivx]+$/.test(llano(s.titulo || '')) && !usadas.has(llano(s.titulo).trim())) av.push({ s, g: 'info', t: 'Ni la guía ni las cartas mandan a esta resolución' }); });

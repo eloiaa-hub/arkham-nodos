@@ -87,6 +87,7 @@ function revisarGuia() {
     });
   });
   (G.cajas || []).forEach(c => { if (c.img && !assetByName(c.img)) av.push({ g: 'grave', t: `Falta la imagen «${esc(c.img)}» de la página ${c.pag}` }); });
+  if (G.cierre !== false && G.cierreLogo && !assetByName(G.cierreLogo)) av.push({ g: 'grave', t: `Falta el logotipo «${esc(G.cierreLogo)}» del final de la guía` });
   // 6. Lo que dicen las cartas de la guía
   if (reso.length) cards.forEach(c => { const p = resolveCard(c).data; ['texto', 'texto_b', 'encabezado', 'notas', 'notas_b'].forEach(k => { const x = m => av.push({ c, g: 'aviso', t: `Manda a la «${esc(m[0])}», que no está en la guía` }); refReso(String(p[k] || ''), x); refFlecha(String(p[k] || ''), x); }); });
   if (usadas.size) reso.forEach(s => { if (/\d|[ivx]+$/.test(llano(s.titulo || '')) && !usadas.has(llano(s.titulo).trim())) av.push({ s, g: 'info', t: 'Ni la guía ni las cartas mandan a esta resolución' }); });
