@@ -32,7 +32,6 @@ main{max-width:1060px;margin:-150px auto 0;padding:0 22px 60px;position:relative
 .pliego h2{font-size:2rem;margin:34px 0 10px;color:var(--sangre)}
 .pliego h2:first-of-type{margin-top:0}
 .pliego .suave{color:var(--suave);font-size:.94em}
-.volver{position:absolute;left:22px;top:16px;color:#f3e8cb}
 .cabecera{padding-bottom:60px}
 main{margin-top:0}
 .abanico{display:flex;justify-content:center;margin:34px auto 0;max-width:900px}
@@ -62,11 +61,16 @@ figcaption{margin-top:8px;color:var(--suave);font-size:.94em;line-height:1.4}
 li{margin:4px 0}
 footer{max-width:44em;margin:34px auto 0;text-align:center;color:#a99d80;font-size:.9em}
 @media (max-width:640px){.demo{grid-template-columns:1fr}.pliego{padding:38px 22px 30px}.cabecera{padding-top:70px}}
+/* barra fija de las páginas de ayuda */
+.tope{box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-height:46px;padding:5px 16px;background:#0c1210;border-bottom:1px solid #6b5a35;font:14px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
+.tope a{color:#e6d9b8;text-decoration:none} .tope a:hover{text-decoration:underline}
+.tope .casa{background:#7a1f18;color:#fbf1d8;border:1px solid #c9a961;border-radius:6px;padding:7px 14px;font-weight:600;font-size:15px} .tope .casa:hover{background:#94281f;text-decoration:none}
+html{scroll-padding-top:58px} @media print{.tope{display:none}}
 </style>
 </head>
 <body>
+<div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="guia-simbolos.html">Guía de símbolos</a><a href="manual.html">Manual</a></div>
 <header class="cabecera">
-<a class="volver" href="index.html">Volver al inicio</a>
 <h1>Cómo funciona</h1>
 <svg class="filete" viewBox="0 0 340 24" fill="none" stroke="#c9a961" stroke-width="1.5" aria-hidden="true"><path d="M0 12H138M202 12H340M20 8H130M210 8H320"/><path d="M170 1 181 12 170 23 159 12Z" fill="#7a1f18"/><path d="M148 6 154 12 148 18 142 12ZM192 6 198 12 192 18 186 12Z" fill="#c9a961"/></svg>
 <p>Con Arkham-Nodos haces tus propias cartas para <i>Arkham Horror: El juego de cartas</i>: un escenario entero, un investigador o una carta suelta. Tú pones la historia, las reglas y las ilustraciones.</p>

@@ -61,9 +61,9 @@ header h1{font-size:20px;margin:0}
 header nav{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
 header a{color:#a9cdf8;text-decoration:none} header a:hover{text-decoration:underline}
 #todo{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);gap:28px;padding:20px 24px 60px;max-width:1500px;margin:0 auto;align-items:start}
-#prueba{position:sticky;top:12px;background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+#prueba{position:sticky;top:60px;background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:14px;max-height:calc(100vh - 72px);overflow:auto}
 @media (max-width:980px){ #todo{grid-template-columns:minmax(0,1fr);padding:14px 14px 40px} #prueba{position:static;order:-1;max-height:none} }
-h2{font-size:18px;margin:0 0 4px} section{margin:0 0 32px;scroll-margin-top:12px} section>p{margin:0 0 10px;color:var(--suave);max-width:70ch}
+h2{font-size:18px;margin:0 0 4px} section{margin:0 0 32px;scroll-margin-top:4px} section>p{margin:0 0 10px;color:var(--suave);max-width:70ch}
 code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 p code,li code,td code{background:var(--panel2);border:1px solid var(--borde);border-radius:4px;padding:0 4px}
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--borde);border-radius:6px;padding:4px 10px;cursor:pointer}
@@ -87,10 +87,16 @@ textarea{width:100%;min-height:150px;resize:vertical;font:15px/1.45 ui-monospace
 .nota{background:var(--aviso2);color:var(--aviso);border-radius:8px;padding:8px 12px;margin:10px 0 0;max-width:75ch} .nota code{background:none;border:0;padding:0;font-weight:600}
 table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--borde)} td,th{border-top:1px solid var(--borde);padding:6px 10px;text-align:left;vertical-align:top}
 #prueba>p{margin:6px 0 0;font-size:13px;color:var(--suave)}
+/* barra fija de las páginas de ayuda */
+.tope{box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-height:46px;padding:5px 16px;background:#0c1210;border-bottom:1px solid #6b5a35;font:14px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
+.tope a{color:#e6d9b8;text-decoration:none} .tope a:hover{text-decoration:underline}
+.tope .casa{background:#7a1f18;color:#fbf1d8;border:1px solid #c9a961;border-radius:6px;padding:7px 14px;font-weight:600;font-size:15px} .tope .casa:hover{background:#94281f;text-decoration:none}
+html{scroll-padding-top:58px} @media print{.tope{display:none}}
 </style>
 </head>
 <body>
-<header><h1>Símbolos y formato del texto</h1><nav id="indice"></nav><nav><a href="index.html">Inicio</a><a href="que-es.html">Cómo funciona</a><a href="manual.html">Manual</a></nav></header>
+<div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="que-es.html">Cómo funciona</a><a href="manual.html">Manual</a></div>
+<header><h1>Símbolos y formato del texto</h1><nav id="indice"></nav></header>
 <div id="todo">
 <main id="lista"></main>
 <aside id="prueba">
