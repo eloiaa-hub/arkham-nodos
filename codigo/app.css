@@ -800,3 +800,6 @@ details.fgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 #carga .cb { height: 22px; padding: 3px; border: 1px solid #c9a961; border-radius: 12px; background: #0009; } #carga .cb i { display: block; width: 0; height: 100%; border-radius: 9px; background: linear-gradient(#e0c178, #b08c3f); transition: width .2s; }
 #carga p { margin: 12px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 1.3em; } #carga #cargaNota { margin-top: 4px; font-size: 14px; color: #c9bd9f; }
 @media (prefers-reduced-motion: reduce) { #carga .cj { animation: none; } #carga .cb i { transition: none; } }
+/* recordatorio de descargar una copia */
+#avisoCopia { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px); padding: 14px 16px; background: #1d2733; color: #f3e8cb; border: 1px solid #c9a961; border-radius: 10px; box-shadow: 0 10px 30px #0008; }
+#avisoCopia b { font-size: 15px; } #avisoCopia p { margin: 2px 0 0; font-size: 13px; opacity: .85; } #avisoCopia button { white-space: nowrap; } @media print { #avisoCopia, #carga { display: none; } }

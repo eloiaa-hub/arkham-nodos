@@ -88,6 +88,7 @@ async function cargaEjemplo() {
     if (SERVER) { await backup(true); if (snapshot() !== lastBackup) return alert('No se ha podido guardar una copia de tu proyecto, así que no se ha cambiado nada. Guárdalo y vuelve a probar.'); }
   }
   leaveCardEdit(); INV ? exampleInv() : exampleProject(); P.abierto = idAbierto(); L.lastCard = null; G.sel = null; G.thumbCache.clear(); BD.cache.clear(); commit();
+  copiaHecha(); // el ejemplo sin tocar no hace falta descargarlo
   $('#pname').value = P.nombre; anchoNombre(); setTab(INV ? 'invest' : 'nodos'); pintaMarcos(); status('Proyecto de ejemplo abierto. Cambia lo que quieras: es solo tuyo');
 }
 

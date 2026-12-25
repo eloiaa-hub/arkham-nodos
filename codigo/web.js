@@ -123,8 +123,28 @@ async function webDescargar() {
   closeInPlace?.(true);
   const o = JSON.parse(JSON.stringify(paraArchivo(P))); o.library ||= {};
   for (const i of piezasUsadas().filter(i => i.propia)) { const k = Object.keys(ASSET_INFO).find(k => ASSET_INFO[k] === i); o.library[k] ||= { src: await readURL(await (await fetch(ASSETS[k])).blob()), w: i.w, h: i.h }; }
-  download(new Blob([JSON.stringify(o)], { type: 'application/json' }), (slug(P.nombre) || 'proyecto') + '.arkham.json'); status('Proyecto descargado');
+  download(new Blob([JSON.stringify(o)], { type: 'application/json' }), (slug(P.nombre) || 'proyecto') + '.arkham.json'); copiaHecha(); status('Proyecto descargado');
 }
+
+// ---------- recordatorio: el trabajo solo está en este navegador hasta que se descarga ----------
+// { huella: lo último descargado, desde: primer cambio sin descargar, luego: no avisar hasta }
+const COPIA = { get clave() { return 'arkham.copia' + (INV ? '.inv' : ''); }, espera: 30 * 60e3, pausa: 24 * 3600e3 };
+const copiaLee = () => { try { return JSON.parse(localStorage.getItem(COPIA.clave)) || {}; } catch (e) { return {}; } };
+const copiaPon = o => { try { localStorage.setItem(COPIA.clave, JSON.stringify(o)); } catch (e) {} };
+const copiaHuella = () => { const { view, abierto, exportes, ...o } = P; return huellaTxt(JSON.stringify(o)); };
+function copiaHecha() { if (!WEB) return; copiaPon({ huella: copiaHuella() }); $('#avisoCopia')?.remove(); }
+function miraCopia() {
+  if (!WEB || MAQ || document.hidden) return;
+  const c = copiaLee(), h = copiaHuella(), hay = P.nodes.some(n => CARD_TYPES[n.kind] && n.kind !== 'referencia');
+  if (!hay || c.huella === h) { if (c.desde) copiaPon({ huella: c.huella }); $('#avisoCopia')?.remove(); return; }
+  if (!c.desde) return copiaPon({ ...c, desde: Date.now() });
+  if (Date.now() - c.desde < COPIA.espera || Date.now() < (c.luego || 0) || $('#avisoCopia') || $('#modal').style.display === 'flex') return;
+  const d = document.createElement('div'); d.id = 'avisoCopia'; d.setAttribute('role', 'status');
+  d.innerHTML = '<div><b>Guarda una copia de tu trabajo</b><p>Tus últimos cambios solo están en este navegador. Si se borran sus datos, se pierden.</p></div><button class="primario" data-si>⇩ Descargar ahora</button><button data-no>Mañana</button>';
+  d.onclick = e => { if (e.target.dataset.si != null) webDescargar(); else if (e.target.dataset.no != null) { copiaPon({ ...copiaLee(), luego: Date.now() + COPIA.pausa }); d.remove(); } };
+  document.body.append(d);
+}
+setInterval(miraCopia, 60e3);
 
 // ---------- el ZIP para el exportador del PC (exportador.py): el paquete de impresión, los TIFF que usa y, si se pide, las láminas de Tabletop Simulator ----------
 const WEB_EXPORTADOR = WEB_REPO + '/releases/latest/download/Arkham-Exportador.exe';
