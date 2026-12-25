@@ -2573,5 +2573,9 @@ const INTERFAZ_EN = {
   "✔ Descargado:": "✔ Downloaded:",
   "En el móvil, abre": "On the phone, open",
   "Pulsa «Abrir un archivo» y elígelo. Se queda guardado en el móvil.": "Tap “Open a file” and choose it. It stays saved on the phone.",
-  "No se ha podido crear el archivo": "The file could not be created"
+  "No se ha podido crear el archivo": "The file could not be created",
+  "Carta anterior · ← (sin una capa elegida) o RePág": "Previous card · ← (with no layer selected) or PgUp",
+  "Carta siguiente · → (sin una capa elegida) o AvPág": "Next card · → (with no layer selected) or PgDn",
+  "Es la primera carta": "This is the first card",
+  "Es la última carta": "This is the last card"
 };

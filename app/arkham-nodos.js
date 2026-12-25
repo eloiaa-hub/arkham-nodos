@@ -2779,7 +2779,11 @@ const INTERFAZ_EN = {
   "✔ Descargado:": "✔ Downloaded:",
   "En el móvil, abre": "On the phone, open",
   "Pulsa «Abrir un archivo» y elígelo. Se queda guardado en el móvil.": "Tap “Open a file” and choose it. It stays saved on the phone.",
-  "No se ha podido crear el archivo": "The file could not be created"
+  "No se ha podido crear el archivo": "The file could not be created",
+  "Carta anterior · ← (sin una capa elegida) o RePág": "Previous card · ← (with no layer selected) or PgUp",
+  "Carta siguiente · → (sin una capa elegida) o AvPág": "Next card · → (with no layer selected) or PgDn",
+  "Es la primera carta": "This is the first card",
+  "Es la última carta": "This is the last card"
 };
 
 // Textos en inglés de las cartas: los de muestra de las plantillas, los que se escriben en una carta nueva, los del registro y los del proyecto de ejemplo.
@@ -4990,27 +4994,59 @@ function lctx() {
 const cardMode = () => typeof L.tplId === 'string' && L.tplId.startsWith('carta_');
 
 // Editor grande de una carta: copia la maquetación de su tipo a la carta (props.maq); lo que se cambie solo afecta a ella.
-// Al salir, si la copia no ha cambiado se quita y la carta sigue usando la de su tipo.
-function openCardEditor(id) {
+// Al salir, si la copia no ha cambiado se quita y la carta sigue usando la de su tipo. Mientras está abierta, esa copia sin cambios
+// tampoco se guarda (sinCopia, en main.js): si se guardara, la carta se quedaría con las medidas de hoy al cambiar la plantilla.
+const ponCopia = c => { c.props.maq = { faces: clone(facesBase(c)) }; };
+function openCardEditor(id, cara = 0) {
   const c = gnode(id); if (!isCard(c)) return;
   if (cardMode() && L.cardId !== id) leaveCardEdit();
-  if (!c.props.maq) c.props.maq = { faces: clone(facesBase(c)) };
+  if (!c.props.maq) ponCopia(c);
   syncReversoMaq(c); syncCarasMaq(c);
-  L.tplId = 'carta_' + id; L.cardId = id; L.lastCard = id; L.sel = null; L.face = 0; L.tab = 'datos';
+  L.tplId = 'carta_' + id; L.cardId = id; L.lastCard = id; L.sel = null; L.face = c.props.maq.faces[cara]?.nodes.length ? cara : 0; L.tab = 'datos';
   G.sel = id;
   setMode('layout');
 }
 function leaveCardEdit() {
   if (!cardMode()) return;
   const c = gnode(L.cardId);
-  if (c && c.props.maq && igualCapas(c.props.maq.faces, facesBase(c))) { delete c.props.maq; lastSnap = snapshot(); save(); }
+  if (c && c.props.maq && igualCapas(c.props.maq.faces, facesBase(c))) delete c.props.maq;
   L.tplId = null;
+}
+// Al abrir un proyecto: quita las copias sin cambios que dejaron guardadas las versiones anteriores a la 0.87
+function limpiaCopias() { P.nodes.forEach(c => { if (isCard(c) && c.props.maq && igualCapas(c.props.maq.faces, facesBase(c))) delete c.props.maq; }); }
+
+// v0.87 · Pasar de una carta a otra sin salir del editor: ◀ ▶, las flechas ← → (sin una capa elegida) o RePág y AvPág (siempre).
+// Abierta desde una pestaña, las cartas de esa pestaña; desde Nodos, Hoja, Revisar o el buscador, todas. En orden de numeración.
+function cartasVecinas() {
+  const c = cartaL(); if (!c) return null;
+  const todas = allCards(), aqui = !INV && BOARD_KINDS[TAB] ? new Set(cardsOfBoard()) : null, solo = !!aqui?.has(c);
+  const ls = solo ? todas.filter(x => aqui.has(x)) : todas;
+  return { ls, i: ls.indexOf(c), de: solo ? $(`#gtabs [data-tab="${TAB}"]`)?.textContent || '' : 'Todas las cartas' };
+}
+function renderVecinas() {
+  const v = cartasVecinas(); if (!v) return;
+  $('#lant').disabled = v.i <= 0; $('#lsig').disabled = v.i >= v.ls.length - 1;
+  $('#lnum').innerHTML = `<b>${v.i + 1} / ${v.ls.length}</b><small>${esc(v.de)}</small>`;
+}
+function pasaCarta(d) {
+  const v = cartasVecinas(), sig = v?.ls[v.i + d]; if (!v) return;
+  if (!sig) return status(d < 0 ? 'Es la primera carta' : 'Es la última carta');
+  closeInPlace(true); document.activeElement?.blur?.(); // lo que se estaba escribiendo se guarda en su carta
+  if (layoutKey.t) { clearTimeout(layoutKey.t); layoutKey.t = 0; commit(); }
+  openCardEditor(sig.id, sig.kind === cartaL().kind ? L.face : 0); // entre cartas del mismo tipo se sigue viendo la misma cara
+}
+// Devuelve true si la tecla era para cambiar de carta
+function teclaCarta(e) {
+  const d = { PageUp: -1, PageDown: 1, ...(isTyping() || lsel() ? {} : { ArrowLeft: -1, ArrowRight: 1 }) }[e.key];
+  if (!d || !cardMode() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
+  const r = $('#stage').getBoundingClientRect(); if (!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#stage')) return false; // hay una ventana encima
+  e.preventDefault(); pasaCarta(d); return true;
 }
 function cardLayoutAction(a) {
   const c = gnode(L.cardId); if (!c) return;
   if (a === 'tipo') {
     if (!confirm('¿Quitar todos los ajustes de capas de esta carta y dejarla como su plantilla? Sus textos y datos se mantienen.')) return;
-    c.props.maq = { faces: clone(facesBase(c)) };
+    ponCopia(c);
   }
   L.sel = null; G.thumbCache.clear(); invalidate(); commit(); renderLayout();
 }
@@ -5074,7 +5110,7 @@ function renderLayoutHead() {
   $('#ltitle').value = cm ? cardTitle(gnode(L.cardId)) : t.props.name; $('#ltitle').disabled = cm;
   $('#ltitleLbl').textContent = cm ? 'Carta (solo se cambia esta)' : 'Nombre de la plantilla';
   $('#vlayout').classList.toggle('modoCarta', cm); ponAncho();
-  markTabs();
+  markTabs(); renderVecinas();
   $('#faces').innerHTML = t.props.faces.map((f, i) => `<button data-face="${i}" class="${i === L.face ? 'on' : ''}">${esc(f.name)}${f.nodes.length ? '' : ' (vacía)'}</button>`).join('');
 }
 function renderLayout() { renderLayoutHead(); renderCardL(); renderLayers(); renderPanelL(); renderLibrary($('#library'), true); applyZoomL(); trasCommit(); }
@@ -5413,6 +5449,7 @@ function bindLayout() {
     if (!def.trasera) { const d = c ? c.props.data : def; d.trasera = d.trasera || 'encounter'; }
     commit(); renderLayout();
   };
+  $('#lant').onclick = () => pasaCarta(-1); $('#lsig').onclick = () => pasaCarta(1);
   $('#zin').onclick = () => { L.zoom = Math.min(2, L.zoom + 0.1); applyZoomL(); };
   $('#zout').onclick = () => { L.zoom = Math.max(0.2, L.zoom - 0.1); applyZoomL(); };
   $$('[data-add]').forEach(b => b.onclick = () => addLayer(b.dataset.add));
@@ -5499,7 +5536,7 @@ function editTextInPlace(n) {
   const live = () => { set(ta.value); invalidate(); renderCardL(); };
   ta.addEventListener('input', live);
   ta.addEventListener('keydown', e => {
-    e.stopPropagation();
+    e.stopPropagation(); if (teclaCarta(e)) return;
     if (e.key === 'Escape') { e.preventDefault(); set(antes === undefined ? orig : antes); invalidate(); closeInPlace(false); renderCardL(); }
     else if (e.key === 'Enter' && (!multi || e.ctrlKey || e.metaKey)) { e.preventDefault(); closeInPlace(true); }
   });
@@ -5517,9 +5554,10 @@ function layoutKey(e) {
   if (bloqueada()) { if (lsel() && /^(Arrow|Delete|Backspace)/.test(e.key)) avisaBloqueo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); dupLayer(); return; }
   const n = lsel(); if (!n) return;
+  if (e.key === 'Escape') return selectL(null); // sin capa elegida, ← → vuelven a cambiar de carta
   const st = e.shiftKey ? 10 : 1;
   const mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-  if (mv) { e.preventDefault(); n.x += mv[0]; n.y += mv[1]; renderCardL(); clearTimeout(layoutKey.t); layoutKey.t = setTimeout(() => { commit(); renderPanelL(); }, 400); }
+  if (mv) { e.preventDefault(); n.x += mv[0]; n.y += mv[1]; renderCardL(); clearTimeout(layoutKey.t); layoutKey.t = setTimeout(() => { layoutKey.t = 0; commit(); renderPanelL(); }, 400); }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delLayer(); }
 }
 
@@ -9768,10 +9806,10 @@ function conProyecto(p, fn) { const mio = P; P = p; invalidate(); try { return e
 function preparaProyecto(o) { // como al abrirlo
   if (!Array.isArray(o?.nodes) || !((o.version || 0) >= 5)) throw new Error('No es un proyecto de este programa, o es de una versión demasiado antigua.');
   if ((o.prog === 'investigadores') !== INV) throw new Error('Es un proyecto del otro programa.');
-  const mio = P; try { P = migrateProject(o); migrateV9(); P.library = P.library || {}; ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); return P; } finally { P = mio; invalidate(); }
+  const mio = P; try { P = migrateProject(o); migrateV9(); P.library = P.library || {}; ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); return P; } finally { P = mio; invalidate(); }
 }
 async function cmpLee(v) {
-  if (v === '*') return preparaProyecto(clone(P));
+  if (v === '*') return preparaProyecto(clone(sinCopia(P)));
   if (v.startsWith('f:')) return preparaProyecto(clone(CMP.arch[v]));
   const r = await fetch((v[0] === 'c' ? 'proyectos/copias/' : 'proyectos/') + encodeURIComponent(v.slice(2)), { cache: 'no-store' }); if (!r.ok) throw new Error('No se puede leer ese archivo.');
   return preparaProyecto(await r.json());
@@ -10708,7 +10746,7 @@ function plantillasProyecto() {
   const orden = { cambio: 0, propia: 1, sola: 2, ok: 3 }; ids.sort((a, b) => orden[estadoPl(a)] - orden[estadoPl(b)]);
   const plural = (n, t) => `${n} ${t}${n === 1 ? '' : 's'}`;
   const fila = id => {
-    const e = estadoPl(id), t = P.tipos[id], cs = cartasDePl(id), propias = cs.filter(c => c.props.maq).length, usan = cs.length - propias;
+    const e = estadoPl(id), t = P.tipos[id], cs = cartasDePl(id), propias = cs.filter(conAjustes).length, usan = cs.length - propias;
     const cuenta = cs.length ? `${plural(cs.length, 'carta')}${propias ? ` (${propias} con ajustes propios, que no cambia${propias === 1 ? '' : 'n'})` : ''}` : 'sin cartas';
     if (e === 'ok' || e === 'sola') return `<li class="plok"><b>${esc(t.props.name)}</b> <span class="suave">${cuenta} · ${e === 'ok' ? '✓ al día' : 'solo está en este proyecto'}</span></li>`;
     const c = cs.find(x => !x.props.maq && x.kind !== 'especial'), porMaq = t.origen && t.origen.rev === revPl(t.props);
@@ -10722,7 +10760,7 @@ function plantillasProyecto() {
   m.querySelector('.mbox').classList.add('plancha'); ajusta(m);
   const marcas = () => [...m.querySelectorAll('[data-marca]')], elegidas = () => marcas().filter(x => x.checked).map(x => x.dataset.marca);
   const cuentaMarcas = () => { // cartas que cambian de verdad: sin las de ajustes propios y sin contar dos veces la misma
-    const b = m.querySelector('[data-todas]'); if (!b) return; const s = elegidas(), n = new Set(s.flatMap(id => cartasDePl(id).filter(c => !c.props.maq))).size;
+    const b = m.querySelector('[data-todas]'); if (!b) return; const s = elegidas(), n = new Set(s.flatMap(id => cartasDePl(id).filter(c => !conAjustes(c)))).size;
     b.disabled = !s.length; b.textContent = s.length ? `Actualizar ${plural(s.length, 'plantilla')} (cambia ${plural(n, 'carta')})` : 'Ninguna plantilla marcada';
   };
   cuentaMarcas(); m.querySelector('.mbody').onchange = cuentaMarcas;
@@ -10730,17 +10768,22 @@ function plantillasProyecto() {
     const bt = e.target.closest('button');
     if (bt?.dataset.marcar != null) { marcas().forEach(x => { x.checked = !!bt.dataset.marcar; }); return cuentaMarcas(); }
     if (bt?.dataset.todas != null) {
-      const s = elegidas(); s.forEach(id => { P.tipos[id] = buildTipo(id); }); trasCambioPl();
+      const s = elegidas(); alDiaPl(s); trasCambioPl();
       if (pendientesPl().length) plantillasProyecto(); else m.style.display = 'none';
       return status(s.length === 1 ? 'Actualizada 1 plantilla. Se puede deshacer con Ctrl+Z' : `Actualizadas ${s.length} plantillas. Se puede deshacer con Ctrl+Z`);
     }
     const b = e.target.closest('button'), id = b?.closest('[data-id]')?.dataset.id; if (!id) return;
-    if (b.dataset.act != null) { P.tipos[id] = buildTipo(id); status(`Plantilla «${nombrePl(id)}» actualizada en este proyecto`); }
+    if (b.dataset.act != null) { alDiaPl([id]); status(`Plantilla «${nombrePl(id)}» actualizada en este proyecto`); }
     else if (b.dataset.man != null) P.tipos[id].visto = LIB[id].rev;
     else if (b.dataset.mia != null) { if (!await guardarComoMia(id)) return; }
     trasCambioPl(); if (pendientesPl().length) plantillasProyecto(); else m.style.display = 'none';
   };
 }
+// Pone en el proyecto las plantillas de la biblioteca. La carta abierta en el editor, si no tenía ajustes propios, también cambia
+function alDiaPl(ids) {
+  const c = cartaL(), libre = c && !cartaCambiada(); ids.forEach(id => { P.tipos[id] = buildTipo(id); }); if (libre) ponCopia(c);
+}
+const conAjustes = c => !!c.props.maq && (c !== cartaL() || cartaCambiada()); // la copia de la carta abierta no cuenta si está igual
 function trasCambioPl() { G.thumbCache.clear(); BD.cache.clear(); invalidate(); commit(); refresh(); pintaAvisoPl(); }
 // La versión de este proyecto pasa a ser una plantilla mía; las mismas cartas la siguen usando, así que no cambia ninguna
 async function guardarComoMia(id) {
@@ -11156,7 +11199,12 @@ let MODE = 'graph';
 let history = [], future = [], lastSnap = '';
 
 // ---------- persistencia / historial ----------
-const snapshot = () => JSON.stringify(P);
+// El proyecto sin la copia de capas de la carta que está abierta en el editor, si sigue igual que su plantilla (openCardEditor)
+function sinCopia(p) {
+  const c = p === P && cartaL(); if (!c?.props.maq || cartaCambiada()) return p;
+  const { maq, ...props } = c.props; return { ...p, nodes: p.nodes.map(n => n === c ? { ...n, props } : n) };
+}
+const snapshot = () => JSON.stringify(sinCopia(P));
 function commit() {
   if (MAQ && bloqueada() && snapshot() !== lastSnap) { restore(lastSnap); return avisaBloqueo(); } // último seguro: una oficial con candado no cambia
   history.push(lastSnap); if (history.length > 80) history.shift(); future = []; if (!MAQ) P.abierto ||= idAbierto(); lastSnap = snapshot(); save(); trasCommit();
@@ -11165,6 +11213,7 @@ function undo() { if (!history.length) return; future.push(snapshot()); restore(
 function redo() { if (!future.length) return; history.push(snapshot()); restore(future.pop()); }
 function restore(s) { // Deshacer no olvida lo que ya se exportó
   const { abierto, exportes } = P; P = JSON.parse(s); if (P.abierto === abierto && exportes) P.exportes = exportes;
+  const c = cartaL(); if (c && !c.props.maq) ponCopia(c); // con una carta abierta se sigue en ella
   lastSnap = snapshot(); invalidate(); save(); refresh(); }
 let saveT;
 function save() {
@@ -11184,10 +11233,10 @@ const deArchivo = () => ABIERTOS[P.abierto];
 function ponArchivo(archivo, fecha) { ABIERTOS = Object.fromEntries(Object.entries(ABIERTOS).slice(-20)); ABIERTOS[P.abierto ||= idAbierto()] = { archivo, fecha }; save(); }
 const infoProyecto = async q => { try { const r = await (await fetch('api/proyecto-info?' + new URLSearchParams(q), { cache: 'no-store' })).json(); return r.ok && r.fecha ? r : null; } catch (e) { return null; } };
 const leeProyecto = async a => (await fetch('proyectos/' + encodeURIComponent(a), { cache: 'no-store' })).json();
-const paraArchivo = p => { const { abierto, ...o } = p; return o; };
+const paraArchivo = p => { const { abierto, ...o } = sinCopia(p); return o; };
 function igualQueVeo(o) { // o recién leído del archivo: se completa como al abrirlo y se compara (sin contar el zoom)
   const t = p => JSON.stringify({ ...paraArchivo(p), view: 0 }), mio = P, veo = t(P); if (t(o) === veo) return true;
-  try { P = migrateProject(o); migrateV9(); ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); P.library = P.library || {}; return t(P) === veo; } catch (e) { return false; } finally { P = mio; invalidate(); }
+  try { P = migrateProject(o); migrateV9(); ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); P.library = P.library || {}; return t(P) === veo; } catch (e) { return false; } finally { P = mio; invalidate(); }
 }
 const fechaTxt = f => new Date(f).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
 let MIRANDO = false, MIRADO = 0;
@@ -11478,7 +11527,7 @@ async function printPackage(sel, op = {}) {
   manifest.vectores = [...previews].filter(esVector); // los SVG no tienen resolución
   manifest.warnings = warnings;
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 1) });
-  files.push({ name: 'proyecto.arkham.json', data: JSON.stringify(P) });
+  files.push({ name: 'proyecto.arkham.json', data: snapshot() });
   files.push({ name: 'LEEME.txt', data: `Paquete de impresión (${cards.length} cartas, ${dpi} ppp).\r\nPara generar los TIFF/PDF CMYK:\r\n  python exportar_cmyk.py paquete-impresion.zip --tiff "CARPETA_DE_TUS_TIFF" --salida "CARPETA_SALIDA" --pdf\r\nCada Imagen se busca en la carpeta de TIFF por su nombre: ${[...previews].join(', ')}\r\n` });
   status(`Paquete listo: ${cards.length} cartas${warnings.length ? ' · ' + warnings.length + ' avisos' : ''}`);
   return makeZip(files);
@@ -11557,7 +11606,7 @@ function noGuardado(que, error) {
 function loadProjectObj(o, de) { // de = { archivo, fecha } si sale de proyectos/
   if ((o.cards && !o.nodes) || (o.nodes || []).some(n => ['plantilla', 'carta', 'grupo', 'datos', 'imagen'].includes(n.kind))) return alert('Este proyecto es de una versión anterior (nodos genéricos) y no se puede abrir en esta.');
   if (deOtroPrograma(o)) return;
-  leaveCardEdit(); L.lastCard = null; P = migrateProject(o); P.abierto = idAbierto(); if (de) ABIERTOS[P.abierto] = de; P.library = P.library || {}; P.view = P.view || { x: 40, y: 40, z: 0.8 }; ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); G.sel = null; G.thumbCache.clear(); invalidate(); commit(); setMode('graph'); lastBackup = snapshot(); AVISO_OCULTO = ''; revisarPlantillas();
+  leaveCardEdit(); L.lastCard = null; P = migrateProject(o); P.abierto = idAbierto(); if (de) ABIERTOS[P.abierto] = de; P.library = P.library || {}; P.view = P.view || { x: 40, y: 40, z: 0.8 }; ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); G.sel = null; G.thumbCache.clear(); invalidate(); commit(); setMode('graph'); lastBackup = snapshot(); AVISO_OCULTO = ''; revisarPlantillas();
 }
 async function openProject() {
   const fromFile = () => pickFiles('.json', false, async ([f]) => loadProjectObj(JSON.parse(await f.text())));
@@ -11620,6 +11669,7 @@ function bindMain() {
     P.view = { x: -x0 * z + 10, y: -y0 * z + 52, z }; applyView(); drawLinks(); save();
   };
   window.addEventListener('keydown', e => {
+    if (MODE === 'layout' && teclaCarta(e)) return;
     if (isTyping()) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
@@ -11639,7 +11689,7 @@ async function init() {
   let ultima = null;
   if (APP_MODE && SERVER && !saved?.nodes) try { const u = await (await fetch('api/ultima-copia' + (INV ? '?investigadores=1' : ''), { cache: 'no-store' })).json(); if (u.ok) { const o = await (await fetch(u.archivo.split('/').map(encodeURIComponent).join('/'), { cache: 'no-store' })).json(); if (o?.nodes && o.version >= 5) { P = migrateProject(o); ultima = u.nombre; } } } catch (e) {}
   migrateV9();
-  ensureTipos(); board('mapa'); board('historia'); ensureGroups(true);
+  ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true);
   P.library = P.library || {}; P.abierto ||= idAbierto();
   lastSnap = snapshot();
   setMode('graph');

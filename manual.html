@@ -37,7 +37,7 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 <div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="primera-carta.html">Tu primera carta</a><a href="que-es.html">Cómo funciona</a><a href="guia-simbolos.html">Guía de símbolos</a><a class="otro" href="manual-en.html" lang="en" hreflang="en" onclick="try{localStorage.setItem('arkham.idioma','en')}catch(e){}">English</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
-  <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.86)</p>
+  <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.87)</p>
 </header>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">Programa no oficial hecho por fans. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. Arkham Horror: El juego de cartas es una marca de Fantasy Flight Games.</p>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>En la página web</b> no hay que instalar nada: los proyectos, las piezas y las plantillas se guardan en tu navegador, y «⇩ Descargar» baja el proyecto en un archivo. «⇩ Exportar CMYK» y «🎲 TTS» descargan un ZIP; ábrelo con el <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exportador</a> para sacar los TIFF y PDF en CMYK, medir la tinta o pasar el escenario a Tabletop Simulator. Lo que este manual cuenta de carpetas, TIFF y copia completa es de la versión descargable.</p>
@@ -240,6 +240,7 @@ Cada desplegable muestra primero las piezas de su carpeta y después «Otras pie
 <h2 id="maquetacion">5. Maquetación (capas)</h2>
 <div class="note"><b>Plantilla o carta.</b> Las <b>plantillas</b> (el diseño de cada tipo de carta) se cambian solo en el <a href="#programas">Maquetador de cartas</a>. En el Creador, el editor de una carta (<b>✎</b> o doble clic) mueve las capas de <b>esa carta sola</b>: sirve para ajustar un texto que se descuadra. Las capas que has cambiado llevan un punto naranja en la lista.
 <br><b>↺ Resetear a la plantilla</b> (en la cinta) quita todos los ajustes de la carta; <b>↺ Resetear esta capa a la plantilla</b> (con la capa elegida) quita solo el de esa capa. Los textos y datos no se tocan, y se puede deshacer con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</div>
+<div class="note"><b>Pasar de una carta a otra</b> (v0.87). Con una carta abierta, <b>◀ ▶</b> (arriba, junto al número) abren la anterior y la siguiente. También con las teclas <kbd>←</kbd> <kbd>→</kbd> si no hay una capa elegida (<kbd>Esc</kbd> la suelta), y con <kbd>RePág</kbd> <kbd>AvPág</kbd> siempre, incluso mientras escribes. Si la has abierto desde una pestaña, recorre las cartas de esa pestaña; desde Nodos, Hoja, Revisar o el buscador, todas. Van en orden de numeración.</div>
 <p>El editor de capas es igual en los dos programas. En los datos de la derecha solo está desplegada la cara que estás viendo; al pulsar <b>Anverso</b> o <b>Reverso</b> se despliega una y se pliega la otra. Arriba de la lista = delante en la carta.</p>
 <ul>
   <li><b>Capas</b>: Texto, Imagen, Forma, Icono. Arrástralas en la carta; el cuadrado amarillo cambia el tamaño (<kbd>Mayús</kbd> mantiene la proporción). Flechas: mover 1 px (<kbd>Mayús</kbd> 10 px).</li>

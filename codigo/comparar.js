@@ -6,10 +6,10 @@ function conProyecto(p, fn) { const mio = P; P = p; invalidate(); try { return e
 function preparaProyecto(o) { // como al abrirlo
   if (!Array.isArray(o?.nodes) || !((o.version || 0) >= 5)) throw new Error('No es un proyecto de este programa, o es de una versión demasiado antigua.');
   if ((o.prog === 'investigadores') !== INV) throw new Error('Es un proyecto del otro programa.');
-  const mio = P; try { P = migrateProject(o); migrateV9(); P.library = P.library || {}; ensureTipos(); board('mapa'); board('historia'); ensureGroups(true); return P; } finally { P = mio; invalidate(); }
+  const mio = P; try { P = migrateProject(o); migrateV9(); P.library = P.library || {}; ensureTipos(); limpiaCopias(); board('mapa'); board('historia'); ensureGroups(true); return P; } finally { P = mio; invalidate(); }
 }
 async function cmpLee(v) {
-  if (v === '*') return preparaProyecto(clone(P));
+  if (v === '*') return preparaProyecto(clone(sinCopia(P)));
   if (v.startsWith('f:')) return preparaProyecto(clone(CMP.arch[v]));
   const r = await fetch((v[0] === 'c' ? 'proyectos/copias/' : 'proyectos/') + encodeURIComponent(v.slice(2)), { cache: 'no-store' }); if (!r.ok) throw new Error('No se puede leer ese archivo.');
   return preparaProyecto(await r.json());

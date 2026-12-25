@@ -37,7 +37,7 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 <div class="tope"><a class="casa" href="index-en.html">⬡ Back to home</a><a href="primera-carta-en.html">Your first card</a><a href="que-es-en.html">How it works</a><a href="guia-simbolos-en.html">Symbol guide</a><a class="otro" href="manual.html" lang="es" hreflang="es" onclick="try{localStorage.setItem('arkham.idioma','es')}catch(e){}">Español</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
-  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.86)</p>
+  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.87)</p>
 </header>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">An unofficial program made by fans. It is not affiliated with or endorsed by Fantasy Flight Games. Arkham Horror: The Card Game is a trademark of Fantasy Flight Games.</p>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>On the website</b> there is nothing to install: projects, assets and templates are saved in your browser, and “⇩ Download” saves the project to a file. “⇩ Export CMYK” and “🎲 TTS” download a ZIP; open it with the <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exporter</a> to get the CMYK TIFFs and PDFs, measure the ink or take the scenario to Tabletop Simulator. What this manual says about folders, TIFFs and full backups applies to the downloadable version.</p>
@@ -242,6 +242,7 @@ Each list shows the assets in its folder first and then the other assets. An ass
 <h2 id="maquetacion">5. Layout (layers)</h2>
 <div class="note"><b>Template or card.</b> The <b>templates</b> (the design of each card type) are changed only in the <a href="#programas">Card designer</a>. In the Scenario creator, a card's editor (<b>✎</b> or double click) moves the layers of <b>that card alone</b>: use it to adjust a text that doesn't sit right. Layers you have changed have an orange dot in the list.
 <br><b>↺ Reset to template</b> (on the ribbon) removes all the card's adjustments; <b>↺ Reset this layer to the template</b> (with the layer selected) removes only that layer's. The texts and data are not touched, and it can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</div>
+<div class="note"><b>Going from one card to the next</b> (v0.87). With a card open, <b>◀ ▶</b> (at the top, next to the number) open the previous and the next one. So do the <kbd>←</kbd> <kbd>→</kbd> keys if no layer is selected (<kbd>Esc</kbd> deselects it), and <kbd>PgUp</kbd> <kbd>PgDn</kbd> always, even while you type. If you opened it from a tab, it goes through the cards in that tab; from Nodes, Sheet, Check or the search box, through all of them. They follow the numbering order.</div>
 <p>The layer editor is the same in both programs. In the data on the right, only the side you are viewing is unfolded; clicking <b>Front</b> or <b>Back</b> unfolds one and folds the other. Top of the list = in front on the card.</p>
 <ul>
   <li><b>Layers</b>: Text, Image, Shape, Icon. Drag them on the card; the yellow square changes the size (<kbd>Shift</kbd> keeps the proportions). Arrow keys: move 1 px (<kbd>Shift</kbd> 10 px).</li>
