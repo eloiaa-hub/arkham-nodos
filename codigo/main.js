@@ -337,6 +337,14 @@ function modal(title, html) {
   return m;
 }
 
+// ---------- pantalla de carga: tapa el programa hasta que está listo ----------
+function pintaCarga(n, de) {
+  const c = $('#carga'); if (!c) return; const v = de ? Math.round(n / de * 100) : 0;
+  c.querySelector('i').style.width = v + '%'; c.querySelector('.cb').setAttribute('aria-valuenow', v); $('#cargaTxt').textContent = `Marcos e imágenes: ${n} de ${de}`;
+  let ya = false; try { ya = localStorage.getItem('arkham.cargado'); } catch (e) {}
+  if (WEB && !ya) $('#cargaNota').textContent = 'La primera vez se descargan unos 20 MB. Las siguientes, abre mucho antes.';
+}
+function finCarga() { if (!$('#carga')) return; $('#carga').remove(); if (WEB) try { localStorage.setItem('arkham.cargado', '1'); } catch (e) {} }
 // ---------- recursos de las carpetas (servidor local) ----------
 async function loadResources() {
   let R;
@@ -351,10 +359,10 @@ async function loadResources() {
   // si una pieza está repetida (suelta y en una subcarpeta), gana la de la subcarpeta
   const enSub = new Set(R.piezas.filter(p => p.carpeta).map(p => p.nombre));
   const list = R.piezas.filter(p => p.carpeta || !enSub.has(p.nombre)); let i = 0; const antes = Object.values(ASSETS); ASSETS = {}; ASSET_INFO = {}; INCRUSTADAS.clear(); TINTAS.clear();
+  let hechas = 0; pintaCarga(0, list.length);
   const work = async () => {
     while (i < list.length) {
       const p = list[i++];
-      status(`Cargando piezas… ${i}/${list.length}`);
       try {
         const r = await fetch(p.previa);
         const u = URL.createObjectURL(await r.blob());
@@ -362,6 +370,7 @@ async function loadResources() {
         if (/\.svg$/i.test(p.archivo || '')) medirTinta(u, im);
         ASSETS[p.nombre] = u; ASSET_INFO[p.nombre] = { w: im.naturalWidth, h: im.naturalHeight, archivo: p.archivo, carpeta: p.carpeta || '', firma: p.firma || '', ...(p.propia ? { propia: true } : {}) };
       } catch (e) { console.warn('pieza', p, e); }
+      pintaCarga(++hechas, list.length); status(`Cargando piezas… ${hechas}/${list.length}`);
     }
   };
   await Promise.all([work(), work(), work(), work()]);
@@ -486,11 +495,12 @@ async function init() {
   else miraArchivo();
   revisarPlantillas();
   if (APP_MODE && SERVER) latido();
+  finCarga();
   if (/[?&]ejemplo\b/.test(location.search)) { window.history.replaceState(null, '', location.pathname); await cargaEjemplo(); } // enlace «Abrir con el ejemplo»
 }
 function latido() { const vivo = () => fetch('api/vivo', { cache: 'no-store' }).catch(() => {}); vivo(); setInterval(vivo, 20000); }
 const APP_MODE = /[?&]app=1/.test(location.search);
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => init().finally(finCarga));
 
 
 // =====================================================================
