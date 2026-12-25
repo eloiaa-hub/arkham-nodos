@@ -47,6 +47,8 @@ const EJ_GUIA = [
   'Tobias Crane enciende el faro y las aves levantan el vuelo a la vez. Cada investigador obtiene 2 de experiencia.',
   'Por la mañana la plaza está cubierta de plumas y no queda nadie que las barra. Cada investigador sufre 1 trauma mental.',
 ];
+// Va el último, en la guía A4 y en la de tamaño carta: la norma de FFG para creaciones de fans pide decir en qué juego se basa y llevar su aviso
+const EJ_AVISO = '# Aviso legal\nEscenario no oficial hecho por fans, sin ánimo de lucro. Basado en *Arkham Horror: El juego de cartas*, ® y © 2026 Fantasy Flight Games. Arkham Horror es una marca registrada de Fantasy Flight Games, que no ha producido, patrocinado ni aprobado este escenario.';
 const ejDatos = (d, extra) => { const o = { ilustrador: 'Z-Image-Turbo (IA)', ...d, ...extra }; delete o.suya; return o; };
 
 // El ejemplo va en los dos idiomas: las traducciones están en EJEMPLO_EN (muestras-en.js). El nombre del proyecto y el de la colección, en el del programa
@@ -75,8 +77,8 @@ function exampleProject() {
   board('historia').edges.push({ id: uid(), from: planes[0].id, to: planes[1].id });
   const m = board('mapa'); m.pos[lugares.iglesia.id] = { x: 300, y: 40 }; m.pos[lugares.meson.id] = { x: 60, y: 480 }; m.pos[lugares.muelle.id] = { x: 540, y: 480 };
   for (const [kind, , a, con] of EJ_ESCENARIO) if (kind === 'lugar') con.forEach(b => m.edges.push({ id: uid(), from: lugares[a].id, to: lugares[b].id, both: true }));
-  P.guia = null; const G = guia(); G.titulo = 'La luz de Gannet Point';
-  G.secciones.forEach((s, i) => { s.texto = EJ_GUIA[i]; });
+  P.guia = null; const G = guia(); G.titulo = 'La luz de Gannet Point'; G.cuerpo = 10;
+  G.secciones.forEach((s, i) => { s.texto = EJ_GUIA[i]; }); G.secciones.push(Object.assign(guiaSec('texto', { texto: EJ_AVISO }), { nuevaC: false }));
   P.view = { x: 25, y: 60 - Math.min(...P.nodes.map(n => n.y)) * 0.7, z: 0.7 };
   ensureSimbolos(); invalidate();
 }

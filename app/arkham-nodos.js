@@ -2805,6 +2805,7 @@ const EJEMPLO_EN = {
   'Las luces del pueblo se apagan una a una. Lee la **Resolución 2**.': 'The lights of the town go out one by one. Read **Resolution 2**.', 'Tobias Crane enciende el faro y las aves levantan el vuelo a la vez. Cada investigador obtiene 2 de experiencia.': 'Tobias Crane lights the lamp and all the birds take flight at once. Each investigator earns 2 experience.', 'Por la mañana la plaza está cubierta de plumas y no queda nadie que las barra. Cada investigador sufre 1 trauma mental.': 'In the morning the square is covered in feathers and there is nobody left to sweep them. Each investigator suffers 1 mental trauma.',
   'El extraño caso del farero de Gannet Point': 'The Strange Case of the Keeper of Gannet Point',
   '**Revelación** – Haz una prueba de [voluntad] (4). Por cada punto por el que falles, elige entre recibir 1 de daño, recibir 1 de horror o descartar 1 carta de tu mano.\n[accion] [accion]: Haz una prueba de [intelecto] (3) o de [combate] (3). Si la superas, descarta esta carta y obtienes 1 pista de tu lugar.\n**Obligado** – Al final de la ronda: si hay algún enemigo *Élite* en un lugar conectado, coloca 1 de perdición en el Plan actual.': REVELACION_EN + 'Test [voluntad] (4). For each point you fail by, choose to take 1 damage, take 1 horror, or discard 1 card from your hand.\n[accion] [accion]: Test [intelecto] (3) or [combate] (3). If you succeed, discard this card and discover 1 clue at your location.\n**Forced** – At the end of the round: If there is an *Elite* enemy at a connecting location, place 1 doom on the current agenda.',
+  '# Aviso legal\nEscenario no oficial hecho por fans, sin ánimo de lucro. Basado en *Arkham Horror: El juego de cartas*, ® y © 2026 Fantasy Flight Games. Arkham Horror es una marca registrada de Fantasy Flight Games, que no ha producido, patrocinado ni aprobado este escenario.': '# Legal Notice\nUnofficial, non-profit scenario made by fans. Based on *Arkham Horror: The Card Game*, ® and © 2026 Fantasy Flight Games. Arkham Horror is a registered trademark of Fantasy Flight Games, which has not produced, sponsored or endorsed this scenario.',
 };
 Object.assign(MUESTRA_EN, PERSONAL.ingles);
 
@@ -8855,6 +8856,8 @@ const EJ_GUIA = [
   'Tobias Crane enciende el faro y las aves levantan el vuelo a la vez. Cada investigador obtiene 2 de experiencia.',
   'Por la mañana la plaza está cubierta de plumas y no queda nadie que las barra. Cada investigador sufre 1 trauma mental.',
 ];
+// Va el último, en la guía A4 y en la de tamaño carta: la norma de FFG para creaciones de fans pide decir en qué juego se basa y llevar su aviso
+const EJ_AVISO = '# Aviso legal\nEscenario no oficial hecho por fans, sin ánimo de lucro. Basado en *Arkham Horror: El juego de cartas*, ® y © 2026 Fantasy Flight Games. Arkham Horror es una marca registrada de Fantasy Flight Games, que no ha producido, patrocinado ni aprobado este escenario.';
 const ejDatos = (d, extra) => { const o = { ilustrador: 'Z-Image-Turbo (IA)', ...d, ...extra }; delete o.suya; return o; };
 
 // El ejemplo va en los dos idiomas: las traducciones están en EJEMPLO_EN (muestras-en.js). El nombre del proyecto y el de la colección, en el del programa
@@ -8883,8 +8886,8 @@ function exampleProject() {
   board('historia').edges.push({ id: uid(), from: planes[0].id, to: planes[1].id });
   const m = board('mapa'); m.pos[lugares.iglesia.id] = { x: 300, y: 40 }; m.pos[lugares.meson.id] = { x: 60, y: 480 }; m.pos[lugares.muelle.id] = { x: 540, y: 480 };
   for (const [kind, , a, con] of EJ_ESCENARIO) if (kind === 'lugar') con.forEach(b => m.edges.push({ id: uid(), from: lugares[a].id, to: lugares[b].id, both: true }));
-  P.guia = null; const G = guia(); G.titulo = 'La luz de Gannet Point';
-  G.secciones.forEach((s, i) => { s.texto = EJ_GUIA[i]; });
+  P.guia = null; const G = guia(); G.titulo = 'La luz de Gannet Point'; G.cuerpo = 10;
+  G.secciones.forEach((s, i) => { s.texto = EJ_GUIA[i]; }); G.secciones.push(Object.assign(guiaSec('texto', { texto: EJ_AVISO }), { nuevaC: false }));
   P.view = { x: 25, y: 60 - Math.min(...P.nodes.map(n => n.y)) * 0.7, z: 0.7 };
   ensureSimbolos(); invalidate();
 }
