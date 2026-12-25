@@ -145,7 +145,7 @@ function fillText(str, data) {
   }).filter(l => l !== null).join('\n');
 }
 // v0.48 el bolo es un trazo dentro del texto: como máscara CSS, Firefox lo guardaba en el PDF como una imagen de 10 × 6 píxeles
-const BOLO = `<svg class="bolo" viewBox="0 0 860 547" preserveAspectRatio="xMidYMid meet"><path d="M430 30 673 273 430 516 187 273Z"/></svg>`;
+const BOLO = PERSONAL.bolo || `<svg class="bolo" viewBox="0 0 860 547" preserveAspectRatio="xMidYMid meet"><path d="M430 30 673 273 430 516 187 273Z"/></svg>`;
 function richText(str) {
   return str.split('\n').map(l => {
     if (l.startsWith('[centro]')) return `<p class="centro">${inline(l.slice(8).trim()) || '&#160;'}</p>`; // párrafo centrado

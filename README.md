@@ -27,6 +27,10 @@ Solo hace falta para la versión descargable.
 
 El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu ordenador: no envía nada a internet. El resto está en `manual.html`, y cómo se escribe cada icono en el texto, en `guia-simbolos.html`.
 
+### Actualizar
+
+`Actualizar` (`.bat`, `.command` o `.sh`) trae de GitHub la última versión del código, después de preguntar, y guarda antes en `Z-OLD/` los archivos que sustituye. No toca tus proyectos, piezas, plantillas, fuentes ni la carpeta `personal/`, así que los marcos y las plantillas nuevos hay que descargarlos con el ZIP.
+
 ## Qué trae y qué no
 
 - **Trae** marcos y reversos de dibujo propio para todos los tipos de carta, los símbolos del juego en los textos y en los marcos, ilustraciones de ejemplo y fuentes libres.
@@ -41,6 +45,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `plantillas/oficiales/` | Las plantillas que trae el programa |
 | `fuentes/` | Tipografías y sus licencias |
 | `codigo/` | El código de la interfaz. Si lo cambias, ejecuta `python herramientas/construir.py` |
+| `personal/` | No viene: la creas tú si quieres tus propios textos de muestra o tu bolo. Nunca se sube a GitHub. Cómo se usa: `codigo/personal.js` |
 | `app/` y los tres `.html` | Lo que hace `construir.py`. No lo edites a mano |
 | `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |

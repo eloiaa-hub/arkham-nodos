@@ -27,7 +27,7 @@ GUIA_EN['guía de campaña'] = 'Campaign Guide';
 // «# » = título pequeño · «> » = narración · «-- » = viñeta; negrita, cursiva e iconos como en las cartas
 // «| a | b |» en líneas seguidas = tabla; la primera línea es la cabecera
 // v0.54: el bolo de las guías (de Eloi); el rombo de las cartas queda para el segundo nivel, «  -- » con espacios delante
-const BOLO_GUIA = `<svg class="bolo bolog" viewBox="0 0 28 28"><path d="M14 2 26 14 14 26 2 14Z"/></svg>`;
+const BOLO_GUIA = PERSONAL.boloGuia || `<svg class="bolo bolog" viewBox="0 0 28 28"><path d="M14 2 26 14 14 26 2 14Z"/></svg>`;
 const guiaLinea = l => /^\s+-- /.test(l) ? richText(l.trim()).replace('class="bullet"', 'class="bullet nivel2"') : l.startsWith('-- ') ? richText(l).replace(BOLO, BOLO_GUIA) : richText(l);
 const guiaTexto = t => guiaTablas(String(t || '').split('\n').filter(l => l.trim())).map(l => Array.isArray(l) ? `<table class="gtab">${l.map((f, i) => `<tr>${f.map(c => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('')}</tr>`).join('')}</table>` : /^#+\s/.test(l) ? `<h3>${inline(l.replace(/^#+\s*/, ''))}</h3>` : guiaLinea(l)).join('');
 // v0.43 · Salto de página delante de un título: s.nueva = true (título del apartado) o una línea «---» en el texto (títulos pequeños «# »)

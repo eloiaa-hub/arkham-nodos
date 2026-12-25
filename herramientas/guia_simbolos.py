@@ -43,7 +43,7 @@ def main():
     carta['faces'][0]['nodes'] = [n for n in carta['faces'][0]['nodes'] if n['name'] not in ('Imagen de fondo', 'Autor', 'Icono de escenario')]
     css = lee('codigo/app.css')
     plantillas = lee('codigo/templates.js')  # hasta PT, e INK2: GLYPHS y lo que core.js necesita para arrancar
-    codigo = '\n'.join([plantillas[:plantillas.index('\n', plantillas.index('\nconst PT = ') + 1)], trozo('templates.js', 'const INK2 =', '\n'), lee('codigo/core.js'), trozo('model.js', 'const HAB_COLOR', '\n'),
+    codigo = '\n'.join([plantillas[:plantillas.index('\n', plantillas.index('\nconst PT = ') + 1)], trozo('templates.js', 'const INK2 =', '\n'), lee('codigo/personal.js'), lee('codigo/core.js'), trozo('model.js', 'const HAB_COLOR', '\n'),
                         trozo('model.js', 'const HAB_TRAZO = {', '\n};'), trozo('model.js', 'function habSVG', '\n}'),
                         f'ASSETS={json.dumps({n: piezas[n] for n in ICONOS}, ensure_ascii=False)};'])
     datos = f"const CARTA={json.dumps(carta, ensure_ascii=False)};\nconst SIMBOLOS_TY={json.dumps(simbolos)};\nconst referencias=()=>[],cardTitle=()=>'';"

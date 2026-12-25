@@ -873,3 +873,5 @@ const EJEMPLOS = {
   debilidad_habilidad: { ilustracion: 'Defecto altura IA' },
   personaje: { ilustracion: 'Retrato cartografa IA', ilustracion_b: 'Retrato cartografa IA' },
 };
+Object.assign(EJEMPLOS, PERSONAL.ilustraciones);
+for (const [k, d] of Object.entries(PERSONAL.muestras || {})) if (TEMPLATES[k]) Object.assign(TEMPLATES[k].data, d);

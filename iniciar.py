@@ -33,6 +33,7 @@ if sys.stdout is None or sys.stderr is None:
     sys.stdout = sys.stdout or _log
     sys.stderr = sys.stderr or _log
 VIVO = {'t': 0.0}  # último aviso de la ventana del programa (modo aplicación)
+PAGINAS_WEB = {'/index.html', '/index-en.html', '/que-es.html', '/que-es-en.html'}
 IMG_EXT = {'.tif', '.tiff', '.png', '.jpg', '.jpeg', '.svg', '.webp'}
 FONT_EXT = {'.ttf', '.otf', '.woff', '.woff2'}
 
@@ -718,6 +719,16 @@ class H(SimpleHTTPRequestHandler):
                 return self.send_json(lista_proyectos(DIRS['proyectos'] / 'copias'))
             if u.path == '/api/proyectos':
                 return self.send_json(lista_proyectos(DIRS['proyectos']))
+            propio = ROOT / 'personal' / u.path.lstrip('/')  # lo personal de esta instalación (ver codigo/personal.js)
+            if u.path == '/app/arkham-nodos.js' and (ROOT / 'personal' / 'personal.js').is_file():
+                data = (ROOT / 'personal' / 'personal.js').read_bytes() + b'\n' + (ROOT / 'app' / 'arkham-nodos.js').read_bytes()
+                self.send_response(200); self.send_header('Content-Type', 'text/javascript; charset=utf-8'); self.send_header('Content-Length', str(len(data)))
+                self.end_headers(); self.wfile.write(data); return
+            if re.fullmatch(r'/[\w-]+\.html', u.path) and propio.is_file():
+                self.path = '/personal' + u.path
+            elif u.path in PAGINAS_WEB and not (ROOT / u.path[1:]).is_file():  # la portada y «Cómo funciona» son de la página web: puede que aquí no estén
+                self.send_response(302); self.send_header('Location', '/' if 'index' in u.path else 'https://eloiaa-hub.github.io/arkham-nodos' + u.path); self.send_header('Content-Length', '0')
+                self.end_headers(); return
             if u.path == '/':
                 self.path = '/arkham-nodos.html' + ('?' + u.query if u.query else '')
             return super().do_GET()

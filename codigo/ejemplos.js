@@ -97,7 +97,9 @@ async function cargaEjemplo() {
     if (!confirm(SERVER ? '¿Abrir el proyecto de ejemplo? El que tienes ahora se guarda antes: lo encuentras en Abrir → Copias de seguridad.' : '¿Cargar el proyecto de ejemplo? Se sustituye el actual.')) return;
     if (SERVER) { await backup(true); if (snapshot() !== lastBackup) return alert('No se ha podido guardar una copia de tu proyecto, así que no se ha cambiado nada. Guárdalo y vuelve a probar.'); }
   }
-  leaveCardEdit(); INV ? exampleInv() : exampleProject(); ejemploEN(); P.abierto = idAbierto(); L.lastCard = null; G.sel = null; G.thumbCache.clear(); BD.cache.clear(); commit();
+  leaveCardEdit(); INV ? exampleInv() : exampleProject(); ejemploEN();
+  if (!WEB) try { const j = localStorage.getItem('arkham.marcos'), c = localStorage.getItem('arkham.capitulo'); if (j) P.marcos = j; if (c) P.capitulo = c; } catch (e) {} // los marcos con los que trabajas
+  P.abierto = idAbierto(); L.lastCard = null; G.sel = null; G.thumbCache.clear(); BD.cache.clear(); commit();
   copiaHecha(); // el ejemplo sin tocar no hace falta descargarlo
   $('#pname').value = P.nombre; anchoNombre(); setTab(INV ? 'invest' : 'nodos'); pintaMarcos(); status('Proyecto de ejemplo abierto. Cambia lo que quieras: es solo tuyo');
 }

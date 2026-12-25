@@ -4,7 +4,7 @@
  "id": "habilidad",
  "tipo": "habilidad",
  "oficial": true,
- "modificada": "2026-12-24T06:32:22.000",
+ "modificada": "2026-12-24T09:30:00.000",
  "plantilla": {
   "name": "Habilidad",
   "size": {
@@ -536,10 +536,10 @@
       "id": "habilidad_a21",
       "type": "icon",
       "name": "Icono de escenario",
-      "x": 695,
-      "y": 1055,
-      "w": 26,
-      "h": 26,
+      "x": 695.5,
+      "y": 1051.1,
+      "w": 25,
+      "h": 25,
       "rot": 0,
       "opacity": 1,
       "visible": true,
