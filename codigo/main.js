@@ -16,7 +16,7 @@ function restore(s) { // Deshacer no olvida lo que ya se exportó
   lastSnap = snapshot(); invalidate(); save(); refresh(); }
 let saveT;
 function save() {
-  if (MAQ) return; // el Maquetador guarda plantillas (plantillas.js), no proyectos
+  if (MAQ || LECTOR) return; // el Maquetador guarda plantillas (plantillas.js), no proyectos
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     if (WEB) return webGuardaActual(snapshot()).then(() => status('Guardado en el navegador'), () => status('⚠ El proyecto no cabe en el navegador: usa «⇩ Descargar»'));
@@ -40,7 +40,7 @@ function igualQueVeo(o) { // o recién leído del archivo: se completa como al a
 const fechaTxt = f => new Date(f).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
 let MIRANDO = false, MIRADO = 0;
 async function miraArchivo() { // al abrir el programa y al volver a su ventana
-  if (!SERVER || MAQ || MIRANDO || Date.now() - MIRADO < 2000 || $('#modal').style.display === 'flex') return;
+  if (!SERVER || MAQ || LECTOR || MIRANDO || Date.now() - MIRADO < 2000 || $('#modal').style.display === 'flex') return;
   MIRANDO = true;
   try {
     const b = deArchivo(), id = P.abierto; if (!b && !(P.nombre || '').trim()) return;
@@ -344,7 +344,7 @@ function pintaCarga(n, de) {
   let ya = false; try { ya = localStorage.getItem('arkham.cargado'); } catch (e) {}
   if (WEB && !ya) $('#cargaNota').textContent = 'La primera vez se descargan unos 20 MB. Las siguientes, abre mucho antes.';
 }
-function finCarga() { if (!$('#carga')) return; $('#carga').remove(); if (WEB) try { localStorage.setItem('arkham.cargado', '1'); } catch (e) {} }
+function finCarga() { if (!$('#carga')) return; $('#carga').remove(); if (WEB && !LECTOR) try { localStorage.setItem('arkham.cargado', '1'); } catch (e) {} }
 // ---------- recursos de las carpetas (servidor local) ----------
 async function loadResources() {
   let R;
@@ -501,7 +501,7 @@ async function init() {
 }
 function latido() { const vivo = () => fetch('api/vivo', { cache: 'no-store' }).catch(() => {}); vivo(); setInterval(vivo, 20000); }
 const APP_MODE = /[?&]app=1/.test(location.search);
-document.addEventListener('DOMContentLoaded', () => init().finally(finCarga));
+document.addEventListener('DOMContentLoaded', () => (LECTOR ? initLector() : init()).finally(finCarga));
 
 
 // =====================================================================
@@ -725,7 +725,7 @@ function revisarCartas() {
 // ---------- 5. Copias de seguridad automáticas en proyectos/copias ----------
 var lastBackup = '';
 async function backup(force) {
-  if (!SERVER || MAQ) return;
+  if (!SERVER || MAQ || LECTOR) return;
   const s = snapshot(); if (!force && s === lastBackup) return;
   try {
     const r = await (await fetch('api/copia?nombre=' + encodeURIComponent((P.nombre || '').trim() || 'sin-nombre'), { method: 'POST', body: s })).json();
@@ -733,7 +733,7 @@ async function backup(force) {
   } catch (e) { /* el servidor puede estar cerrado: se reintenta luego */ }
 }
 setInterval(() => backup(false), 3 * 60 * 1000);
-window.addEventListener('pagehide', () => { if (SERVER && !WEB && !MAQ && snapshot() !== lastBackup) navigator.sendBeacon('api/copia?nombre=' + encodeURIComponent((P.nombre || '').trim() || 'sin-nombre'), snapshot()); });
+window.addEventListener('pagehide', () => { if (SERVER && !WEB && !MAQ && !LECTOR && snapshot() !== lastBackup) navigator.sendBeacon('api/copia?nombre=' + encodeURIComponent((P.nombre || '').trim() || 'sin-nombre'), snapshot()); });
 async function openCopias() {
   const r = await (await fetch('api/proyectos?copias=1')).json(), suyos = new Set(r.investigadores || []); r.proyectos = r.proyectos.filter(p => suyos.has(p) === INV);
   const m = modal('Copias de seguridad', r.proyectos.length ? `<p class="suave">Se guardan solas cada 3 minutos (si hay cambios) en <b>${WEB ? 'este navegador' : 'proyectos/copias/'}</b>; se conservan las ${WEB ? 10 : 30} últimas de cada proyecto.</p><ul class="plist">${r.proyectos.map(p => `<li data-p="${esc(p)}">${esc(p)}</li>`).join('')}</ul>` : '<p>Aún no hay copias.</p>');

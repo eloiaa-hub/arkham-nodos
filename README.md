@@ -49,6 +49,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `app/` y los tres `.html` | Lo que hace `construir.py`. No lo edites a mano |
 | `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
+| `leer.html`, `leer-sw.js` | El lector para el móvil: abre el archivo de un escenario y enseña sus cartas y su guía, también sin conexión |
 | `index.html` | La portada de la página web |
 | `que-es.html` | Cómo funciona, con capturas. Las imágenes (`ayuda/`) las hace `python herramientas/capturas.py` |
 | `guia-simbolos.html` | La guía de símbolos. La hace `python herramientas/guia_simbolos.py` |

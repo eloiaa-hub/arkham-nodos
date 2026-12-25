@@ -91,7 +91,7 @@ async function webConecta() {
   if (WEB || RECURSOS || location.protocol === 'file:') return;
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try { const h = await (await webFetch('api/hola', { cache: 'no-store' })).json(); if (h.app === 'arkham-nodos') return; } catch (e) {}
   const r = await webFetch('web/recursos.json', { cache: 'no-cache' }); if (!r.ok) return;
-  RECURSOS = await r.json(); WEB = true; document.body.classList.add('web'); navigator.storage?.persist?.();
+  RECURSOS = await r.json(); WEB = true; document.body.classList.add('web'); navigator.storage?.persist?.(); if (LECTOR) return;
   const pon = (id, texto, titulo) => { const b = $(id); if (texto) b.textContent = texto; b.title = titulo; };
   pon('#btnSave', '', 'Guardar el proyecto en este navegador'); pon('#btnRespaldo', '⇩ Descargar', 'Descarga el proyecto con sus imágenes en un archivo, para guardarlo o abrirlo en otro ordenador');
   pon('#btnLib', '', 'Añadir imágenes tuyas: se guardan en este navegador'); pon('#btnPack', '', 'Descarga un ZIP con las cartas y los marcos en CMYK para abrirlo con el exportador del PC');
@@ -134,7 +134,7 @@ const copiaPon = o => { try { localStorage.setItem(COPIA.clave, JSON.stringify(o
 const copiaHuella = () => { const { view, abierto, exportes, ...o } = P; return huellaTxt(JSON.stringify(o)); };
 function copiaHecha() { if (!WEB) return; copiaPon({ huella: copiaHuella() }); $('#avisoCopia')?.remove(); }
 function miraCopia() {
-  if (!WEB || MAQ || document.hidden) return;
+  if (!WEB || MAQ || LECTOR || document.hidden) return;
   const c = copiaLee(), h = copiaHuella(), hay = P.nodes.some(n => CARD_TYPES[n.kind] && n.kind !== 'referencia');
   if (!hay || c.huella === h) { if (c.desde) copiaPon({ huella: c.huella }); $('#avisoCopia')?.remove(); return; }
   if (!c.desde) return copiaPon({ ...c, desde: Date.now() });

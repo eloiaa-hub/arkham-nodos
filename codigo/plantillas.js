@@ -89,7 +89,7 @@ function pintaAvisoPl() {
 }
 let ultimaRevision = 0;
 async function alVolver() { // al volver a esta ventana (p. ej. después de guardar en el Maquetador)
-  if (MAQ || !SERVER || document.hidden || Date.now() - ultimaRevision < 1500) return;
+  if (MAQ || LECTOR || !SERVER || document.hidden || Date.now() - ultimaRevision < 1500) return;
   ultimaRevision = Date.now(); await cargarPlantillas(); revisarPlantillas();
   if (MODE === 'graph' && G.sel && !isTyping()) renderInspector(); // la lista de plantillas de la carta
 }
