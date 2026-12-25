@@ -597,7 +597,7 @@ function resolveCard(card, copia = 0) {
 // Datos de los valores por defecto de un tipo (para previsualizar la maquetación sin carta)
 // v0.59: en el Maquetador, Apoyo, Evento y Habilidad se ven sin iconos: se eligen en cada carta
 const SIN_ICONOS = ['apoyo', 'evento', 'habilidad'];
-function tipoCtx(t) { const ej = ejemploMaq(t), d = { ...t.props.defaults, ...ej }; if (MAQ && !ej && SIN_ICONOS.includes(t.tipo)) d.iconos = ''; autoInv({ kind: t.tipo, props: { data: ej ? { ...d } : t.props.defaults } }, d); if (t.tipo === 'carta_historia') ['', '_b'].forEach(s => ponColorHist(d, null, s)); if (t.tipo === 'completa') { d.etiqueta = d.plan_acto || 'Plan'; d.ilustracion_b ||= d.ilustracion; } piezasPropias(d); marcoSub(d); return { faces: capaSub(capasCap2(t.props.faces, d), d), data: d, faceData: [{ ...d, cara: 'a' }, { ...d, cara: 'b' }], size: t.props.size }; }
+function tipoCtx(t) { const ej = ejemploMaq(t), d = { ...t.props.defaults, ...ej }; if (MAQ && !ej && SIN_ICONOS.includes(t.tipo)) d.iconos = ''; muestraMaq(d); autoInv({ kind: t.tipo, props: { data: ej ? { ...d } : t.props.defaults } }, d); if (t.tipo === 'carta_historia') ['', '_b'].forEach(s => ponColorHist(d, null, s)); if (t.tipo === 'completa') { d.etiqueta = d.plan_acto || 'Plan'; d.ilustracion_b ||= d.ilustracion; } piezasPropias(d); marcoSub(d); return { faces: capaSub(capasCap2(t.props.faces, d), d), data: d, faceData: [{ ...d, cara: 'a' }, { ...d, cara: 'b' }], size: t.props.size }; }
 
 const AUTO_FIELDS = [...INV_AUTO, 'numero', 'posicion', 'cara', 'orden', 'coleccion', 'escenario', 'icono_escenario', 'copyright', 'icono_set', ...Array.from({ length: MAX_CON }, (_, i) => 'con' + (i + 1))];
 function originOf(card, k) {

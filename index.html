@@ -46,12 +46,17 @@ li{margin:4px 0}
 .ayudas a{border:1px solid #6d5432;padding:12px 16px;color:var(--tinta);text-decoration:none;background:#f3ebd5}
 .ayudas a:hover,.ayudas a:focus-visible{background:#fffaea;outline:2px solid var(--sangre)}
 .ayudas b{display:block;font:400 1.4rem/1.2 Teutonic,serif}
+.idiomas{position:absolute;top:14px;right:18px;z-index:2;font:15px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
+.idiomas a{display:inline-block;padding:7px 14px;background:#0c1210cc;color:#f3e8cb;border:1px solid var(--oro);border-radius:6px;text-decoration:none}
+.idiomas a:hover,.idiomas a:focus-visible{background:#7a1f18}
+@media (max-width:640px){.cabecera{padding-top:74px}}
 footer{max-width:44em;margin:34px auto 0;text-align:center;color:#a99d80;font-size:.9em}
 @media (prefers-reduced-motion:reduce){.programas a{transition:none}}
 </style>
 </head>
 <body>
 <header class="cabecera">
+<nav class="idiomas"><a href="index-en.html" lang="en" hreflang="en" onclick="try{localStorage.setItem('arkham.idioma','en')}catch(e){}">English</a></nav>
 <h1>Arkham-Nodos</h1>
 <svg class="filete" viewBox="0 0 340 24" fill="none" stroke="#c9a961" stroke-width="1.5" aria-hidden="true"><path d="M0 12H138M202 12H340M20 8H130M210 8H320"/><path d="M170 1 181 12 170 23 159 12Z" fill="#7a1f18"/><path d="M148 6 154 12 148 18 142 12ZM192 6 198 12 192 18 186 12Z" fill="#c9a961"/></svg>
 <p>Crea cartas y escenarios de fans para <i>Arkham Horror: El juego de cartas</i>. Funciona en el navegador, sin instalar nada y sin cuenta. Tus cartas se quedan en tu navegador: no se envían a ningún sitio.</p>

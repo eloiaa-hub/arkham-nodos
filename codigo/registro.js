@@ -28,7 +28,7 @@ function regSeccion(tipo, o = {}) {
     imagen: { titulo: 'Libro', ancho: 2, alto: 127, imagen: 'Registro_diario_Grande' },
     bolsa: { titulo: 'BOLSA DEL CAOS', ancho: 2, alto: 14, fichas: REG_FICHAS, mostrarFichas: true },
   };
-  return Object.assign(base, por[tipo] || {}, o);
+  return Object.assign(base, regEN(por[tipo] || {}), o);
 }
 const REG_PRESETS = {
   basica: { nombre: 'Básica (1 página, libro abierto)', secs: () => { const L = regSeccion('imagen'); return [regSeccion('investigadores'), L,
@@ -37,8 +37,9 @@ const REG_PRESETS = {
   dos: { nombre: 'Ampliada (2 páginas, diario en la 2ª)', secs: () => [regSeccion('investigadores'), regSeccion('escenarios', { ancho: 2, alto: 127, columnas: 2 }), regSeccion('bolsa'),
     regSeccion('diario', { pag: 2, ancho: 2, alto: 134 })] },
 };
+const regEN = v => INTERFAZ !== 'en' ? v : typeof v === 'string' ? REGISTRO_EN[v] || v : Array.isArray(v) ? v.map(regEN) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, regEN(x)])) : v; // la hoja nace en el idioma del programa
 function regDef() {
-  return { titulo: 'Registro de campaña:', campana: '', fuenteTit: 'Teutonic', fuenteCamp: 'Teutonic', fuenteTxt: 'Arno', tinta: '#2a6f86', papel: true, fondo: 'Registro_fondo', fondoMarco: true, margen: 13,
+  return { titulo: regEN('Registro de campaña:'), campana: '', fuenteTit: 'Teutonic', fuenteCamp: 'Teutonic', fuenteTxt: 'Arno', tinta: '#2a6f86', papel: true, fondo: 'Registro_fondo', fondoMarco: true, margen: 13,
     secciones: REG_PRESETS.basica.secs(), valores: {} };
 }
 function reg() {
@@ -297,7 +298,7 @@ function bindRegistroPanel(p, host) {
     if (ra === 'pdf') return printRegistro();
     if (ra === 'vaciar') { if (Object.keys(R.valores).length && !confirm('¿Borrar todo lo escrito en la hoja?')) return; R.valores = {}; return upd(false); }
     if (ra === 'add') { const s = regSeccion($('#rnueva').value); s.pag = Math.max(1, ...R.secciones.map(q => +q.pag || 1)); RG.abiertas.add(s.id); R.secciones.push(s); return upd(true); }
-    if (ra === 'preset') { if (!confirm('¿Sustituir todas las secciones por las de la plantilla? (lo escrito se pierde)')) return; R.secciones = REG_PRESETS[$('#rpreset').value].secs(); R.valores = {}; return upd(true); }
+    if (ra === 'preset') { if (!confirm('¿Sustituir todas las secciones por las de la plantilla? (lo escrito se pierde)')) return; R.secciones = REG_PRESETS[$('#rpreset').value].secs(); R.valores = {}; R.titulo = regEN(R.titulo); return upd(true); }
     const d = b.closest('[data-si]'); if (!d) return; const i = +d.dataset.si, s = R.secciones[i];
     if (b.dataset.sa === 'up' && i) { R.secciones.splice(i - 1, 0, R.secciones.splice(i, 1)[0]); return upd(true); }
     if (b.dataset.sa === 'down') { R.secciones.splice(i + 1, 0, R.secciones.splice(i, 1)[0]); return upd(true); }

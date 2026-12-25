@@ -49,6 +49,16 @@ const EJ_GUIA = [
 ];
 const ejDatos = (d, extra) => { const o = { ilustrador: 'Z-Image-Turbo (IA)', ...d, ...extra }; delete o.suya; return o; };
 
+// El ejemplo va en los dos idiomas: las traducciones están en EJEMPLO_EN (muestras-en.js). El nombre del proyecto y el de la colección, en el del programa
+const ejEN = s => EJEMPLO_EN[s] || MUESTRA_EN[s];
+function ejemploEN() {
+  P.nodes.forEach(n => {
+    if (n.kind === 'coleccion') { if (INTERFAZ === 'en') n.props.nombre = ejEN(n.props.nombre) || n.props.nombre; return; }
+    if (isCard(n)) for (const [k, v] of Object.entries(n.props.data)) if (TRADUCIBLES.has(sinB(k)) && EJEMPLO_EN[v]) ponEN(n, k, EJEMPLO_EN[v]);
+  });
+  if (P.guia) [P.guia, ...P.guia.secciones].forEach(o => { for (const k of ['titulo', 'texto']) if (EJEMPLO_EN[o[k]]) o[k + '_en'] = EJEMPLO_EN[o[k]]; });
+  if (INTERFAZ === 'en') P.nombre = ejEN(P.nombre) || P.nombre;
+}
 function exampleProject() {
   P = { version: 9, cap01: 1, library: {}, nodes: [], links: [], view: { x: 30, y: 140, z: 0.55 }, tipos: {}, mapa: { pos: {}, edges: [] }, historia: { pos: {}, edges: [] } };
   P.nombre = 'Ejemplo Gannet Point'; ensureTipos();
@@ -87,7 +97,7 @@ async function cargaEjemplo() {
     if (!confirm(SERVER ? '¿Abrir el proyecto de ejemplo? El que tienes ahora se guarda antes: lo encuentras en Abrir → Copias de seguridad.' : '¿Cargar el proyecto de ejemplo? Se sustituye el actual.')) return;
     if (SERVER) { await backup(true); if (snapshot() !== lastBackup) return alert('No se ha podido guardar una copia de tu proyecto, así que no se ha cambiado nada. Guárdalo y vuelve a probar.'); }
   }
-  leaveCardEdit(); INV ? exampleInv() : exampleProject(); P.abierto = idAbierto(); L.lastCard = null; G.sel = null; G.thumbCache.clear(); BD.cache.clear(); commit();
+  leaveCardEdit(); INV ? exampleInv() : exampleProject(); ejemploEN(); P.abierto = idAbierto(); L.lastCard = null; G.sel = null; G.thumbCache.clear(); BD.cache.clear(); commit();
   copiaHecha(); // el ejemplo sin tocar no hace falta descargarlo
   $('#pname').value = P.nombre; anchoNombre(); setTab(INV ? 'invest' : 'nodos'); pintaMarcos(); status('Proyecto de ejemplo abierto. Cambia lo que quieras: es solo tuyo');
 }
@@ -98,10 +108,13 @@ const EJ_LARGO = '**Revelación** – Haz una prueba de [voluntad] (4). Por cada
 function ejemplosDe(tipo) {
   const l = [...EJ_ESCENARIO, ['personaje', EJ_INVESTIGADORA], ...EJ_JUGADOR.flatMap(([k, d, mej = []]) => [[k, d], ...mej.map(x => [k, { ...d, ...x }])])].filter(([k]) => k === tipo)
     .map(([, d]) => ({ nombre: d.titulo + (d.nivel > 0 ? ` (nivel ${d.nivel})` : ''), datos: ejDatos(d) }));
+  if (INTERFAZ === 'en') l.forEach(e => { e.nombre = e.nombre.replace(/^(.*?)(?: \(nivel (\d)\))?$/, (_, n, v) => (ejEN(n) || n) + (v ? ` (level ${v})` : '')); });
   const t = P.tipos[plActual()]?.props.defaults || {};
   if (tipo !== 'portada' && 'texto' in t) l.push({ nombre: 'Prueba con textos largos', datos: { titulo: 'El extraño caso del farero de Gannet Point', texto: EJ_LARGO, ...('texto_b' in t ? { titulo_b: 'El extraño caso del farero de Gannet Point', texto_b: EJ_LARGO } : {}) } });
   return l;
 }
+// Con el programa en inglés, el Maquetador enseña en inglés los textos de muestra y los del ejemplo. Lo que has escrito tú no cambia
+function muestraMaq(d) { if (MAQ && INTERFAZ === 'en') for (const k in d) d[k] = EJEMPLO_EN[d[k]] || fijoEN(k, d[k]) || d[k]; return d; }
 const ejemploMaq = t => MAQ && L.tplId === t.id && EJ_MAQ[plActual()] != null ? ejemplosDe(t.tipo)[EJ_MAQ[plActual()]]?.datos : null;
 function ejemplosMaqHTML(t) {
   const l = ejemplosDe(t.tipo), v = EJ_MAQ[plActual()]; if (!l.length) return '';

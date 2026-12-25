@@ -9,7 +9,7 @@ const fuSust = f => FUENTES_OF.find(o => o.familia === f && !o.usa_oficial && o.
 const fuNombre = f => { const o = fuSust(f); return o ? `${f} → ${o.libre}` : f; };
 function fuResumen() {
   const s = FUENTES_OF.filter(o => !o.usa_oficial && o.libre);
-  return s.length ? ` · ${s.map(o => `${o.libre} en lugar de ${o.oficial}`).join(', ')}` : '';
+  return s.length ? ` · ${s.map(o => `${o.libre} ${INTERFAZ === 'en' ? 'instead of' : 'en lugar de'} ${o.oficial}`).join(', ')}` : '';
 }
 
 // Fuentes que lleva dentro cada PNG: las sueltas solo si la carta las usa, para no cargar megas de más en cada render.

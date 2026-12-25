@@ -4,6 +4,8 @@ Programa para maquetar cartas y escenarios de fans para *Arkham Horror: El juego
 
 **Abrir en el navegador:** https://eloiaa-hub.github.io/arkham-nodos/
 
+**In English:** https://eloiaa-hub.github.io/arkham-nodos/index-en.html (the programs, the example cards and the help pages; the Windows exporter is in Spanish).
+
 No hay que instalar nada y tus cartas se guardan en tu navegador. Para tener TIFF y PDF en CMYK o jugar en Tabletop Simulator, descarga el ZIP con «⇩ Exportar CMYK» y ábrelo con el [exportador para Windows](https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe), que no hay que instalar. La versión descargable es el programa entero, para trabajar sin conexión.
 
 > Programa no oficial hecho por fans, gratuito y sin ánimo de lucro. No tiene relación con Fantasy Flight Games ni está aprobado por ellos. *Arkham Horror: El juego de cartas* y sus marcas son de Fantasy Flight Games.

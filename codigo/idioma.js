@@ -8,11 +8,17 @@ const TRADUCIBLES = new Set(['titulo', 'subtitulo', 'rasgos', 'texto', 'ambienta
 const traducible = (k, card) => TRADUCIBLES.has(sinB(k)) || !FIELD_LBL[k] && !FIELD_OPTS[k] && !AUTO_FIELDS.includes(k) && !/^(_|ficha\d)|_img(_b)?$/.test(k) && !!card && !assetByName(String(card.props.data[k] || ''));
 // Textos fijos de las cartas: se traducen solos si no se escribe otra cosa
 const FIJOS_EN = { 'traición': 'Treachery', 'enemigo': 'Enemy', 'lugar': 'Location', 'apoyo': 'Asset', 'evento': 'Event', 'habilidad': 'Skill', 'debilidad': 'Weakness', 'debilidad básica': 'Basic Weakness', 'plan': 'Agenda', 'acto': 'Act', 'investigador': 'Investigator', 'historia': 'Story', 'fácil / normal': 'Easy / Standard', 'difícil / experto': 'Hard / Expert' };
+const CLASES_EN = { 'Guardián': 'Guardian', 'Buscador': 'Seeker', 'Rebelde': 'Rogue', 'Místico': 'Mystic', 'Superviviente': 'Survivor' };
 const AVISO_EN = 'STOP! Do not read any further until the scenario ends.';
 const PORTADA_EN = { 'Escenario para 1 a 4 investigadores': 'Scenario for 1 to 4 investigators', '¡Gracias por jugar!': 'Thank you for playing!', [TEMPLATES.portada_c1.data.legal]: 'Unofficial fan-made material. Arkham Horror: The Card Game and all its rights belong to Fantasy Flight Games, which has not produced or endorsed this scenario.' };
+// Reglas del mazo que se escriben solas en un investigador nuevo (nuevoInv)
+function mazoEN(s) {
+  const m = /^\*\*Tamaño del mazo:\*\* 30\.\n\*\*Opciones de construcción del mazo:\*\* (?:cartas de (\S+) \((\[\w+\])\) de nivel 0-5, )?cartas Neutrales de nivel 0-5\.\n\*\*Requisitos de construcción del mazo\*\* \(no cuentan para el tamaño del mazo\): sus cartas propias, su debilidad y 1 debilidad básica al azar\.$/.exec(s);
+  return m && `**Deck Size:** 30.\n**Deckbuilding Options:** ${m[1] ? `${CLASES_EN[m[1]] || m[1]} cards (${m[2]}) level 0-5, ` : ''}Neutral cards level 0-5.\n**Deckbuilding Requirements** (do not count toward deck size): their signature cards, their weakness, and 1 random basic weakness.`;
+}
 function fijoEN(k, v) {
   const b = sinB(k), s = String(v ?? '').trim();
-  if (PORTADA_EN[s]) return PORTADA_EN[s];
+  const fijo = PORTADA_EN[s] || MUESTRA_EN[s] || mazoEN(s); if (fijo) return fijo; // textos de muestra (muestras-en.js)
   if (b === 'victoria') { const m = /^Victoria\s+(.+)$/i.exec(s); return m ? 'Victory ' + m[1] : null; }
   if (!['tipo', 'subtipo', 'etiqueta', 'dificultad'].includes(b)) return null;
   const e = FIJOS_EN[s.toLowerCase()]; return e ? (s.length > 1 && s === s.toUpperCase() ? e.toUpperCase() : e) : null;
@@ -32,15 +38,18 @@ function setIdioma(i) {
   if (!IDIOMAS[i] || i === INTERFAZ) return;
   if (typeof closeInPlace === 'function') closeInPlace(true); document.activeElement?.blur?.();
   setInterfaz(i); pintaIdioma();
-  if (MAQ) return status(i === 'en' ? 'Programa en inglés' : 'Programa en español');
+  if (MAQ) { refresh(); barraMaq(); return status(i === 'en' ? 'Programa en inglés' : 'Programa en español'); }
   IDIOMA = i; G.thumbCache.clear(); BD.cache.clear(); invalidate();
   if (MODE === 'layout') renderLayout(); else { renderMain(); renderInspector(); }
   status(i === 'en' ? 'Programa y textos en inglés: lo que escribas ahora se guarda como traducción' : 'Programa y textos en español');
 }
-const pintaIdioma = () => { document.body.dataset.idioma = INTERFAZ; document.querySelectorAll('#idioma [data-i]').forEach(b => b.classList.toggle('on', b.dataset.i === INTERFAZ)); };
+const pintaIdioma = () => { document.body.dataset.idioma = INTERFAZ; $('#aInicio')?.setAttribute('href', pagina('index.html')); document.querySelectorAll('#idioma [data-i]').forEach(b => b.classList.toggle('on', b.dataset.i === INTERFAZ)); };
 const hayIngles = () => P.nodes.some(n => n.props.en && Object.keys(n.props.en).length) || !!P.guia && [P.guia, ...P.guia.secciones].some(o => Object.keys(o).some(k => k.endsWith('_en') && o[k] && o[k] !== AVISO_EN)); // el aviso «¡ALTO!» ya nace con su texto en inglés
 // Un proyecto sin nada traducido se ve y sale entero en español, aunque el programa esté en inglés: «Treachery» sobre un texto en español no sirve
-const enIngles = () => IDIOMA === 'en' && hayIngles();
+// (los textos de muestra y los de una carta recién creada no cuentan: un proyecto que se empieza en inglés sale en inglés)
+const conLetras = v => /[a-záéíóúñü]{2}/i.test(String(v ?? '').replace(/\[[^\]]*\]/g, ''));
+const hayEspanol = () => P.nodes.some(n => isCard(n) && Object.entries(n.props.data).some(([k, v]) => TRADUCIBLES.has(sinB(k)) && conLetras(v) && !fijoEN(k, v))) || !!P.guia && [P.guia, ...P.guia.secciones].some(o => ['titulo', 'subtitulo', 'texto'].some(k => conLetras(o[k]) && !o[k + '_en'] && !guiaFijo(o[k]) && !fijoEN(k, o[k])));
+const enIngles = () => IDIOMA === 'en' && (hayIngles() || !hayEspanol());
 // Huella del texto en español que se tradujo, para avisar si luego cambia
 const huellaTxt = s => { let h = 5381; for (const ch of String(s ?? '')) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
 function ponEN(card, k, v) {

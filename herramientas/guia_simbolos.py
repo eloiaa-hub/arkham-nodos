@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hace guia-simbolos.html, la página de ayuda con todos los símbolos y formatos del texto, a partir de guia_simbolos.plantilla.html y del código del programa.
+Hace guia-simbolos.html y guia-simbolos-en.html, la página de ayuda con todos los símbolos y formatos del texto, a partir de sus dos plantillas (guia_simbolos*.plantilla.html) y del código del programa.
 Hay que repetirlo, después de web.py, si cambian los símbolos, las fuentes o cómo se escribe el texto de las cartas (codigo/core.js).
 
   python herramientas/guia_simbolos.py
@@ -47,14 +47,16 @@ def main():
                         trozo('model.js', 'const HAB_TRAZO = {', '\n};'), trozo('model.js', 'function habSVG', '\n}'),
                         f'ASSETS={json.dumps({n: piezas[n] for n in ICONOS}, ensure_ascii=False)};'])
     datos = f"const CARTA={json.dumps(carta, ensure_ascii=False)};\nconst SIMBOLOS_TY={json.dumps(simbolos)};\nconst referencias=()=>[],cardTitle=()=>'';"
-    h = lee('herramientas/guia_simbolos.plantilla.html')
-    for k, v in {'/*FUENTES*/': '\n'.join(fuente(f) for f in rec['fuentes_en_uso'] if not f.get('suelta')),
-                 '/*CARD_CSS*/': css[css.index('/* ---------- Render de la carta'):css.index('/* v0.12 selector visual')],
-                 '/*DATOS*/': datos, '/*CODIGO*/': codigo.replace('</script', '<\\/script')}.items():
-        assert h.count(k) == 1, k
-        h = h.replace(k, v)
-    (RAIZ / 'guia-simbolos.html').write_text(h, encoding='utf-8', newline='\n')
-    print('guia-simbolos.html:', len(h) // 1024, 'KB')
+    partes = {'/*FUENTES*/': '\n'.join(fuente(f) for f in rec['fuentes_en_uso'] if not f.get('suelta')),
+              '/*CARD_CSS*/': css[css.index('/* ---------- Render de la carta'):css.index('/* v0.12 selector visual')],
+              '/*DATOS*/': datos, '/*CODIGO*/': codigo.replace('</script', '<\\/script')}
+    for i in ('', '-en'):  # español e inglés
+        h = lee(f'herramientas/guia_simbolos{i}.plantilla.html')
+        for k, v in partes.items():
+            assert h.count(k) == 1, k
+            h = h.replace(k, v)
+        (RAIZ / f'guia-simbolos{i}.html').write_text(h, encoding='utf-8', newline='\n')
+        print(f'guia-simbolos{i}.html:', len(h) // 1024, 'KB')
 
 
 if __name__ == '__main__':

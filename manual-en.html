@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manual · Arkham Nodos</title>
+<style>
+  body { margin: 0; font: 15px/1.55 Georgia, "Times New Roman", serif; background: #f3ecdd; color: #22201c; }
+  header { background: #2b241e; color: #efe3cb; padding: 18px 28px; }
+  header h1 { margin: 0; font-weight: normal; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  .wrap { display: grid; grid-template-columns: 230px 1fr; max-width: 1150px; margin: 0 auto; }
+  nav { position: sticky; top: 48px; align-self: start; padding: 20px 12px; font: 14px/1.5 system-ui, sans-serif; }
+  nav a { display: block; color: #6b4f2a; text-decoration: none; padding: 3px 6px; border-radius: 4px; }
+  nav a:hover { background: #e6dac2; }
+  main { padding: 10px 28px 60px; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } main { padding: 10px 16px 40px; } table { display: block; overflow-x: auto; } }
+  h2 { border-bottom: 2px solid #c9b38a; padding-bottom: 4px; margin-top: 34px; color: #4a3520; }
+  h3 { color: #6b4f2a; margin-bottom: 4px; }
+  code, kbd, pre { font: 13px/1.45 Consolas, Menlo, monospace; }
+  code { background: #e6dac2; padding: 1px 5px; border-radius: 3px; }
+  kbd { background: #fff; border: 1px solid #bba; border-bottom-width: 2px; padding: 0 5px; border-radius: 3px; }
+  pre { background: #2b241e; color: #efe3cb; padding: 10px 14px; border-radius: 6px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 14px; }
+  th, td { border: 1px solid #cdbb98; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e6dac2; }
+  .note { background: #fff6dc; border-left: 4px solid #c9a24a; padding: 8px 12px; margin: 10px 0; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+/* barra fija de las páginas de ayuda */
+.tope{box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-height:46px;padding:5px 16px;background:#0c1210;border-bottom:1px solid #6b5a35;font:14px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
+.tope a{color:#e6d9b8;text-decoration:none} .tope a:hover{text-decoration:underline}
+.tope .casa{background:#7a1f18;color:#fbf1d8;border:1px solid #c9a961;border-radius:6px;padding:7px 14px;font-weight:600;font-size:15px} .tope .casa:hover{background:#94281f;text-decoration:none}
+.tope .otro{margin-left:auto}
+html{scroll-padding-top:58px} @media print{.tope{display:none}}
+</style>
+</head>
+<body>
+<div class="tope"><a class="casa" href="index-en.html">⬡ Back to home</a><a href="que-es-en.html">How it works</a><a href="guia-simbolos-en.html">Symbol guide</a><a class="otro" href="manual.html" lang="es" hreflang="es" onclick="try{localStorage.setItem('arkham.idioma','es')}catch(e){}">Español</a></div>
+<header>
+  <h1>☩ Arkham Nodos · Manual</h1>
+  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.78)</p>
+</header>
+<p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">An unofficial program made by fans. It is not affiliated with or endorsed by Fantasy Flight Games. Arkham Horror: The Card Game is a trademark of Fantasy Flight Games.</p>
+<p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>On the website</b> there is nothing to install: projects, assets and templates are saved in your browser, and “⇩ Download” saves the project to a file. “⇩ Export CMYK” and “🎲 TTS” download a ZIP; open it with the <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exporter</a> to get the CMYK TIFFs and PDFs, measure the ink or take the scenario to Tabletop Simulator. What this manual says about folders, TIFFs and full backups applies to the downloadable version.</p>
+<div class="wrap">
+<nav>
+  <a href="#inicio">1. Getting started</a>
+  <a href="#programas">1b. The three programs</a>
+  <a href="#creainv">1c. Investigator Creator</a>
+  <a href="#carpetas">2. Folders and formats</a>
+  <a href="#grafo">3. Screen and tabs</a>
+  <a href="#nodos">4. Node types</a>
+  <a href="#maquetacion">5. Layout (layers)</a>
+  <a href="#texto">6. Text: bold, symbols and fonts</a>
+  <a href="#numeracion">7. Numbering</a>
+  <a href="#cmyk">8. Exporting in CMYK</a>
+  <a href="#tts">8b. Tabletop Simulator</a>
+  <a href="#proyectos">9. Saving and opening</a>
+  <a href="#hoja">9b. Sheet, import and check</a>
+  <a href="#notas">9b bis. Playtest notes</a>
+  <a href="#tipografias">9c. Font editor</a>
+  <a href="#registro">9d. Campaign log</a>
+  <a href="#guia">9d bis. Campaign guide</a>
+  <a href="#investigador">9e. Frames and investigators</a>
+  <a href="#otras">9f. “Others” tab</a>
+  <a href="#apoyos">9g. “Story Assets” tab</a>
+  <a href="#atajos">10. Keyboard shortcuts</a>
+  <a href="#problemas">11. Common problems</a>
+</nav>
+<main>
+<div class="note">Is this your first time? Start with <a href="que-es-en.html"><b>How it works, in pictures</b></a>: it explains the three programs with screenshots.</div>
+<div class="note"><b>What stays in Spanish.</b> The program is written in Spanish, so the names of files, folders, launchers, assets, <code>{fields}</code> and <code>[symbols]</code> are in Spanish. You don't have to learn them: there are buttons and lists to choose them from.</div>
+
+<h2 id="inicio">1. Getting started</h2>
+<p>The program is a web page that runs on your computer, without internet. It needs a small local server (included) to be able to read the folders.</p>
+<ol>
+  <li>Install <b>Python 3</b> from <a href="https://www.python.org/downloads/">python.org</a>. On Windows, tick the <i>“Add Python to PATH”</i> box when you install it.</li>
+  <li>Only the first time: double-click <b>Instalar-librerias.bat</b> (Windows) or <b>Instalar-librerias.command</b> (Mac). It installs <code>numpy pillow tifffile imagecodecs</code>.</li>
+  <li>Every time you work: double-click <b>Iniciar.bat</b> (Windows) or <b>Iniciar.command</b> (Mac). A black window opens (leave it open), and then the browser with the program at <code>http://127.0.0.1:8765</code>.</li>
+</ol>
+<div class="note">Use <b>Chrome</b> or <b>Edge</b>. If you open <code>arkham-nodos.html</code> with a double click, without Iniciar, you will see a warning: the browser doesn't allow a loose file to read the folders.</div>
+
+<h3>Arkham-Nodos.exe (Windows)</h3>
+<p>Double-click <b>Arkham-Nodos.exe</b>: the program opens in its own window (without a browser bar or black window), and closing it closes everything. You don't need Python. It uses the Chrome or Edge on your computer to draw the window.</p>
+<p>The whole folder can be copied to another drive or a USB stick and it still works: everything (assets, fonts, projects, output and the window's memory in <code>.cache/</code>) is inside the folder. The first time it is opened in a new place, it loads the last backup saved in <code>proyectos/</code>.</p>
+<p>To create the .exe again (only if <code>iniciar.py</code> or <code>exportar_cmyk.py</code> changes): close the program and run <b>Crear ejecutable.bat</b> (it needs Python on that computer).</p>
+<h3>In its own window with Qt (trial)</h3>
+<p><b>Abrir en ventana.bat</b> (Windows) or <b>Abrir en ventana.command</b> (Mac) opens the program in a window made with PySide6 (Qt), without a browser or console. It is the same program: same local server and same CMYK exporter. The first time, it installs PySide6 (a few minutes). Downloads (PNG, Excel…) go straight to <code>salida/</code>; prints (Sheet, map PDF) ask where to save the PDF and open it. Its memory goes in <code>.cache/qt</code>, inside the folder; the first time, it opens the last backup saved.</p>
+<h2 id="programas">1b. Three programs: Scenario creator, Card designer and Investigator Creator</h2>
+<table>
+  <tr><th>Program</th><th>What it's for</th><th>How to open it</th></tr>
+  <tr><td><b>Scenario creator</b> (blue bar)</td><td>Your projects: nodes, cards, numbering, log and export. It can't change the templates.</td><td><b>Iniciar</b> (browser) or <b>Abrir en ventana</b></td></tr>
+  <tr><td><b>Card designer</b> (maroon bar)</td><td>Only the design of the templates, with sample texts.</td><td><b>Iniciar Maquetador</b> (browser), <b>Maquetador en ventana</b>, or the <b>Card designer ↗</b> button in the Scenario creator</td></tr>
+  <tr><td><b>Investigator Creator</b> (green bar, v0.59)</td><td>Player cards by class, with their levels, and investigators with their signature cards and weaknesses.</td><td><b>Iniciar Investigadores</b> (browser), <b>Investigadores en ventana</b>, or the <b>Investigators ↗</b> button</td></tr>
+</table>
+<p>In the browser, all three use the same black window: don't close it while you work with any of them.</p>
+<h3>Templates</h3>
+<ul>
+  <li><code>plantillas/oficiales/</code>: one per card type, with a padlock 🔒. To correct one, click <b>🔓 Unlock…</b> and confirm. It is locked again when you go to another template.</li>
+  <li><code>plantillas/mias/</code>: yours. You create them from another one with <b>⧉ Duplicate</b>.</li>
+  <li><code>plantillas/versiones/</code>: each time you save, the previous version is kept here. <b>↶ Versions</b> shows them and lets you restore them.</li>
+  <li>Nothing is saved on its own: <b>💾 Save template</b> or <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ul>
+<h3>A project's templates</h3>
+<p>Each project carries its own copy of the templates it uses. If you change one in the Card designer, your cards don't change: when you go back to the Scenario creator, a yellow notice appears. In <b>▣ Templates</b> you see the before and after and choose: <b>use the library's version</b>, <b>keep this project's version</b> or <b>save it as your own template</b>. Cards with their own adjustments never change until you reset them.</p>
+<p id="actualizar"><b>Updating several at once</b> (v0.65): when some templates differ from those in the library, <b>▣ Templates</b> shows the before and after of each one with a checkbox. Untick the ones you don't want and click <b>Update N templates</b>; the button also says how many cards change. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it all in one go. Templates you retouched inside the project are unticked, so that you don't lose your changes.</p>
+<p>If you have your own templates of a type, the <b>Template</b> list appears in the panel of each card, with a button to use it on all the cards of that type.</p>
+
+<h2 id="creainv">1c. Investigator Creator (v0.59)</h2>
+<p>It uses the same templates, assets and fonts. Its projects are also saved in <code>proyectos/</code>, but each program only shows its own.</p>
+<h3>Cards by class</h3>
+<ul>
+  <li>One column per class. “+ Asset”, “+ Event” and “+ Skill” create a level 0 card. At the top you can filter by type; “Weakness” shows the basic ones and those of each investigator.</li>
+  <li><b>Levels.</b> “+ Add level” copies the last level. In the yellow block, “Changes at each level”, there is one value per level; in the grey one, “Same at all levels”, you write it only once. “Split” and “Make all the same” move a field from one block to the other.</li>
+  <li><b>Pips.</b> Level 0: unlit pips. From 1 to 5: one white pip per level. No level (“–”): no pips.</li>
+  <li><b>Skill icons.</b> You choose them on each card, up to five. In the Card designer, the Asset, Event and Skill templates are shown without icons.</li>
+</ul>
+<h3>Investigators</h3>
+<p>Each investigator comes with their card (front and back), their signature cards, which have no level, and their weaknesses. With “Belongs to”, a card moves to another investigator; a weakness can also be basic.</p>
+<h3>Numbering</h3>
+<p>With no card selected, the right-hand panel has the first number, the collection icon and the order: “Upgrades at the end” or “Each upgrade right after its basic card”. All copies of a card have the same number.</p>
+<h2 id="carpetas">2. Folders and formats</h2>
+<table>
+  <tr><th>Folder</th><th>What goes inside</th><th>Formats</th></tr>
+  <tr><td><code>piezas/</code></td><td>All the images (assets): background images, frames with a transparent window, set and scenario icons, card backs… You can make subfolders.</td><td><b>CMYK TIFF</b> (with or without transparency, also with Photoshop layers), RGB TIFF, PNG, JPG, SVG</td></tr>
+  <tr><td><code>fuentes/</code></td><td>Fonts, and the <code>fuentes.json</code> file that says which file is each family and weight.</td><td>OTF, TTF, WOFF, WOFF2</td></tr>
+  <tr><td><code>perfiles/</code></td><td>The print shop's CMYK color profile (optional) and an RGB profile for your RGB images without a profile (optional).</td><td>ICC / ICM</td></tr>
+  <tr><td><code>proyectos/</code></td><td>The projects you save from the program.</td><td>.arkham.json</td></tr>
+  <tr><td><code>salida/</code></td><td>What the “Export CMYK” button exports, in a subfolder with the date and time.</td><td>CMYK TIFF + PDF</td></tr>
+  <tr><td><code>listas/</code></td><td>Your list of terms for checking the texts (<code>terminos.txt</code>). It is created when you save it.</td><td>TXT</td></tr>
+</table>
+<h3>Images</h3>
+<ul>
+  <li><b>You don't need to convert anything.</b> Put the CMYK TIFFs in <code>piezas/</code> as they are: the server makes previews of them (in <code>.cache/</code>) to show them on screen, and uses the original TIFF when exporting.</li>
+  <li>The <b>file name is the name of the asset</b>: <code>Traicion_base.tiff</code> is called “Traicion_base” in the program. It ignores case, accents, spaces and hyphens. <b>Avoid the letter ñ in file names</b> (it is easily corrupted on Windows, Mac and in zips).</li>
+  <li>If an asset only exists as PNG or SVG, that one is used for exporting, converted to CMYK with the profile.</li>
+  <li>Resolution: <b>300 ppi</b> at actual size. A Treachery card measures <b>813 × 1124 px</b> with bleed (3.1 mm per side) and <b>739 × 1049 px</b> trimmed. Background images, 813 × 1124.</li>
+  <li>Single-ink icons (e.g. the scenario icon in white): better as <b>SVG</b>; the program can tint them (the “Tint” property).</li>
+  <li>After adding or changing files, click <b>⟳ Folders</b>.</li>
+</ul>
+<h3 id="fuentes-libres">Free fonts and official fonts</h3>
+<p>The program works without paid fonts. It includes substitutes and, if you have the official one on your computer, it uses the official one. The <b>Fonts</b> button on the bar says which one is in use.</p>
+<table>
+  <tr><th>Used for</th><th>Official</th><th>Included with the program</th></tr>
+  <tr><td>Texts</td><td>Arno Pro (commercial, by Adobe)</td><td>Crimson Pro (free, SIL OFL)</td></tr>
+  <tr><td>Copyright and numbers on the bottom line</td><td>Arno Pro Bold Caption (commercial, by Adobe)</td><td>Crimson Pro Bold (free, SIL OFL)</td></tr>
+  <tr><td>Figures</td><td>Bolton (© P. J. Lloyd 1995, no known license)</td><td>Crimson Pro (free, SIL OFL)</td></tr>
+  <tr><td>Titles</td><td>Teutonic (free, OFL/GPL)</td><td>The same one</td></tr>
+</table>
+<ul>
+  <li><b>Using the official one</b>: install it on your system like any other font, or copy its files to <code>fuentes/</code>, and click <b>⟳ Folders</b>. For Arno Pro you need at least Regular, Italic, Bold and Bold Italic; if any is missing, Crimson Pro is still used.</li>
+  <li>The program neither includes nor downloads the official fonts. Having a license that allows their use is the responsibility of whoever installs them.</li>
+  <li>In <b>Fonts</b> you can choose “Always the one included” even if you have the official one, for example to see the cards as someone else will see them.</li>
+  <li><b>Comparing in the Card designer</b>: the <b>Official / Free</b> buttons, above the template, show it in one click with Arno Pro and Bolton or with the fonts included with the program. They only change what you see in that window: they don't affect the Scenario creator, the export or the saved template.</li>
+  <li>The substitutes are adjusted to take up almost the same space, so the templates work with both. Even so, a long text may break its lines differently: run <b>⚠ Check</b> when you change fonts.</li>
+  <li>The screen, the PNGs and the CMYK always use the same font.</li>
+  <li>Fonts activated with Adobe Fonts (Creative Cloud) are not detected, because they are not installed as normal files.</li>
+</ul>
+<h3>Letter width and flavor text size</h3>
+<p>The official templates follow the sizes and widths measured on FFG's cards. Each text box in the Card designer has two settings for this: <b>Letter width (%)</b> widens or narrows the letters without changing their height (empty = 100), and the flavor text size changes only the flavor text (0.88 = 12% smaller than the rest).</p>
+<h3>Fonts (<code>fuentes/fuentes.json</code>)</h3>
+<p>Each line links a file with a family, a weight (400 normal, 600 semibold, 700 bold) and a style (normal or italic). The program uses these family names: <code>Arno</code>, <code>Arno Caption</code> (bottom line), <code>Teutonic</code>, <code>Bolton</code> and <code>AHIcons</code> (symbols). To add a font of your own, just copy it to <code>fuentes/</code> and click <b>⟳ Folders</b>: it appears in the “Font” list with its internal name. You only need to add it to <code>fuentes.json</code> if you want to give it another name, weight or style.</p>
+<pre>[
+  { "familia": "Arno", "archivo": "ArnoPro-Regular.otf", "peso": 400, "estilo": "normal" },
+  { "familia": "Arno", "archivo": "Arno Pro Bold Italic.otf", "peso": 700, "estilo": "italic" },
+  { "familia": "Teutonic", "archivo": "Teutonic.ttf", "peso": 400, "estilo": "normal" }
+]</pre>
+<h3>Color profiles</h3>
+<ul>
+  <li><b>CMYK</b>: if you put a CMYK .icc in <code>perfiles/</code> (e.g. the one your print shop gives you), it is used to convert colored texts, shapes and RGB assets to CMYK. If there is none, the profile embedded in your TIFFs is used (Coated FOGRA39).</li>
+  <li><b>RGB</b>: if your RGB PNG/JPG files have no profile and are not sRGB (e.g. Adobe RGB), put that profile in <code>perfiles/</code>.</li>
+  <li>CMYK TIFFs <b>are not converted</b>: their inks go to the final card as they are.</li>
+</ul>
+
+<div class="note"><b>Subfolders of piezas/</b> (you can make more; the program looks in all of them):
+<ul><li><code>Imagenes</code>: background illustrations.</li><li><code>Marco_Tipo</code>: the characteristic background of each card type (<code>Marco_Tipo/PROPIOS</code>: see 9e) and the card backs.</li>
+<li><code>ICONOS Lugares</code>: the location symbols.</li><li><code>Iconos Escenario</code>: scenario and collection icons.</li><li><code>Iconos Referencia</code>: the chaos tokens on the Reference card (Craneo, Sectario, Tablilla, Antiguos).</li></ul>
+Each list shows the assets in its folder first and then the other assets. An asset is recognized by its file name, whatever folder it is in: don't repeat names.</div>
+
+<h2 id="grafo">3. Screen and tabs</h2>
+<p>At the top is the <b>bar</b> (project, undo, folders, export, light/dark theme 🌓 and Help). Below it is the <b>ribbon</b> with the tabs and, on each one, the buttons for what you can add there:</p>
+<table>
+  <tr><th>Tab</th><th>What you do there</th></tr>
+  <tr><td><b>Nodes</b></td><td>The general graph, <b>from left to right</b>: the <b>Reference</b> (root of the scenario) on the left; to its right, the basic groups <b>Agenda and Act</b>, <b>Locations</b>, <b>Treacheries</b>, <b>Enemies</b>, <b>Weaknesses</b> and <b>Investigator</b>, which lead to their tabs. Also the <b>Collections</b>. You don't add cards here: they are created on their own tab.</td></tr>
+  <tr><td><b>Agenda and Act</b></td><td>Here you create the Agendas and Acts and chain them with arrows. In the general graph they all appear together in the “Agenda and Act” node.</td></tr>
+  <tr><td><b>Locations</b></td><td>Here you create the Locations, define them (right-hand panel) and connect them to each other. In the general graph they all appear together in the “Locations” node.</td></tr>
+  <tr><td><b>Treacheries · Enemies · Weakness</b></td><td>All the cards of that group together, even if they belong to different collections (one row per collection). You add them with the ribbon button. The collection is chosen in each card's panel, and the numbering order in the right-hand panel (▲▼). The “Weakness” tab gathers all the weaknesses and has one button per type on the ribbon: Treachery, Asset, Unique asset, Event, Skill and Enemy.</td></tr>
+  <tr><td><b>✎ Card</b></td><td>It appears when you open a card with <b>✎</b> or with a double click. <b>Double-click a text</b> on the card to write right there (Enter or Ctrl+Enter accepts, Esc cancels). If the box shows a field ({titulo}, {texto}…), that value of the card is changed. It is a large editor for <b>that card alone</b>: on the left, the <b>layers</b> (and below, the selected layer); on the right, its <b>data</b>. What you change here doesn't touch the other cards.</td></tr>
+</table>
+<h3>Using the canvas</h3>
+<table>
+  <tr><th>Action</th><th>How</th></tr>
+  <tr><td>Add</td><td>A ribbon button (it goes in the center), <b>＋ Add</b> or a <b>double click</b> on the canvas</td></tr>
+  <tr><td>Connect</td><td>Cards and groups have their socket on the <b>left</b> of the header; the Reference and the Treacheries, Enemies and Weaknesses groups have the <b>“Cards”</b> socket on the <b>right</b>. Drag from one to another (in either direction); the compatible ones light up. You can drop on the node's header. Cards you add with the ribbon are attached to their group automatically.</td></tr>
+  <tr><td>Disconnect</td><td>Drag from the input socket and drop on an empty spot, or click the cable and press <kbd>Del</kbd></td></tr>
+  <tr><td>Zoom</td><td>Mouse wheel. Button ⤢: see everything.</td></tr>
+  <tr><td>Select several cards</td><td>On the card tabs: <b>Shift + click</b> adds or removes a card; <b>Shift + drag</b> on the background selects all those in an area. Click the background or press <b>Esc</b> to clear the selection. Dragging one of the selected cards moves them all; on the card tabs, the right-hand panel also lets you <b>change the collection</b> of all of them at once.</td></tr>
+  <tr><td>Sort and group cards</td><td>On Treacheries, Enemies, Weakness, Investigator, Others and a collection's tab: <b>drag</b> a card wherever you like (for example, put enemies with the same trait together). It lines up with the nearby cards. The arrangement is saved with the project and <b>doesn't change the number</b> of the cards: to make the numbers follow the arrangement, click <b>№ Number like this</b>. <b>▤ Arrange in rows</b> goes back to the automatic arrangement.</td></tr>
+  <tr><td>Delete cards</td><td>The <b>🗑 Delete</b> button at the top (next to ⤢) or the <b>Del</b> key: deletes the selected card or cards (it asks first if there are several). Ctrl+Z undoes it.</td></tr>
+  <tr><td>Pan the canvas</td><td>Right button, or hold <kbd>Space</kbd> and drag, or drag on an empty spot</td></tr>
+  <tr><td>Move a node</td><td>Drag its header</td></tr>
+  <tr><td>Open</td><td><b>✎</b> or double-click a card: its own editor (that card only). Double-click “Agenda and Act” or “Locations”: their tab.</td></tr>
+</table>
+<p>When you select a node, the right-hand panel shows its data and, if it is a card, the preview of the front and back.</p>
+
+<h2 id="nodos">4. Node types</h2>
+<p>There is <b>one node for each card type</b>. Each type comes with its layout (edited once for all the cards of that type) and its own fields, separated by side.</p>
+<table>
+  <tr><th>Node</th><th>Where</th><th>What it has</th></tr>
+  <tr><td><b>Reference</b></td><td>Nodes</td><td><b>Root of the scenario.</b> It defines the <b>scenario icon</b>, the copyright, the first number and the number of figures, and <b>counts the total number of cards</b> (with copies). Its “Cards” input receives the rest. As a card: difficulty (Easy/Standard · Hard/Expert) and 4 chaos tokens; number with a/b.</td></tr>
+  <tr><td>Agenda and Act (group)</td><td>Nodes</td><td>Represents all the Agendas and Acts on its tab. It is linked to the Reference.</td></tr>
+  <tr><td>Treacheries / Enemies / Weaknesses (groups)</td><td>Nodes</td><td>Groups that cards attach to, through their “Cards” socket. Treacheries accepts Treacheries; Enemies, Enemies and Unique enemies; Weaknesses, weaknesses of every type. The numbering is ordered in their panel (▲▼).</td></tr>
+  <tr><td>Locations (group)</td><td>Nodes</td><td>Represents all the Locations. The numbering of the locations is ordered in its panel (▲▼).</td></tr>
+  <tr><td>Agenda</td><td>Agenda and Act</td><td>Label and no. (Agenda 1a/1b, automatic), title, flavor text, text, doom. Always “a” on the front and “b” on the back (the “b” is on the label in the back's column). The text wraps around the doom circle.</td></tr>
+  <tr><td>Act</td><td>Agenda and Act</td><td>Same as the Agenda, with clues to advance. The front mirrors the Agenda.</td></tr>
+  <tr><td>Location</td><td>Locations</td><td>Location symbol, shroud, clues, victory and connection icons (automatic, from the arrows).</td></tr>
+  <tr><td>Treachery</td><td>Nodes</td><td>Traits, text, flavor text. Encounter card back.</td></tr>
+  <tr><td>Enemy / Unique enemy</td><td>Nodes</td><td>Fight, health, evade, damage and horror (no. of icons). The unique one has a star and a subtitle.</td></tr>
+  <tr><td>Weakness</td><td>Nodes</td><td>Type, “Weakness” subtype, traits, text. It has its own scenario icon (it doesn't take the Reference's). Player card back.</td></tr>
+  <tr><td>Collection</td><td>Nodes</td><td>Name and icon (black SVG). Linked cards are marked 1/4, 2/4… The cards on the tabs choose their collection in their panel (“Collection” list).</td></tr>
+</table>
+<p>Connections: <b>group → Reference</b> (“Cards” socket). Cards belong to their group by type, and their collection is chosen in their panel. A <b>New</b> project starts with only the Reference and the basic groups.</p>
+<p><b>Numbering</b>: by blocks, see <a href="#numeracion">section 7</a>.</p>
+<p><b>Priority of the data</b> (the last one wins): the type's default values → collection → reference → the card's own data → automatic. In the card's panel, a label shows where each value comes from.</p>
+<p><b>Scenario and collection icons</b>: they are set for the whole scenario in the <b>Reference</b> (white icon) and in each <b>Collection</b> (black icon). To change them on one card only, open the “Scenario and collection icons” section in its data and choose another asset; choosing the Reference's one makes the card inherit it again.</p>
+<p><b>Text size</b> (Agenda, Act and Weakness): 8.5 pt; if it doesn't fit, it goes down automatically to a minimum of 7 pt. If it still doesn't fit, the box is marked with a <b>dashed red border</b> in the editor (it isn't exported): shorten the text.</p>
+<h3 id="mapa">“Locations” tab</h3>
+<ul>
+  <li><b>Subtitle</b> (v0.78): in a Location's panel, set <b>With subtitle: Yes</b> and write the text below. The frame changes by itself to the one with the plaque, on both sides. With “No” the usual one comes back and the text you wrote is kept. You don't need to update the templates.</li>
+  <li>Add locations with the <b>Location</b> button on the ribbon; you fill in their data in the right-hand panel. Place them as they would be on the table.</li>
+  <li>Drag the <b>+</b> of one location to another to connect them (both ways). Click an arrow to make it one-way, reverse it or delete it.</li>
+  <li>Each location has a <b>symbol</b> (a free one is assigned automatically; change it in its data). The 6 circles at the bottom show the symbols of the locations you can go to from it.</li>
+</ul>
+<h3 id="historia">“Agenda and Act” tab</h3>
+<ul>
+  <li>Add Agendas and Acts with the ribbon buttons. They read like an open book: the <b>Agendas on the left</b> and the <b>Acts on the right</b>, from top to bottom, with each number on its row.</li>
+  <li>Join each Agenda to the next with arrows (and each Act to the next). The number 1a/1b, 2a/2b… follows the arrows, and the cards move into place by themselves. If an Act leads to two alternative Acts, they are placed one below the other.</li>
+  <li>If you drag a card, they all stay where you put them. <b>▥ Lay out vertically</b> arranges them automatically again.</li>
+</ul>
+<div class="note">Projects saved with v0.6 (with a separate “Scenario” node) are converted automatically when you open them: the Scenario data goes to the Reference and the group nodes appear.</div>
+
+<h2 id="maquetacion">5. Layout (layers)</h2>
+<div class="note"><b>Template or card.</b> The <b>templates</b> (the design of each card type) are changed only in the <a href="#programas">Card designer</a>. In the Scenario creator, a card's editor (<b>✎</b> or double click) moves the layers of <b>that card alone</b>: use it to adjust a text that doesn't sit right. Layers you have changed have an orange dot in the list.
+<br><b>↺ Reset to template</b> (on the ribbon) removes all the card's adjustments; <b>↺ Reset this layer to the template</b> (with the layer selected) removes only that layer's. The texts and data are not touched, and it can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</div>
+<p>The layer editor is the same in both programs. In the data on the right, only the side you are viewing is unfolded; clicking <b>Front</b> or <b>Back</b> unfolds one and folds the other. Top of the list = in front on the card.</p>
+<ul>
+  <li><b>Layers</b>: Text, Image, Shape, Icon. Drag them on the card; the yellow square changes the size (<kbd>Shift</kbd> keeps the proportions). Arrow keys: move 1 px (<kbd>Shift</kbd> 10 px).</li>
+  <li><b>Width of the left-hand panel</b>: drag the handle next to its scroll bar. A wider panel fits more columns of assets. Double-click the handle for the normal width. It is remembered for next time.</li>
+  <li>The <b>dashed blue line</b> is the cut line; what is outside it is the bleed.</li>
+  <li><b>{field}</b>: any text or image can use a field, e.g. <code>{titulo}</code>, <code>{ilustracion}</code>. The fields appear in “Data”.</li>
+  <li><b>Text by baseline</b>: with “Vertical = baseline”, the first baseline is at “Baseline” px from the top edge of the box, as in InDesign.</li>
+  <li><b>Size in pt</b>: 1 pt = 4.1667 px at 300 ppi.</li>
+  <li><b>Auto-fit</b>: if the text doesn't fit, it is reduced until it does. <b>Minimum auto-fit size</b> (px) sets how far it can go down (7 pt = 29.17 px); if it still doesn't fit, red border.</li>
+  <li><b>Circular gap</b> (text): <code>cx,cy,r</code> in px of the card. The text wraps around that circle (e.g. the doom or clues one: <code>562,662,60</code>).</li>
+  <li><b>CMYK ink</b> (text and shape layers): sets the exact ink, e.g. <code>0,0,0,100</code>. Empty = automatic: black is printed with K only and overprints; the other colors are converted with the profile.</li>
+  <li><b>Tint</b> (icons): tints an SVG/PNG with a color (e.g. <code>#ffffff</code> for a white scenario icon).</li>
+  <li><b>Use an image as the back</b>: turns the side into a single image <code>{trasera}</code>.</li>
+  <li><b>Outline</b> (text): color and thickness in px of the line around the letters, behind the fill (the fight, health and evade figures).</li>
+  <li><b>Symbols: scale / raise</b> (text): size and height of the symbols inside that layer. E.g. in “Health” write <code>6[porinvestigador]</code> and the symbol comes out small and raised.</li>
+</ul>
+
+<h3 id="enemigos">Enemies: damage and horror</h3>
+<p>The <b>Unique enemy</b> node adds the star before the name (<code>[unico]{titulo}</code>) and the <b>Subtitle</b> line.</p>
+<ul>
+  <li>In the card's data, <b>Damage</b> and <b>Horror</b> are the number of icons (0, 1, 2, 3…). With 0 there are none.</li>
+  <li>The damage and horror layers have the box of the <b>first icon</b>, the one nearest the set icon. Move it to change where the row starts.</li>
+  <li><b>X step / Y step of each copy</b>: how far each icon is moved from the previous one. By default, damage −43 / −14 (to the left and slightly up, following the curve) and horror +46 / −14. With both at 0, the icons are placed in a row using the spacing.</li>
+  <li>The repeat count, X step and Y step accept <code>{fields}</code>: if one particular card needs another arrangement, put e.g. <code>{paso_herida}</code> in the layer and the value on that card.</li>
+  <li>The figures (<code>{combate}</code>, <code>{vida}</code>, <code>{evitar}</code>) are cream with a dark outline.</li>
+</ul>
+
+<h2 id="texto">6. Text: bold, symbols and fonts</h2>
+<p>The <a href="guia-simbolos-en.html"><b>Symbol guide</b></a> shows what each icon and each format looks like, with a card to try them on. You can also open it with <b>✶ Symbols</b>, on the program's top bar.</p>
+<table>
+  <tr><th>Write</th><th>Result</th></tr>
+  <tr><td><code>**Revelation**</code></td><td><b>Revelation</b> (bold)</td></tr>
+  <tr><td><code>*Cultist*</code></td><td><i>Cultist</i> (italics)</td></tr>
+  <tr><td><code>[voluntad]</code> <code>[accion]</code> <code>[reaccion]</code> …</td><td>A symbol from the icon font on the same line (willpower, action, reaction…)</td></tr>
+  <tr><td><code>[rombo:combate]</code></td><td>The colored skill diamond, inside the sentence (v0.65). Works with voluntad, intelecto, combate, agilidad and comodin</td></tr>
+  <tr><td><code>[hab:combate]</code></td><td>The same diamond, centered and alone on its line</td></tr>
+  <tr><td><code>[img:Craneo]</code></td><td>A small asset inside the text</td></tr>
+  <tr><td><code>[f=Teutonic]text[/f]</code></td><td>Another font within the same line</td></tr>
+  <tr><td><code>[c=#7a2a1c]text[/c]</code></td><td>Another color</td></tr>
+  <tr><td><code>[t=1.2]text[/t]</code></td><td>Another size (1.2 = 120%)</td></tr>
+  <tr><td>A line starting with <code>&gt;</code></td><td>Flavor text (centered italics)</td></tr>
+  <tr><td>A line starting with <code>-- </code></td><td>A bullet with the diamond used in the lists of the original cards. Since v0.32 it is the same on all cards</td></tr>
+  <tr><td><code>[bolo]</code></td><td>The bullet on its own, anywhere in the text. It is a symbol from the “Símbolos” font: you can retouch it in <b>Aa Type</b></td></tr>
+</table>
+<p>Each line break is a paragraph. In the “Data” panel, “Icons and formatting” has all the symbols, to insert them with one click.</p>
+<p>Symbols:</p>
+<table>
+  <tr><th>Skills</th><td><code>voluntad</code> willpower · <code>intelecto</code> intellect · <code>combate</code> combat · <code>agilidad</code> agility · <code>comodin</code> wild</td></tr>
+  <tr><th>Actions and others</th><td><code>accion</code> action · <code>reaccion</code> reaction · <code>libre</code> free · <code>porinvestigador</code> per investigator · <code>unico</code> unique · <code>debilidad</code> weakness</td></tr>
+  <tr><th>Chaos bag</th><td><code>craneo</code> skull · <code>sectario</code> cultist · <code>tablilla</code> tablet · <code>antiguo</code> elder thing · <code>fracaso</code> auto-fail · <code>arcano</code> elder sign · <code>bendicion</code> bless · <code>maldicion</code> curse</td></tr>
+  <tr><th>Classes</th><td><code>guardian</code> guardian · <code>buscador</code> seeker · <code>rebelde</code> rogue · <code>mistico</code> mystic · <code>superviviente</code> survivor</td></tr>
+</table>
+
+<h2 id="numeracion">7. Numbering by blocks (v0.26)</h2>
+<p>You manage it from <b>Nodes</b>, with the <b>№ Numbering</b> button (or with nothing selected) and in the Reference's panel. Each group in the scenario (Agenda and Act, Locations, Enemies…) is a <b>block</b>, and each <b>Collection</b> is another block with all its cards in a row, even if they are of different types. Each node shows its range, for example “no. 24–27”.</p>
+<ul>
+  <li><b>Order</b>: drag the blocks or use ▲▼. The Reference always goes first. When you add or remove cards, the blocks that follow shift automatically.</li>
+  <li><b>Starts at</b>: type a number to fix where a block starts (📌). The following ones continue from there. Empty = it follows the previous block. A collection that starts at 24 with four cards takes up 24 to 27.</li>
+  <li><b>Warnings</b>: ⛔ if two blocks overlap and ⚠ if some numbers are left unused. They also appear in <b>⚠ Check</b>.</li>
+  <li><b>Order within a block</b>: ▲▼ in the group's or the Collection's panel, or <b>№ Number by position</b>, which follows where the cards are on their tab: from left to right and top to bottom; if you have separated the cards into piles, it numbers each whole pile. Before changing anything, it shows which numbers change. On the tabs, it is the <b>№ Number like this</b> button. Agendas and Acts always follow their arrows.</li>
+  <li><b>☰ List of all the cards</b>: one line per number, with its position in the collection, type and block. It is for reference; a click takes you to the card.</li>
+  <li><b>Unique number</b> (<code>{numero}</code>): each copy takes one; the a/b sides share theirs. “Figures”, in the Reference, pads with zeros (3 → 007).</li>
+  <li><b>Number in the set</b> (<code>{posicion}</code>): 1/4, 2/4… within the Collection, in the same order.</li>
+</ul>
+
+<h2 id="cmyk">8. Exporting in CMYK</h2>
+<ol>
+  <li>Click <b>Export CMYK</b>. The program prepares each side (the texts are rendered as masks at the chosen resolution: 300 or 600 ppi) and the server assembles the final card.</li>
+  <li>Each Image layer is replaced by the original CMYK TIFF from <code>piezas/</code> with the same name.</li>
+  <li>The result appears in <code>salida/YYYYMMDD-HHMMSS/</code>: one CMYK TIFF per side (<code>182-Dreams_of_Rlyeh-a.tif</code>, <code>-b</code> for the back) and <code>cartas.pdf</code> with all the sides, with an output profile, trim box (TrimBox) and bleed box (BleedBox).</li>
+</ol>
+<div class="note">When it finishes you will see a log. If an image had no TIFF, it appears under “AVISO” (warning) and its converted PNG/SVG version was used.</div>
+<h3 id="tinta">Lowering the ink (v0.50)</h3>
+<p>With <b>Lower the ink to 300% at most</b> ticked (it is by default), points over the limit are brought down to it: cyan, magenta and yellow are removed and part is replaced with black, so that the color hardly changes. The rest of the card stays the same. It only affects the exported files: your TIFFs in <code>piezas/</code> are not touched. Ask your print shop for the limit and type it there; it is saved with the project.</p>
+<h3 id="cambios">Exporting only what has changed (v0.50)</h3>
+<p>The program remembers the last six exports. Tick <b>Export only what has changed</b>, choose since which one, and you will see the list of cards that need printing again and why: new, text or design, image, or just the number. If you add a card, the following ones change number; you can leave them out and they will still be listed as pending next time. It also says which cards no longer exist, so that you can take them out.</p>
+<ul>
+  <li>The folder has “cambios” (changes) in its name and contains only those cards.</li>
+  <li>An image counts as changed if its file has another date or another size.</li>
+  <li>Save the project after exporting: the list is stored inside it.</li>
+</ul>
+<p><b>🖨 Proof</b> is only for checking on screen or on a home printer (RGB).</p>
+<h3 id="prueba">🖨 Proof (v0.38)</h3>
+<p>It asks for the format (<b>PNG</b> or <b>PDF</b>) and how you want it. The files are saved in <code>salida/prueba-RGB-YYYYMMDD-HHMMSS-project/</code>.</p>
+<ul>
+  <li><b>Single cards</b>: each card in its orientation (agendas and acts in landscape) and with its bleed. In PNG you get one file per side (<code>-a</code>, <code>-b</code>); in PDF, one per card with the back on the second page. The back is only included if it has text; tick <b>Include image-only backs</b> if you want them all. You get one of each card; tick <b>All the copies</b> if you also want the repeated ones.</li>
+  <li><b>On A4 sheets</b>: 9 cards per sheet at actual size, with 1 mm of bleed and cut marks. After each sheet of fronts comes the sheet of their backs, with all the card backs, arranged so that they line up when printed double-sided. Agendas and acts are rotated. The margin says that it is RGB and not for professional printing.</li>
+</ul>
+<div class="note">When printing the sheets, choose <b>actual size (100%)</b>, <b>double-sided</b> and <b>flip on long edge</b>.</div>
+<p>Without the server, “Export CMYK” downloads <code>paquete-impresion.zip</code> and you process it by hand:</p>
+<pre>python exportar_cmyk.py paquete-impresion.zip --tiff piezas --salida salida --pdf --tinta 300 --bajar-tinta</pre>
+
+<h2 id="tts">8b. Testing in Tabletop Simulator (🎲 TTS, v0.50)</h2>
+<p>It creates the scenario so that you can play it in Tabletop Simulator, with all the copies and their backs. The Encounter deck comes face down; the Reference, Agendas, Acts and Locations, laid out; and each collection, in its own row of piles. The cards you removed from the deck in 🎴 Draw go in a separate pile.</p>
+<div class="note">These steps are for the downloadable version. On the website, <b>🎲 TTS</b> downloads a ZIP: open it with the <a href="que-es-en.html#exportador">exporter for Windows</a>, which creates the files for the game.</div>
+<ol>
+  <li>Click <b>🎲 TTS</b> and create it. It is saved in <code>salida/tts-date-name/</code> and, if the game is on this computer, also in its saved objects.</li>
+  <li>In the game, create a game and open <b>Objects → Saved Objects</b>. If it isn't there, copy the <code>.json</code> and the <code>.png</code> to <code>Documents\My Games\Tabletop Simulator\Saves\Saved Objects</code>.</li>
+  <li>The images are read from <code>salida/</code>: don't move or delete that folder.</li>
+  <li>To play with other people, first upload the images from within the game: <b>Upload → Cloud Manager</b>, the upload-all arrow, and save the object again. Otherwise, the others won't see the cards.</li>
+</ol>
+
+<h2 id="proyectos">9. Saving and opening</h2>
+<ul>
+  <li>The project is saved in the browser by itself while you work.</li>
+  <li><b>💾 Save</b> writes it to <code>proyectos/</code> with the name typed on the top bar (if it is empty, it asks). When it finishes, a window says <b>Project saved successfully</b> and in which file; if something fails, it says that it <b>has not been saved</b> and why. If the file on your computer is newer than what you see (for example, because you saved it from another browser), the program warns you when it opens, when you return to its window and before saving over it (v0.49). <b>Open</b> shows that folder. The project stores the settings and the names of the assets, not the images.</li>
+  <li><b>🃏 Example</b> opens a small ready-made scenario (13 cards) or, in the Investigator Creator, an investigator with her cards. If you have something open, a backup is saved first: it is in <b>Open → Backups</b>. In the Card designer, <b>🃏 View with</b> shows the template with other cards or with long texts, without changing it.</li>
+  <li><b>Automatic backups</b>: with the program opened from <b>Iniciar</b>, every 3 minutes (only if there are changes) and when you close the tab, a backup is saved in <code>proyectos/copias/</code> with the project's name and the date. The last 30 of each project are kept. To restore one: <b>📂 Open → Backups…</b></li>
+</ul>
+<h3 id="copia">🗄 Full backup, to keep outside the computer (v0.65)</h3>
+<p>The automatic backups are on this same computer and don't include the images. The <b>🗄</b> button makes a single <code>.zip</code> file with the project you have on screen, its images, your fonts and the templates. It is saved in <code>salida/</code>: copy it to a USB stick or to the cloud.</p>
+<ul>
+  <li>You can save <b>only this project's images</b> or <b>the whole assets folder</b>. The window says how much space each option takes. The program checks the file when it finishes and warns you if an image is missing.</li>
+  <li>The program itself is not included. On a new computer, install Arkham-Nodos first and then restore the backup.</li>
+  <li>Licensed fonts, such as Arno Pro, are included: keep the file to yourself.</li>
+  <li><b>Restoring</b>: <b>📂 Open → Restore a full backup…</b> Before touching anything, it says which files are missing and which are different from yours. If any is different, you choose whether to keep yours or use the ones in the backup; yours are saved separately, in <code>salida/antes-de-recuperar-…</code>. If you already have another project with that name, it is not touched: the restored one is saved under a name that says it was restored.</li>
+</ul>
+<h3 id="comparar">⇄ Comparing two versions (v0.65)</h3>
+<p>Choose <b>Before</b> and <b>After</b>: what you have open, another project, a backup or another file. You see the cards that change, with what was removed crossed out and what is new highlighted, the new cards, the removed ones, the texts of the guide, the paths between locations and the templates with a different design. <b>View both cards</b> shows them side by side. Cards that only change number are listed separately. Comparing doesn't change either project.</p>
+
+<h2 id="hoja">9b. Sheet, import and check</h2>
+<h3>▦ Sheet</h3>
+<p>It shows thumbnails of all the cards in the scenario with their number (and ×2, ×3 if they have copies), in numbering order. You can view the front, the back or both sides and change the size with − / +. Double-click a card to open it in its editor.</p>
+<p><b>🖨 Proof PDF</b> opens the print dialog with 9 cards per A4 sheet at actual size, with a cut line and their number below. Choose “Save as PDF” in the dialog. It is an RGB proof; for a print shop use <b>Export CMYK</b>.</p>
+<h3>⇪ Import</h3>
+<p>It creates cards from an Excel file (<code>.xlsx</code>, first sheet) or a CSV. One card per row; the first row has the names of the columns, which are in Spanish:</p>
+<ul>
+  <li><b>tipo</b> (type, required): <code>Traición</code> (Treachery), <code>Enemigo</code> (Enemy), <code>Enemigo único</code> (Unique enemy), <code>Debilidad</code> (Weakness), <code>Plan</code> (Agenda), <code>Acto</code> (Act), <code>Lugar</code> (Location), <code>Carta de Historia</code> (Story Card), <code>Plan a carta completa</code> (Full-card Agenda) or <code>Acto a carta completa</code> (Full-card Act). On a Location, if there is a <b>subtitulo</b> column, the subtitle is turned on automatically.</li>
+  <li><b>titulo</b> (title, required), <b>texto</b> (text), <b>rasgos</b> (traits), <b>ambientacion</b> (flavor text), <b>coleccion</b> (collection, created if it doesn't exist) and <b>copias</b> (copies).</li>
+  <li>Any other value, with the name of its field: <code>combate</code> (fight), <code>vida</code> (health), <code>evitar</code> (evade), <code>herida</code> (damage), <code>horror</code>, <code>victoria</code> (victory), <code>pistas</code> (clues), <code>velo</code> (shroud), <code>perdicion</code> (doom), <code>umbral</code> (clues to advance)…</li>
+</ul>
+<p>The text accepts the same marks as the program (<code>**bold**</code>, symbols…). If there is already a card with the same type and title, its data is updated instead of being duplicated, so you can correct the Excel file and import it again. The <b>Download template</b> button gives you an example CSV that Excel opens.</p>
+<p><b>⇩ Export texts to Excel</b> (in the same Import window) saves all the cards to an <code>.xlsx</code> with these same columns. Correct it in Excel and import it again: each row goes back to its card (same type, title and collection). An empty cell doesn't delete the value the card already has.</p>
+<h3>🗺 Location map PDF</h3>
+<p>On the <b>Locations</b> tab, the <b>🗺 Map PDF</b> button creates a help sheet for laying out the cards when you play, with the arrangement and arrows of the tab. By default it uses the <b>unrevealed</b> locations (you can choose “Revealed”). Page 1: A4 landscape with the thumbnails and arrows. Page 2: the map at card size (63.5 × 88.9 mm, with a cut line), with only the symbols, the names (optional) and the arrows; if the map is wider than it is tall, it is rotated to make the most of the card. The print dialog opens: choose “Save as PDF” and 100% scale.</p>
+<h3>🔍 Find</h3>
+<p>The box on the right of the tabs searches all the cards by title, traits or any text (accents don't matter). Click or <kbd>Enter</kbd>: goes to the card's tab and selects it; ✎ or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>: opens it in its editor. <kbd>Esc</kbd> clears the search.</p>
+<h3>Duplicating and exporting a collection</h3>
+<p><b>⧉ Duplicate</b> (card panel or <kbd>Ctrl</kbd>+<kbd>D</kbd>, also on the tabs) creates an identical card with “(copia)” in the title. In a Collection's panel, <b>⧉ Duplicate collection</b> copies the whole of it, with its group nodes and its cards; <b>▦ Collection sheet</b> and <b>⇩ Collection CMYK</b> show or export only its cards (the folder in <code>salida/</code> has its name). In the Sheet and when you click Export CMYK you can also choose: the whole scenario, the scenario only (no collection) or one collection.</p>
+<h3>⚠ Check</h3>
+<p>The window has five tabs: Cards, Game texts, Guide, Pre-press and English.</p>
+<h4>Cards</h4>
+<p>It goes through all the cards and lists, for each one: ⛔ texts that don't fit even at the minimum size, assets that are missing, repeated numbers and cards that don't count in any Reference; ⚠ cards without an illustration or frame; ℹ encounter cards without a collection and provisional titles. Double-click a card in the list to open it.</p>
+
+<h4>Game texts (v0.32)</h4>
+<p>It checks the <b>Spanish</b> texts, against the Spanish rules terms, so it won't help you if you only write in English. It points out:</p>
+<ul>
+  <li>Terms written differently from <b>✎ Your list of terms</b>. The starting list follows the Spanish editions of the <i>Arkham Grimoire</i> (2026) and the <i>Rules Reference</i> (2016): change it to suit you. If you already have a saved list, the program uses yours; with <b>Starting list</b> you can see the one included. One line per term: <code>Cazador = hunter, cazadora</code> (first the right form, then the wrong ones after the “=”). It is saved in <code>listas/terminos.txt</code> and applies to all your projects.</li>
+  <li>Icons that are missing or don't exist (<code>[volutad]</code>), and unclosed bold text.</li>
+  <li>Cards that are mentioned but don't exist in the scenario, and proper names written in two ways. With <b>It's fine</b>, the name is added to your list and it won't be flagged again.</li>
+</ul>
+<p><b>Correct</b> changes only that text; it can be undone with Ctrl+Z.</p>
+<h4>Guide (v0.50)</h4>
+<p>It compares the texts on the 📖 Guide tab with the cards and points out:</p>
+<ul>
+  <li>Names that don't exist or that look like a card's (with <b>Correct</b>).</li>
+  <li>Copies, number of cards in each collection, collection numbers (69 to 80, 16/27…) and Agenda or Act numbers that don't match.</li>
+  <li>Resolutions that are referred to but aren't in the guide, icons that don't exist and missing images.</li>
+</ul>
+<p><b>Go</b> opens that section in the Guide. <b>It's fine</b> adds the name to your list and it won't be flagged again.</p>
+<h4>Pre-press (v0.32)</h4>
+<p><b>Measure now</b> prepares the cards just as when exporting in CMYK and measures two things: the total ink (C+M+Y+K) and the resolution at which each image is printed. It takes almost as long as an export. The limits, 300% and 250 ppi, can be changed right there and are saved with the project. <b>Measuring doesn't change anything.</b> When exporting, the ink is automatically lowered to the limit (<a href="#tinta">see</a>). The area with too much ink can be shown in red.</p>
+<h3 id="resumen">📊 Summary (v0.32)</h3>
+<p>How many cards there are of each type, with copies, and the averages, minimums, maximums and totals of fight, health, evade, damage, horror, shroud and clues. Choose whether it counts the whole scenario or one collection, and the number of investigators, which multiplies the values with <code>[porinvestigador]</code>.</p>
+<h3 id="idiomas">Scenario in two languages (v0.34)</h3>
+<p>A single layout with the texts in Spanish and in English. The <b>ES | EN</b> buttons at the top change the language of the program (menus, panels and windows) and also what you see, what you write and what comes out in Sheet, PNG, Proof and Export. The program remembers the last one you chose.</p>
+<div class="note"><b>If you only work in English</b>, choose <b>EN</b> before you start and write as usual. Sample texts, card types and default titles also appear in English.</div>
+<p>A project with texts of your own in Spanish and nothing translated is shown and exported entirely in Spanish, even if the program is in English.</p>
+<ul>
+  <li><b>Note:</b> with <b>EN</b> active, what you write on a card is saved as its English text; if it also has a Spanish text, you can still see it above each box. Images, numbers, layers and copies are the same in both languages.</li>
+  <li>“Traición”, “Lugar”, “Victoria 1.”, “Fácil / Normal” and other fixed texts are translated automatically. Anything left to translate appears in Spanish.</li>
+  <li><b>⚠ Check → English</b>: which texts are missing and which ones you have changed in Spanish after translating them. <b>⇩ Excel for translating</b> gives you an <code>_en</code> column next to each text; fill it in and load the file again with <b>⇪ Import</b>. Don't change the titles in Spanish: they are how each card is recognized.</li>
+  <li>When you <b>Export CMYK</b> you can choose Spanish, English or both (two folders; the English one has “EN” in its name).</li>
+  <li>English can take up more or less space: with EN active, run <b>⚠ Check → Cards</b> to see whether everything fits.</li>
+</ul>
+<h3 id="robar">🎴 Drawing test cards (v0.33)</h3>
+<p>It shuffles the Encounter deck (Enemies and Treacheries, with all their copies) and draws on screen.</p>
+<ul>
+  <li><b>Draw 1</b>, a click on the deck or the <kbd>space bar</kbd>: one card. <b>Mythos phase</b>: one per investigator.</li>
+  <li>When you draw again, Treacheries go to the discard pile by themselves and Enemies stay in play. With each card's buttons you move it wherever you like. If the deck runs out, the discard pile is shuffled.</li>
+  <li><b>Which cards go in the deck</b>: take out the ones that are set aside during setup. It is remembered in the project; the game is not saved.</li>
+  <li>At the top you choose the whole scenario or one collection. <kbd>Esc</kbd> closes it.</li>
+  <li><b>📝</b> writes a note on that card without leaving the game (v0.50).</li>
+</ul>
+<h3 id="bolsa">☠ Chaos bag (v0.65)</h3>
+<p>It works out the probability of passing each test in the scenario at each difficulty. It is an exact calculation, not random draws.</p>
+<ul>
+  <li><b>The bag</b> is the one written in your Guide; if there is none, the one from the rulebook. With <b>+</b> and <b>−</b> you try other tokens without changing the Guide, and <b>↺</b> goes back to the starting one.</li>
+  <li><b>What each symbol is worth</b> comes from the Reference card. If it depends on something (“X is…”), it has a ⚠ and you have to enter the number yourself. You can also mark the tokens that make you reveal another one.</li>
+  <li><b>The investigator</b>: enter their skills and, in <b>Bonus</b>, the icons and cards they add to each test.</li>
+  <li><b>The tests</b> are read from texts written like <code>[voluntad] (3)</code>, from the fight and evade values of the Enemies and from the shroud of the Locations. Click the name to open the card. Tests without that format are not listed.</li>
+  <li>“If you fail…” effects are not part of the calculation. What you change is saved with the project and is not printed.</li>
+</ul>
+<h2 id="notas">9b bis. Playtest notes (📝 Notes, v0.50)</h2>
+<p>While you test the scenario, note on each card what is wrong with it: <b>Too strong</b>, <b>Too weak</b>, <b>Unclear</b>, <b>Typo</b> or <b>Other</b>, with a text if you like. You do it in the card's right-hand panel or in 🎴 Draw.</p>
+<ul>
+  <li><b>📝 Notes</b>, at the top, shows everything pending, with a button to open each card. You can also note something for the whole scenario and copy the list as text.</li>
+  <li>Tick the box when you solve it. Cards with pending notes show 📝 on their tabs.</li>
+  <li>The notes are saved with the project and are not printed. When you duplicate a card, the copy has no notes.</li>
+</ul>
+<h2 id="tipografias">9c. Font editor (Aa Type)</h2>
+<p>For designing your own fonts and symbols. The <b>Aa Type</b> button on the top bar.</p>
+<ul>
+  <li><b>＋ New</b>: enter the family name; it is the one that will appear in “Font” for the text layers. <b>⧉ Duplicate</b> is for making the bold or italics of the same family (change the weight or style).</li>
+  <li>On the left, the measurements (capitals, x-height, ascender, descender, space; 1000 units = the type size) and the list of letters. The grey ones are empty. <b>＋ Character</b> adds other signs.</li>
+  <li><b>✒ Pen</b> (P): click = corner point; click and drag = curved point; click on the first point (red border) = close the outline. With the pen, a click on a segment adds a point.</li>
+  <li><b>▸ Select</b> (V): drag points, handles or whole outlines; drag on an empty spot to select several; double-click a point = corner ↔ curved; Alt while dragging a handle = separates it from the other.</li>
+  <li>Holes (o, a, e, B…): draw another outline inside; the program hollows it out by itself.</li>
+  <li><b>⇪ SVG</b> / <b>📋 Paste SVG</b> (or Ctrl+V with the code copied from Illustrator or Inkscape): imports the filled shapes and fits them to the height of the capitals.</li>
+  <li><b>🖼 Trace</b>: a background image (a scanned sketch) to draw over; position, height and opacity are set in the right-hand panel.</li>
+  <li><b>📂 Open font</b>: opens a whole .otf/.ttf font (from <code>fuentes/</code> or elsewhere) with all its letters and measurements, to modify it. It is saved as a new family of yours; the original is not touched. To use a font as it is, you don't need the editor: copy it to <code>fuentes/</code> and click <b>⟳ Folders</b>.</li>
+  <li><b>⇪ Letters from another font</b>: copies the letters of a .ttf/.otf as a starting point. Only with fonts whose license allows it (OFL, like Crimson Pro or Teutonic). Not Arno Pro.</li>
+  <li>Spacing: blue line = width of the letter (drag it), or the Width and Left/Right margin fields.</li>
+  <li><b>＋ Symbol</b>: an icon of your own with a name. In the card text you write it as <code>[name]</code>, like the AH LCG icons, and it appears in the strip of symbols.</li>
+  <li>At the bottom, a test line with the font as it stands; the grey letters are not drawn yet (click to go to them).</li>
+  <li><b>💾 Save and install</b> (Ctrl+S): creates <code>fuentes/&lt;Family-Style&gt;.otf</code>, adds it to <code>fuentes.json</code> and makes it available in the layers straight away. The editable drawing is saved in <code>fuentes/propias/</code>. If you change the family or weight of one already saved, the previous one goes to <code>fuentes/propias/papelera/</code>.</li>
+</ul>
+<p>For more professional work (kerning, ligatures, many more tools) there is the <b>↗ Glyphr Studio</b> link (<a href="https://www.glyphrstudio.com/" target="_blank">glyphrstudio.com</a>), free and in the browser. It exports an .otf: copy it to <code>fuentes/</code> and click <b>⟳ Folders</b>.</p>
+<p class="suave">There is no kerning yet (adjusting pairs such as “AV”), nor ligatures. It uses opentype.js (MIT license).</p>
+
+<h2 id="registro">9d. Campaign log sheet (📜 Log tab)</h2>
+<p>A generic A4 sheet for recording the campaign, like the ones in the official boxes. It is saved with the project.</p>
+<ul>
+  <li>On the right: fixed title, campaign name (if you leave it empty there is a line to write it by hand), fonts, color of the “handwritten” ink, aged or white paper (to save ink), margin and background image (an asset).</li>
+  <li><b>Sections</b>: Investigators (a table with editable columns and rows; write texts in the left and right boxes to split a row like TRAUMA), Notes journal (a lined notebook with rings), Scenarios (one line per scenario; <code>#</code> = heading without a checkbox, <code>&gt;</code> = indent), Text box (for anything you want to note separately) and Chaos bag (a single line with the tokens and how many there are; icons <code>[craneo] [sectario] [tablilla] [antiguo] [fracaso] [signo]</code>).</li>
+  <li>Each section has a page, width (full or half sheet), column and height in mm. Half-sheet sections stack up in their column. If something doesn't fit, a red warning appears.</li>
+  <li><b>With the mouse</b>: hover over a block and drag it by the <b>✥</b> button to move it, or by the <b>bottom right corner</b> to make it larger or smaller (one millimeter at a time). From then on it stays where you left it; <b>↺ Automatic placement</b> returns it to its column.</li>
+  <li><b>↺ Use template</b>: the basic one (everything on one page), the one in columns or the extended one (full-page journal on the 2nd page).</li>
+  <li>You can write directly on the sheet (names, experience, notes…): what you write appears in the PDF. Leave it empty to print a blank sheet. <b>Clear what is written</b> deletes it.</li>
+  <li><b>🖨 Create A4 PDF</b>: opens the print dialog; choose “Save as PDF” (A4 size, margins “None” and with “Background graphics” on if your browser asks).</li>
+  <li>The sheet is created in the language the program is in at that moment. If yours is in Spanish, switch to <b>EN</b> and use <b>↺ Use template</b>.</li>
+</ul>
+
+<h2 id="guia">9d bis. Campaign guide (📖 Guide tab, v0.35)</h2>
+<p>A4 sheets with the introduction, the setup and the resolutions, with the same paper and fonts as the Log. It is saved with the project.</p>
+<ul>
+  <li>On the right are the sections: <b>Introduction</b> (narration in italics), <b>Setup</b> (it can add the list of Encounter sets with their icons by itself), <b>Warning</b> (“STOP! Do not read any further…”), <b>Resolution</b> (in a box), <b>Text</b>, <b>Scenario title</b> (starts a page, for campaigns with several scenarios) and <b>Image</b>. You can add, duplicate, reorder and remove them.</li>
+  <li>The text accepts the bold, italics and icons used on the cards, and also: <code># </code> small heading, <code>&gt; </code> narration and <code>-- </code> bullet. With spaces in front (<code>&nbsp;&nbsp;-- </code>), the bullet is second-level: further in and with a diamond (v0.54).</li>
+  <li>The text flows from column to column and page to page by itself, without splitting lines or leaving a heading alone at the end. A box that fits whole is not split.</li>
+  <li>In <b>Appearance</b>: fonts, letter size, one or two columns (new guides start with two), margin, paper and background image. Also the color of the headings (teal by default), the line below them, and the size of the page number and the color of its circle.</li>
+  <li><b>Icon of a collection</b> (v0.45): write <code>[col:The lighthouse]</code> with the name of the collection, or click it in “Icons and formatting”. <code>[col:escenario]</code> puts the scenario's, and <code>[img:Asset name]</code> any image among your assets.</li>
+  <li><b>Image boxes</b> (v0.45): loose images anywhere on the sheet. You can drag them, also to another page, and stretch them with the 8 points (with Shift, the corners keep the proportions). The frame can be rectangular or circular, with soft edges, and the image can go behind or in front of the text. Each box belongs to a page: if the text grows and moves to another page, the box doesn't move with it.</li>
+  <li><b>Color of each heading</b> (v0.52): the color square next to the title field changes only that heading; <b>↺</b> returns it to the default. The warning, the resolutions and the texts that go with them are brown, and the rest teal. The two default colors are changed in <b>Appearance</b>.</li>
+  <li><b>Resolution background</b> (v0.45): on each resolution, <b>Colored background</b> with its transparency; “Same on all” copies it to the others.</li>
+  <li><b>Page break before a heading</b> (v0.43): hover over the heading on the sheet and click <b>+ Page break</b>; another click removes it. There is also a checkbox when you open each section. It works for section titles and for the small headings (<code># </code>) inside the text; in these it is saved as a line with <code>---</code>, which you can also type yourself anywhere in the text.</li>
+  <li><b>🗺 Include the location map</b> (v0.41): adds an A4 sheet with the Location cards and their arrows, just as they are on the <b>Locations</b> tab, and keeps it up to date. It goes before the warning and the resolutions. On the sheet, drag the map to move it; pull a corner, or use the mouse wheel with the map selected, to change its size. In its section you choose unrevealed or revealed locations, you can rotate it 90°, in <b>Locations shown</b> (v0.44) you remove the ones you don't want on that map, and <b>⤢ Center and fit</b> puts it back in place.</li>
+  <li>With <b>EN</b> active you write the guide in English; “Introducción”, “Preparación” and “Resolución 1” are translated by themselves.</li>
+  <li><b>Sign and logo</b> (v0.63): if the scenario has a <b>Cover</b> with a sign, the A4 guide shows it above the title, with the board and the letters placed as on the cover; and at the end, the logo with the association and contact from the back cover. In the guide's panel, <b>Sign from the cover</b> and <b>Logo and contact at the end</b> remove them or change their size. The logo goes at the bottom of the last page; if there is no room, on a new page.</li>
+  <li><b>🖨 Create A4 PDF</b>: in the print window choose “Save as PDF”. Sections without text are left out.</li>
+</ul>
+<h3 id="guiacarta">The guide at card size (v0.53)</h3>
+<p>At the top of the Guide panel there are two buttons: <b>A4 guide</b> and <b>Card size</b>. The text and colors are the same in both. The image boxes, map, letters, columns and page breaks of the A4 guide don't change: when you go back to A4, everything is as you left it.</p>
+<ul>
+  <li><b>How many cards it takes up</b>: the box says so for the letter size you have and for others. Click a number to use that size.</li>
+  <li><b>Sections included</b>: untick the ones you don't want on the cards, for example the whole epic mode. They are still in the A4 guide.</li>
+  <li>Image boxes are not shown. The map shows only the icons and names. An Image section is reduced; if you prefer, write a text or a table in it for the cards.</li>
+  <li><b>Tables</b>: lines like <code>| Moves twice | 1 |</code>. The first one is the header. They also work in A4.</li>
+  <li><b>New sides</b>: the warning and each resolution start on another side. You change it with “+ Page break” over the heading, without touching the breaks of the A4 guide.</li>
+  <li><b>With the Cover</b> (Others tab) it forms a booklet: the cover is the first side, the guide starts on its back and the back cover is the last side. If there is a side left over, it stays blank before the back cover.</li>
+  <li><b>Card background</b> (v0.54), in <b>Appearance</b>: the same paper as the A4 guide or <b>Starry sky and parchment</b>. Any asset of yours also works. It doesn't change how many cards it takes up, or the A4 guide.</li>
+  <li><b>⇩ Export in CMYK</b>: only the booklet, double-sided and with bleed. Black text uses black ink only. In <b>Export CMYK</b> and <b>🖨 Proof</b>, the “The card-size guide, first” checkbox puts it before the scenario cards, without a number.</li>
+  <li><b>🖨 PDF for reading</b>: pages of 63.5 × 88.9 mm without bleed, to read it on screen or show it.</li>
+</ul>
+<h2 id="investigador">9e. Frames and investigator cards</h2>
+<p>The frames included with the program are our own drawings and are in <code>piezas/Marco_Tipo/PROPIOS</code>. If you put other frames in <code>piezas/Marco_Tipo/CAP01</code> with the names below (<code>agenda</code>, <code>act</code>, <code>treachery</code>…), a button appears to switch between the two sets. The program doesn't include them. All the cards use a canvas of <b>822 x 1122 px</b> (a card of 750 x 1050 = 63.5 x 88.9 mm + 3 mm of bleed); Agenda, Act and Investigator in landscape (1122 x 822).</p>
+<ul>
+  <li><b>Scenario</b>: Reference = <code>scenario</code>; Agenda = <code>agenda</code> / <code>agenda_back</code>; Act = <code>act</code> / <code>act_back</code>; Enemy = <code>enemy</code>; Unique enemy = <code>enemy_subtitle</code>; Treachery = <code>treachery</code>. <b>Location</b>: unrevealed = <code>location_back</code>, revealed = <code>location</code>. Card backs: <code>encounter</code> and <code>player</code>.</li>
+  <li>Older projects move to the new templates by themselves when you open them (the previous layout of each type is kept inside the project, in <code>tiposAntiguos</code>). Cards with their own layout keep it: reset them to the template if you want the new one.</li>
+  <li><b>Investigator tab</b>: the ribbon has one button per class, with its symbol (<b>Guardian, Seeker, Mystic, Rogue, Survivor, Neutral</b>). Click one to choose the card of that class: <b>Investigator</b> (landscape, front and back), <b>Asset</b>, <b>Unique asset</b> (with ★ and subtitle: template <code>asset_&lt;class&gt;_subtitle</code>), <b>Event</b> and <b>Skill</b>; below are the weaknesses too, which are saved on the <b>Weakness</b> tab. “← Change class” goes back.</li>
+  <li><b>Asset lists in the card's panel</b>: “Illustration” only shows the images in <code>piezas/Imagenes</code>. The <b>frame</b> can't be changed, because the texts are placed for that frame; only on the <b>Investigator</b> tab (for example, the front of one type and a parallel back). The <b>card back</b> can be changed on all single-sided cards: by default, the player card back on player cards and the encounter one on scenario cards; you choose from the card backs in the root of <code>Marco_Tipo/CAP01</code>.</li>
+  <li><b>Story back</b>: in the panel of any single-sided card (Treachery, Enemy, Weakness, Asset…), “Back type” = <b>Story</b> replaces the card back with a Story card (<code>story_</code> frame; on player cards, that of their class, e.g. <code>story_guardian</code>) with its own <b>Title (back)</b> and <b>Text (back)</b>. The card is then numbered a/b (12a / 12b) and exported with both sides. In “✎ Edit this card” the Story back can be retouched for that card only. Going back to “Card back” restores the normal one.</li>
+  <li><b>Weakness tab</b>: the ribbon has one button per type: <b>Treachery</b>, <b>Asset</b>, <b>Unique asset</b> (<code>asset_weakness_subtitle</code>), <b>Event</b>, <b>Skill</b> and <b>Enemy</b>. Weaknesses you already had in Investigator are moved automatically.</li>
+  <li><b>Class</b> (Guardian, Seeker, Rogue, Mystic, Survivor, Neutral, Multiclass): it chooses the frame by itself (<code>asset_guardian</code>, <code>event_seeker</code>, <code>skill_rogue</code>, <code>investigator_mystic</code>…), the cost circle and the color of the icon boxes. In the Frame field you can choose another one by hand; the “according to the class” option goes back to automatic. If you add a subtitle to an Asset, it uses the <code>_subtitle</code> frame. The “Parallel” variant of the Investigator uses <code>investigator_parallel_…</code>.</li>
+  <li><b>Level</b>: 0 to 5 (pips in the cost circle) or empty = no level. <b>Skill icons</b>: write the Spanish words separated by spaces, e.g. <code>voluntad combate comodín</code> (up to 5 boxes). <b>Slot</b> and <b>second slot</b>: hand, two hands, arcane, ally, body, accessory, tarot… <b>Health</b> and <b>sanity</b> on an Asset: if you fill them in, the heart and brain appear (allies).</li>
+  <li><b>Unique</b>: “Yes (unique)” puts the star before the name.</li>
+  <li><b>Choosing the frames</b>: the <b>Frames</b> button only appears if you have added another set of frames. It changes all the cards in the project at once, on screen and when exporting, and doesn't touch the templates or the texts.</li>
+  <li><b>Chapter 1 or Chapter 2</b> (v0.70): with our own frames, <b>Chapter 1 | Chapter 2</b> appears next to it. In Chapter 2, Enemy, Unique enemy and Skill change. On enemies, the text ends in a straight line, the hearts and brains are in a row on either side of the symbol and Victory appears on a label on the right, only on the cards that have it. On Skill (v0.71), the class symbol moves to the right, the name goes on the left and the text reaches the edge. The program places those layers by itself; the templates don't change. The other types use the same frame in both chapters. It is saved with the project.</li>
+  <li><b>Skill with our own frames</b> (v0.71): one frame per class (<code>habilidad_propio_</code> and the class), with our own level crescent and icon boxes too.</li>
+  <li><b>Asset with our own frames</b> (v0.72): one frame per class, with and without a subtitle (<code>apoyo_propio_</code>, the class and <code>_sub</code>), the same in both chapters. The cost circle with the level, the heart, the brain and the slots are also our own. Story Asset uses the same frames.</li>
+  <li><b>Event with our own frames</b> (v0.73): one frame per class (<code>evento_propio_</code> and the class), the same in both chapters. Multiclass has two: the normal one, for two classes, and <code>evento_propio_multi_3</code>, for three, which you choose by hand in the Frame field. The cost circle and icon boxes are those of Asset and Skill.</li>
+  <li><b>Weaknesses with our own frames</b> (v0.74): the five types (<code>debilidad_propio_</code> and <code>traicion</code>, <code>enemigo</code>, <code>apoyo</code>, <code>evento</code> or <code>habilidad</code>), the same in both chapters. Asset, Event and Skill also have a version with a subtitle (<code>_sub</code>). The Enemy one uses <code>debilidad_propio_enemigo_historia</code>, with a circle for the icon; <code>debilidad_propio_enemigo</code>, with a triangle, is chosen by hand in the Frame field. The cost circle and icon boxes are also our own.</li>
+  <li><b>Investigator with our own frames</b> (v0.75): one frame per class, with its back (<code>investigador_propio_</code>, the class, and <code>_b</code> on the back), the same in both chapters. Parallel ones have <code>paralelo_</code> before the class and appear by themselves when you choose the “Parallel” variant. Multiclass and Specialist use the Neutral one. On parallel ones, the name, subtitle and four skills are written in white; if you give them another color in the template, yours is respected.</li>
+  <li><b>Reference and Scenario Card with our own frames</b> (v0.76): two matching frames, <code>referencia_propio</code>, with the gap for the scenario icon, and <code>referencia_propio_sin_icono</code>. The first is used by the Reference, on both sides, and by “Scenario with icon”; the second, by the Scenario Card on the “Others” tab and the Story back. They are the same in both chapters.</li>
+  <li><b>Card backs</b>: the cards use <code>reverso_propio_encuentros</code> (encounter) and <code>reverso_propio_jugador</code> (player). They are not the same as the official ones: if you mix your cards with those of the game, use opaque sleeves. If you add other backs called <code>encounter</code> and <code>player</code> to <code>piezas/Marco_Tipo/CAP01</code>, a button appears to choose between them.</li>
+  <li><b>Our own scenario frames</b> (v0.66 to v0.69): Agenda, Act, Location, Treachery, Enemy and Unique enemy use the frames in <code>piezas/Marco_Tipo/PROPIOS</code> (<code>plan_propio</code>, <code>plan_propio_b</code> for the back, and the same with <code>acto</code> and <code>lugar</code>; for Location, the first is the unrevealed side; the single-sided ones are <code>traicion_propio</code>, <code>enemigo_propio</code> and <code>enemigo_unico_propio</code>).</li>
+</ul>
+<p class="suave">The positions of texts and icons on the investigator cards were measured on scanned official cards; adjust them in the Card designer if something doesn't look right.</p>
+
+<h2 id="otras">9f. “Others” tab: special cards (v0.24)</h2>
+<p>Cards that don't appear in every scenario. On each one you choose what goes on the <b>front</b> and what goes on the <b>back</b>.</p>
+<ul>
+  <li><b>Scenario Card</b>: creates the predefined card, with text on both sides (<code>scenario_no_circle</code> frame). “Scenario with icon” uses <code>scenario</code>, with the scenario icon in the circle.</li>
+  <li><b>Story Card</b> (v0.78): a text that tells part of the plot, on both sides. In <b>Color of the bands</b> you choose General, Neutral, one of the five classes or <b>Another color</b>, which lets you set whichever you like; each side can have its own. There is a single frame of our own (<code>historia_propio</code>), with transparent bands, and the color goes underneath; with another set of frames, <code>story_</code> and the class is used, and “Another color” is only seen with our own frame. The back can be changed for a card back or for any other side, and “Story” is also in “Choose front and back…”.</li>
+  <li><b>Full-card Agenda</b> and <b>Full-card Act</b> (v0.78): for a special illustration that fills the whole card. They have their number, which you type by hand, the doom or clues in the circle and the same illustration on the back until you choose another. Frames: <code>completa_propio</code> and <code>completa_propio_b</code>, or <code>act_agenda_full_front</code> and <code>act_agenda_full_back</code> with another set. They are not part of the chain on the “Agenda and Act” tab.</li>
+  <li><b>Choose front and back…</b>: opens a window with the two sides. Front: Scenario, Story, Reference, Treachery, Enemy, Unique enemy, Location, Asset, Event, Skill or a Weakness. Back: the same, or an image card back.</li>
+  <li>The sides can be changed later in the card's panel (“Front: side type” and “Back: side type”). The frame and the position of the texts change together. The texts on the back are independent of those on the front. If that side had layers retouched by hand, they are lost when you change it.</li>
+  <li>Texts of the Scenario Card: <b>Title</b> (double underlined), <b>Heading</b> (centered, bold), <b>Note</b> (centered, italics) and <b>Text</b>. A line starting with <code>-- </code> has a bullet; one starting with <code>[centro]</code> is centered. Without a title, the text moves up and takes its place.</li>
+  <li>Numbering: with text on both sides, a/b (5a / 5b); with an image card back, no letter. Agenda, Act and Investigator can't be combined because they are in landscape.</li>
+  <li id="portada"><b>▣ Cover</b> (v0.53): one per scenario. It has a title on two lines, subtitle, illustration, number of investigators, author and legal text. You can put a landscape image (a sign) above the title, for example with the name of the game; the title moves down by itself to make room for it. If the board and the letters are two images, put the letters in their own field (v0.56): each one is a layer, and in <b>✎ Edit this card</b> they are moved and resized separately. Its back is the <b>back cover</b>: “Thank you for playing!”, a text, the logo, the name of your association and a contact. In “Back type” you can change it for a normal card back. It has no number and doesn't count among the scenario cards, and it comes first when exporting.</li>
+  <li>On the cover, the <b>📁</b> button chooses an image from your computer for the illustration, the sign or the logo, without copying it to <code>piezas/</code> first. The image is saved inside the project, reduced to 1800 px and in RGB; to print at the highest quality, copy the TIFF to <code>piezas/Imagenes</code> and choose it from the list.</li>
+</ul>
+
+<h2 id="apoyos">9g. “Story Assets” tab (v0.42)</h2>
+<p>A <b>Story Asset</b> is a character or an item found during the story that helps the investigators. It is a card type of its own, with its template in the Card designer: it has its collection icon at the top right, and health and sanity in the center of the foot. The Asset cards of player decks are still on the <b>Investigator</b> tab.</p>
+<ul>
+  <li><b>Non-player character</b>: creates a unique Story Asset, with subtitle, health and sanity. <b>Item</b>: without subtitle, health or sanity. Both start without cost, level or icons; everything can be changed in the card's panel. Leave health or sanity empty to hide it.</li>
+  <li><b>Back type</b> (in the card's panel, in the back's group):
+    <ul>
+      <li><b>Scenario card back</b> (image only): the card belongs to a single scenario. This is the one used when you create it.</li>
+      <li><b>Player card back</b> (image only): in a long campaign, the card can become part of the player's deck in the next scenario.</li>
+      <li><b>Unique enemy</b> or <b>Treachery</b>: the asset helps at first, but can turn against the investigators.</li>
+      <li><b>Story</b>: when you do what the card asks, you flip it and it tells part of the plot.</li>
+    </ul>
+    Backs with text have their own fields (“Title (back)”, “Text (back)”…) and the card is numbered with a and b. Until you write them, the name, traits and illustration are those of the front. If you change the back type, the texts you had written are kept.</li>
+  <li><b>In the Card designer</b>: “Story Asset” is on the ribbon. In the back's data, <b>▤ See the five backs</b> shows them together; the Unique enemy and Treachery ones use the design of those two templates.</li>
+  <li><b>Converting</b>: <b>☻ Turn into a Story Asset</b> and <b>☺ Turn into a player Asset</b>, in the right-hand panel. With Shift + click you choose several. The texts and the collection don't change.</li>
+  <li><b>Older projects</b>: the cards that were on the “Assets” tab become Story Assets by themselves when you open the project, with the same texts and numbers.</li>
+  <li><b>Excel</b>: in the <code>tipo</code> column, <code>Apoyo Historia</code>. In the <code>reverso</code> column, the Spanish name of one of the five types.</li>
+</ul>
+
+<h2 id="atajos">10. Keyboard shortcuts</h2>
+<table>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / redo</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate card, collection or layer</td></tr>
+  <tr><td><kbd>Del</kbd></td><td>Delete the selected node, cable or layer</td></tr>
+  <tr><td>Arrow keys (+<kbd>Shift</kbd>)</td><td>Move the layer 1 px (10 px)</td></tr>
+  <tr><td><kbd>Space</kbd> + drag</td><td>Pan the graph canvas</td></tr>
+</table>
+
+
+<h2 id="problemas">11. Common problems</h2>
+<ul>
+  <li><b>Orange notice at the top</b>: you opened the HTML without Iniciar, or some Python libraries are missing (run “Instalar-librerias”).</li>
+  <li><b>An asset doesn't appear</b>: check that it is in <code>piezas/</code> and click “⟳ Folders”.</li>
+  <li><b>A font isn't shown</b>: check the file name in <code>fuentes/fuentes.json</code> and reload the page.</li>
+  <li><b>The port is busy</b>: the server tries the next one (8766, 8767…); look at the address in the black window.</li>
+  <li><b>Windows says that Python doesn't exist</b>: reinstall it with “Add Python to PATH” ticked.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

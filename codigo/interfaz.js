@@ -2,7 +2,11 @@
 // se busca en INTERFAZ_EN (interfaz-en.js) y se cambia. Un texto que no esté allí se queda en español.
 // No se tocan las cartas, la guía, la hoja de registro ni lo que se escribe en los campos: eso es del proyecto (idioma.js).
 const CLAVE_IDIOMA = 'arkham.idioma';
-let INTERFAZ = 'es'; try { if (localStorage.getItem(CLAVE_IDIOMA) === 'en') INTERFAZ = 'en'; } catch (e) {}
+let INTERFAZ = 'es'; try { const m = /[?&](en|es)\b/.exec(location.search); if (m) localStorage.setItem(CLAVE_IDIOMA, m[1]); // enlaces de las páginas en cada idioma: arkham-nodos.html?en
+  if (localStorage.getItem(CLAVE_IDIOMA) === 'en') INTERFAZ = 'en'; } catch (e) {}
+
+// Las páginas de ayuda están en los dos idiomas: manual.html y manual-en.html
+const pagina = p => INTERFAZ === 'en' ? p.replace('.html', '-en.html') : p;
 
 // ---------- traducir un texto ----------
 // En las claves, {0} es cualquier texto, {0n} un número y {0s} un plural («s» o nada)

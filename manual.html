@@ -12,7 +12,8 @@
   nav { position: sticky; top: 48px; align-self: start; padding: 20px 12px; font: 14px/1.5 system-ui, sans-serif; }
   nav a { display: block; color: #6b4f2a; text-decoration: none; padding: 3px 6px; border-radius: 4px; }
   nav a:hover { background: #e6dac2; }
-  main { padding: 10px 28px 60px; }
+  main { padding: 10px 28px 60px; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } main { padding: 10px 16px 40px; } table { display: block; overflow-x: auto; } }
   h2 { border-bottom: 2px solid #c9b38a; padding-bottom: 4px; margin-top: 34px; color: #4a3520; }
   h3 { color: #6b4f2a; margin-bottom: 4px; }
   code, kbd, pre { font: 13px/1.45 Consolas, Menlo, monospace; }
@@ -28,11 +29,12 @@
 .tope{box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-height:46px;padding:5px 16px;background:#0c1210;border-bottom:1px solid #6b5a35;font:14px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
 .tope a{color:#e6d9b8;text-decoration:none} .tope a:hover{text-decoration:underline}
 .tope .casa{background:#7a1f18;color:#fbf1d8;border:1px solid #c9a961;border-radius:6px;padding:7px 14px;font-weight:600;font-size:15px} .tope .casa:hover{background:#94281f;text-decoration:none}
+.tope .otro{margin-left:auto}
 html{scroll-padding-top:58px} @media print{.tope{display:none}}
 </style>
 </head>
 <body>
-<div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="que-es.html">Cómo funciona</a><a href="guia-simbolos.html">Guía de símbolos</a></div>
+<div class="tope"><a class="casa" href="index.html">⬡ Volver al inicio</a><a href="que-es.html">Cómo funciona</a><a href="guia-simbolos.html">Guía de símbolos</a><a class="otro" href="manual-en.html" lang="en" hreflang="en" onclick="try{localStorage.setItem('arkham.idioma','en')}catch(e){}">English</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
   <p>Creador de escenarios y Maquetador de cartas, con salida CMYK para imprenta (versión 0.78)</p>
@@ -396,7 +398,7 @@ Cada desplegable muestra primero las piezas de su carpeta y después «Otras pie
 <p>Cuántas cartas hay de cada tipo, con copias, y las medias, mínimos, máximos y totales de combate, vida, evitar, daño, horror, velo y pistas. Elige si cuenta todo el escenario o una colección y el número de investigadores, que multiplica los valores con <code>[porinvestigador]</code>.</p>
 <h3 id="idiomas">Escenario en dos idiomas (v0.34)</h3>
 <p>Una sola maquetación con los textos en español y en inglés. Los botones <b>ES | EN</b> de arriba cambian el idioma del programa (menús, paneles y ventanas, desde la v0.58) y también lo que ves, lo que escribes y lo que sale en Hoja, PNG, Prueba y Exportar. El programa recuerda el último que elegiste.</p>
-<p>Un proyecto sin nada traducido se ve y se exporta entero en español aunque el programa esté en inglés.</p>
+<p>Un proyecto con textos tuyos en español y nada traducido se ve y se exporta entero en español aunque el programa esté en inglés. Si lo empiezas con <b>EN</b>, los textos de muestra y los títulos de las cartas nuevas salen en inglés.</p>
 <ul>
   <li><b>Ojo:</b> con <b>EN</b> activo, lo que escribas en una carta se guarda como su texto en inglés; encima de cada casilla sigue a la vista el español. Imágenes, números, capas y copias son los mismos en los dos idiomas.</li>
   <li>«Traición», «Lugar», «Victoria 1.», «Fácil / Normal» y otros textos fijos se traducen solos. Lo que falte por traducir sale en español.</li>

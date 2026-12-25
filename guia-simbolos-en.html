@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="app/icono.png">
+<title>Symbols and formatting · Arkham-Nodos</title>
+<style>
+@font-face{font-family:'Teutonic';src:url('fuentes/Teutonic.ttf') format('truetype');font-weight:400;font-style:normal;}
+@font-face{font-family:'Iconos Lugares';src:url('fuentes/IconosLugares-Regular.otf') format('opentype');font-weight:400;font-style:normal;}
+@font-face{font-family:'Simbolos';src:url('fuentes/Simbolos-Regular.otf') format('opentype');font-weight:400;font-style:normal;}
+@font-face{font-family:'AHIcons';src:url('fuentes/SimbolosArkham.ttf') format('truetype');font-weight:400;font-style:normal;}
+@font-face{font-family:'Arno';src:url('fuentes/CrimsonPro-Regular.ttf') format('truetype');font-weight:400;font-style:normal;size-adjust:93.4%;ascent-override:72.59%;descent-override:34.48%;line-gap-override:0%;}
+@font-face{font-family:'Arno';src:url('fuentes/CrimsonPro-Italic.ttf') format('truetype');font-weight:400;font-style:italic;size-adjust:95.6%;ascent-override:70.92%;descent-override:33.68%;line-gap-override:0%;}
+@font-face{font-family:'Arno';src:url('fuentes/CrimsonPro-SemiBold.ttf') format('truetype');font-weight:600;font-style:normal;size-adjust:94.2%;ascent-override:71.97%;descent-override:34.18%;line-gap-override:0%;}
+@font-face{font-family:'Arno';src:url('fuentes/CrimsonPro-Bold.ttf') format('truetype');font-weight:700;font-style:normal;size-adjust:94.1%;ascent-override:72.05%;descent-override:34.22%;line-gap-override:0%;}
+@font-face{font-family:'Arno';src:url('fuentes/CrimsonPro-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;size-adjust:93.2%;ascent-override:72.75%;descent-override:34.55%;line-gap-override:0%;}
+@font-face{font-family:'Arno Caption';src:url('fuentes/CrimsonPro-Bold.ttf') format('truetype');font-weight:700;font-style:normal;size-adjust:100.7%;ascent-override:66.43%;descent-override:32.87%;line-gap-override:0%;}
+@font-face{font-family:'Bolton';src:url('fuentes/CrimsonPro-SemiBold.ttf') format('truetype');font-weight:400;font-style:normal;size-adjust:144%;ascent-override:63.82%;descent-override:15.00%;line-gap-override:0%;}
+/* ---------- Render de la carta (también se usa al exportar) ---------- */
+.card { position: relative; width: 739px; height: 1049px; overflow: hidden; }
+.card .node { position: absolute; transform-origin: 50% 50%; }
+.card .node > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.card .txt { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.card .txt .in { width: 100%; }
+.card .txt p { margin: 0; }
+.card .txt p.flavor { font-style: italic; text-align: center; margin-top: .5em; }
+/* v0.32 viñeta de las líneas «-- »: el bolo (el «=» de ITC Bodoni Ornaments), apoyado en la línea base. Medidas de una Traición original de FFG; --sang = donde empieza el texto */
+:is(.card .txt, .gpag) p.bullet { --bolo: .8em; --sang: 1.05em; padding-left: var(--sang); text-indent: calc(-1 * var(--sang)); }
+:is(.card .txt, .gpag) p.bullet > .bolo { display: inline-block; width: var(--bolo); height: calc(var(--bolo) * .636); margin-right: calc(var(--sang) - var(--bolo)); overflow: visible; fill: currentColor; }
+.gpag.gpag p.bullet { --bolo: .82em; --ind: 0em; --sang: 1.05em; text-indent: calc(var(--ind) - var(--sang)); }
+.gpag.gpag p.bullet.bullet > .bolo { margin-right: calc(var(--sang) - var(--ind) - var(--bolo)); }
+.gpag.gpag p.bullet.bullet > .bolog { height: var(--bolo); fill: #295649; vertical-align: -.08em; }
+.gpag.gpag p.bullet.nivel2.nivel2 { --bolo: .7em; --ind: 1.3em; --sang: 2.2em; }
+.card .txt p.centro { text-align: center; }
+.card .txt.rombo p.centro { font-size: 0.96em; }
+.card .txt.rombo p.centro + p.bullet { margin-top: 0.6em !important; }
+.card .txt.rombo p.bullet { --bolo: .86em; --sang: 1.13em; }
+.card .blm { display: inline-block; width: 0; height: 0; }
+.card .tint { display: inline-block; height: 100%; }
+.card .ahi { font-family: 'AHIcons'; font-style: normal; font-weight: normal; line-height: 1; }
+.card .txt .ahi { line-height: 0; }
+.card .txt .hab { display: block; margin: -.1545em auto; position: relative; left: -.065em; }
+:is(.card .txt, .gpag) .habl { display: inline-block; vertical-align: .04em; margin: -.31em .02em; } /* v0.65 [rombo:combate]: no cambia el interlineado */
+.card .txt .simb { line-height: 0; font-style: normal; font-weight: normal; } /* símbolos de tus tipografías ([bolo]…): no cambian el interlineado */
+.card .inl { height: 1em; vertical-align: -0.15em; }
+.card .imgbox { width: 100%; height: 100%; overflow: hidden; position: relative; }
+.card .imgbox img { width: 100%; height: 100%; display: block; }
+.card .ph { width: 100%; height: 100%; background: linear-gradient(160deg, #50606a, #23302e 60%, #15191a); color: rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; font: 700 28px system-ui; }
+.card .icons { width: 100%; height: 100%; display: flex; align-items: center; }
+.card .icons img { height: 100%; max-width: 100%; object-fit: contain; }
+.card .icons .ahi { font-size: var(--gs); line-height: 1; }
+
+
+:root{ --fondo:#eceef1; --panel:#fff; --panel2:#f4f5f7; --borde:#d3d8de; --texto:#1f2329; --suave:#5b6370; --acento:#1f6fd1; --acento2:#e7f0fc; --aviso:#8a5200; --aviso2:#fdf3e1; --barra:#1d2733; --papel:#ece4d3; }
+@media (prefers-color-scheme:dark){ :root{ --fondo:#14181d; --panel:#1d232a; --panel2:#252c35; --borde:#343d48; --texto:#e3e8ee; --suave:#9aa5b2; --acento:#6aa8f2; --acento2:#1d3550; --aviso:#f0c078; --aviso2:#3a2d17; --barra:#0d1116; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--barra);color:#e8edf3;padding:14px 24px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+header h1{font-size:20px;margin:0}
+header nav{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}
+header a{color:#a9cdf8;text-decoration:none} header a:hover{text-decoration:underline}
+#todo{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);gap:28px;padding:20px 24px 60px;max-width:1500px;margin:0 auto;align-items:start}
+#prueba{position:sticky;top:60px;background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:14px;max-height:calc(100vh - 72px);overflow:auto}
+@media (max-width:980px){ #todo{grid-template-columns:minmax(0,1fr);padding:14px 14px 40px} #prueba{position:static;order:-1;max-height:none} }
+h2{font-size:18px;margin:0 0 4px} section{margin:0 0 32px;scroll-margin-top:4px} section>p{margin:0 0 10px;color:var(--suave);max-width:70ch}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel2);border:1px solid var(--borde);border-radius:4px;padding:0 4px}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--borde);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--acento)} :focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:10px}
+.fi{background:var(--panel);border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.fi h3{font-size:14px;margin:0;padding:6px 10px}
+.v{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;width:100%;border:0;border-top:1px solid var(--borde);border-radius:0;padding:0;text-align:left;background:var(--panel)}
+.v:hover{background:var(--acento2)} .v code{padding:4px 10px}
+.fo{display:grid;gap:8px} .fo .v{border:1px solid var(--borde);border-radius:8px;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fo .v>span{padding:8px 12px} .fo .v small{display:block;color:var(--suave);font-size:13px} .fo .v code{padding:0;white-space:pre-wrap}
+/* muestra: el mismo estilo que el texto de la carta, sobre color de carta */
+.card.m{width:auto;height:auto;overflow:hidden;background:var(--papel);color:#1d1a17;font:400 31px/1.05 'Arno';align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:52px}
+.card.m .txt{height:auto;overflow:visible} .rej .card.m p{text-align:center} .fo .card.m{font-size:26px;padding:10px 14px}
+.card.m .txt p+p{margin-top:.254em}
+textarea{width:100%;min-height:150px;resize:vertical;font:15px/1.45 ui-monospace,Consolas,monospace;color:var(--texto);background:var(--panel2);border:1px solid var(--borde);border-radius:6px;padding:8px 10px}
+.bot{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0} .bot .der{margin-left:auto}
+#marco{position:relative;overflow:hidden;border-radius:6px;background:#2b2f35}
+#carta{transform-origin:0 0;position:absolute;left:0}
+#avisos{margin:8px 0 0;padding:0;list-style:none;font-size:14px} #avisos li{background:var(--aviso2);color:var(--aviso);border-radius:6px;padding:6px 10px;margin-top:6px}
+.nota{background:var(--aviso2);color:var(--aviso);border-radius:8px;padding:8px 12px;margin:10px 0 0;max-width:75ch} .nota code{background:none;border:0;padding:0;font-weight:600}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--borde)} td,th{border-top:1px solid var(--borde);padding:6px 10px;text-align:left;vertical-align:top}
+#prueba>p{margin:6px 0 0;font-size:13px;color:var(--suave)}
+/* barra fija de las páginas de ayuda */
+.tope{box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;min-height:46px;padding:5px 16px;background:#0c1210;border-bottom:1px solid #6b5a35;font:14px/1.3 system-ui,"Segoe UI",Roboto,sans-serif}
+.tope a{color:#e6d9b8;text-decoration:none} .tope a:hover{text-decoration:underline}
+.tope .casa{background:#7a1f18;color:#fbf1d8;border:1px solid #c9a961;border-radius:6px;padding:7px 14px;font-weight:600;font-size:15px} .tope .casa:hover{background:#94281f;text-decoration:none}
+.tope .otro{margin-left:auto}
+html{scroll-padding-top:58px} @media print{.tope{display:none}}
+</style>
+</head>
+<body>
+<div class="tope"><a class="casa" href="index-en.html">⬡ Back to home</a><a href="que-es-en.html">How it works</a><a href="manual-en.html">Manual</a><a class="otro" href="guia-simbolos.html" lang="es" hreflang="es" onclick="try{localStorage.setItem('arkham.idioma','es')}catch(e){}">Español</a></div>
+<header><h1>Text symbols and formatting</h1><nav id="indice"></nav></header>
+<div id="todo">
+<main id="lista"></main>
+<aside id="prueba">
+  <h2>Test box</h2>
+  <div class="bot"><button data-env="**|**" title="Bold"><b>Bold</b></button><button data-env="*|*" title="Italics"><i>Italics</i></button><button data-lin="-- ">Bulleted list</button><button data-lin="> ">Flavor text</button><button data-lin="[centro]">Center</button></div>
+  <textarea id="txt" spellcheck="false" aria-label="Test text"></textarea>
+  <div class="bot"><button id="copiar">Copy the text</button><button id="ejemplo" class="der">Example</button><button id="vaciar">Clear</button></div>
+  <div id="marco"><div id="carta" class="card"></div></div>
+  <ul id="avisos" aria-live="polite"></ul>
+  <p>This is the text box of a Treachery card, with the same code, fonts and sizes as the program. Click any symbol on the page and it is written here, at the cursor.</p>
+</aside>
+</div>
+<script>
+const CARTA={"name": "Traición", "size": {"w": 822, "h": 1122, "bleed": 36}, "faces": [{"name": "Anverso", "nodes": [{"id": "traicion_a1", "type": "image", "name": "Marco (Traicion_base)", "x": 0, "y": 0, "w": 822, "h": 1122, "rot": 0, "opacity": 1, "visible": true, "locked": true, "src": "{marco}", "fit": "stretch", "posX": 50, "posY": 50, "scale": 1}, {"id": "traicion_a2", "type": "icon", "name": "Icono de conjunto", "x": 382, "y": 542, "w": 58.9, "h": 56, "rot": 0, "opacity": 1, "visible": true, "locked": false, "src": "{icono_set}", "glyph": "", "color": "#1d1a17", "repeat": "1", "gap": 4}, {"id": "traicion_a3", "type": "text", "name": "Tipo de carta", "x": 258.3, "y": 589.4, "w": 304.5, "h": 44, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{tipo}", "font": "Arno", "weight": 700, "italic": false, "size": 25, "color": "#1d1a17", "align": "center", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 2.25, "uppercase": true, "autofit": false, "paraSpacing": 0.35, "shadow": "", "base": 35}, {"id": "traicion_a4", "type": "text", "name": "Nombre", "x": 106, "y": 634.7, "w": 608.9, "h": 70, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{titulo}", "font": "Teutonic", "weight": 400, "italic": false, "size": 50, "color": "#1d1a17", "align": "center", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 0, "uppercase": false, "autofit": true, "paraSpacing": 0.35, "shadow": "", "base": 55, "escX": 110}, {"id": "traicion_a5", "type": "text", "name": "Rasgo", "x": 106, "y": 700.1, "w": 608.9, "h": 44, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{rasgos}", "font": "Arno", "weight": 700, "italic": true, "size": 31.250000000000004, "color": "#1d1a17", "align": "center", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 0, "uppercase": false, "autofit": false, "paraSpacing": 0.35, "shadow": "", "base": 35}, {"id": "traicion_a6", "type": "text", "name": "Texto", "x": 92.8, "y": 739, "w": 643.4, "h": 290, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{texto}\n>{ambientacion}", "font": "Arno", "weight": 400, "italic": false, "size": 35.41666666666667, "color": "#1d1a17", "align": "left", "valign": "baseline", "lineHeight": 1, "letterSpacing": 0, "uppercase": false, "autofit": true, "paraSpacing": 0.254, "shadow": "", "base": 34.8, "flavorSize": 0.88}, {"id": "traicion_a8", "type": "text", "name": "Copyright", "x": 258.3, "y": 1047, "w": 304.5, "h": 30, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{copyright}", "font": "Arno Caption", "weight": 700, "italic": false, "size": 18.75, "color": "#ffffff", "align": "center", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 0, "uppercase": false, "autofit": false, "paraSpacing": 0.35, "shadow": "", "base": 20.2, "escX": 98}, {"id": "traicion_a9", "type": "text", "name": "Nº en el conjunto", "x": 572.9, "y": 1047, "w": 101.5, "h": 30, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{posicion}", "font": "Arno Caption", "weight": 700, "italic": false, "size": 18.75, "color": "#ffffff", "align": "center", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 0, "uppercase": false, "autofit": false, "paraSpacing": 0.35, "shadow": "", "base": 20.2, "escX": 98}, {"id": "traicion_a11", "type": "text", "name": "Nº único", "x": 710.9, "y": 1047, "w": 91.3, "h": 30, "rot": 0, "opacity": 1, "visible": true, "locked": false, "text": "{numero}{cara}", "font": "Arno Caption", "weight": 700, "italic": false, "size": 18.75, "color": "#ffffff", "align": "left", "valign": "baseline", "lineHeight": 1.15, "letterSpacing": 0, "uppercase": false, "autofit": false, "paraSpacing": 0.35, "shadow": "", "base": 20.2, "escX": 98}]}], "defaults": {"tipo": "Traición", "titulo": "Niebla en la escalera", "rasgos": "Presagio.", "texto": "**Revelación** – Pon Niebla en la escalera en juego en tu zona de amenaza.\nNo puedes moverte más de una vez por ronda.\n[accion]: Haz una prueba de [intelecto] (2). Si la superas, descarta Niebla en la escalera.", "ambientacion": "", "ilustracion": "Peligro tentaculos IA", "marco": "traicion_propio", "icono_set": "Icono Conjunto", "icono_escenario": "Icono Escenario", "ilustrador": "Nombre del ilustrador", "copyright": "© 2026 Fan-made", "posicion": "1/1", "numero": "1", "copias": "1", "trasera": "encounter"}};
+const SIMBOLOS_TY={"lugar-circulo": {"ch": "\ue100", "familia": "Iconos Lugares"}, "lugar-cuadrado": {"ch": "\ue101", "familia": "Iconos Lugares"}, "lugar-triangulo": {"ch": "\ue102", "familia": "Iconos Lugares"}, "lugar-rombo": {"ch": "\ue103", "familia": "Iconos Lugares"}, "lugar-cruz": {"ch": "\ue104", "familia": "Iconos Lugares"}, "lugar-t": {"ch": "\ue105", "familia": "Iconos Lugares"}, "lugar-tilde": {"ch": "\ue106", "familia": "Iconos Lugares"}, "lugar-luna": {"ch": "\ue107", "familia": "Iconos Lugares"}, "lugar-igual": {"ch": "\ue108", "familia": "Iconos Lugares"}, "lugar-corazon": {"ch": "\ue109", "familia": "Iconos Lugares"}, "lugar-picas": {"ch": "\ue10a", "familia": "Iconos Lugares"}, "lugar-coma": {"ch": "\ue10b", "familia": "Iconos Lugares"}, "lugar-estrella": {"ch": "\ue10c", "familia": "Iconos Lugares"}, "lugar-reloj-arena": {"ch": "\ue10d", "familia": "Iconos Lugares"}, "lugar-trilobites": {"ch": "\ue10e", "familia": "Iconos Lugares"}, "bolo": {"ch": "\ue000", "familia": "Simbolos"}};
+const referencias=()=>[],cardTitle=()=>'';
+// Plantillas de carta. Cada plantilla es una lista de NODOS (de abajo arriba).
+// Coordenadas en píxeles a 300 ppp sobre una carta de 739 x 1049 (62,6 x 88,8 mm).
+// Los textos pueden usar {campo} para enlazar con los "Datos" de la carta.
+// Marcos: diseños vectoriales propios y sencillos (fan-made), no copiados de cartas oficiales.
+
+const CARD_W = 739, CARD_H = 1049;
+
+let _nid = 1;
+function uid() { return 'n' + Date.now().toString(36) + (_nid++).toString(36); }
+
+function N(type, name, x, y, w, h, props = {}) {
+  const base = { id: uid(), type, name, x, y, w, h, rot: 0, opacity: 1, visible: true, locked: false };
+  const defaults = {
+    text: { text: '', font: 'Arno', weight: 400, italic: false, size: 28, color: '#1d1a17', align: 'left', valign: 'top',
+            lineHeight: 1.15, letterSpacing: 0, uppercase: false, autofit: false, paraSpacing: 0.35, shadow: '' },
+    shape: { kind: 'rect', d: '', vbW: w, vbH: h, fill: '#e8dcc2', stroke: 'none', strokeWidth: 0, radius: 0, texture: 0, evenodd: false },
+    image: { src: '', fit: 'cover', posX: 50, posY: 50, scale: 1 },
+    icon: { src: '', glyph: '', color: '#1d1a17', repeat: '1', gap: 4 },
+  }[type];
+  return Object.assign(base, defaults, props);
+}
+
+const INK = '#1d1a17';
+const PARCH = '#e9dcc4';
+
+function footer(pal, y = 1003) {
+  return [
+    N('shape', 'Pie (fondo)', 0, y, CARD_W, CARD_H - y, { fill: pal.frame, locked: true }),
+    N('text', 'Ilustrador', 34, y + 6, 260, 36, { text: 'Ilus. {ilustrador}', size: 17, weight: 700, color: pal.foot, valign: 'middle' }),
+    N('text', 'Copyright', 250, y + 6, 240, 36, { text: '{copyright}', size: 17, weight: 700, color: pal.foot, align: 'center', valign: 'middle' }),
+    N('text', 'Conjunto / nº', 450, y + 6, 255, 36, { text: '{posicion}   {numero}', size: 17, weight: 700, color: pal.foot, align: 'right', valign: 'middle' }),
+  ];
+}
+
+function frameBorder(pal, inset = 22) {
+  // Marco exterior: rectángulo menos rectángulo interior (evenodd)
+  const i = inset, W = CARD_W, H = CARD_H;
+  return N('shape', 'Marco exterior', 0, 0, W, H, {
+    kind: 'path', evenodd: true, vbW: W, vbH: H, fill: pal.frame, locked: true,
+    d: `M0,0 H${W} V${H} H0 Z M${i},${i} V${H - i} H${W - i} V${i} Z`,
+  });
+}
+
+function setIcon(x, y, size, pal) {
+  return [
+    N('shape', 'Círculo del set', x, y, size, size, { kind: 'ellipse', fill: PARCH, stroke: pal.frame, strokeWidth: 5, texture: 0.4 }),
+    N('icon', 'Icono del set', x + size * 0.2, y + size * 0.2, size * 0.6, size * 0.6, { src: '{icono_set}' }),
+  ];
+}
+
+function treachery(pal, weakness) {
+  const nodes = [
+    N('image', 'Ilustración', 0, 0, CARD_W, 640, { src: '{ilustracion}' }),
+    N('shape', 'Marco del arte', 0, 0, CARD_W, 640, {
+      kind: 'path', evenodd: true, fill: pal.frame, locked: true, vbW: CARD_W, vbH: 640,
+      d: 'M0,0 H739 V640 H0 Z M26,26 V600 H713 V26 Z',
+    }),
+    N('shape', 'Ornamento esquinas', 0, 0, CARD_W, 200, {
+      kind: 'path', fill: pal.frame, locked: true, vbW: CARD_W, vbH: 200,
+      d: 'M26,26 H140 C90,40 50,80 26,150 Z M713,26 H599 C649,40 689,80 713,150 Z',
+    }),
+    N('shape', 'Pergamino', 0, 560, CARD_W, 489, {
+      kind: 'path', fill: `radial:${pal.parch},${pal.parchEdge}`, stroke: pal.frame, strokeWidth: 6, texture: 0.55, locked: true,
+      vbW: CARD_W, vbH: 489, d: 'M-5,60 C170,60 220,8 369.5,8 C519,8 569,60 744,60 V495 H-5 Z',
+    }),
+    ...setIcon(324, 472, 92, pal),
+    N('shape', 'Pastilla de tipo', 259, 560, 221, 40, { fill: pal.pill, stroke: pal.frame, strokeWidth: 4, radius: 20 }),
+    N('text', 'Tipo', 259, 560, 221, 40, { text: '{tipo}', size: 23, weight: 700, uppercase: true, letterSpacing: 4, align: 'center', valign: 'middle' }),
+    N('shape', 'Cinta del título', 70, 612, 599, 74, {
+      kind: 'path', fill: pal.pill, stroke: pal.frame, strokeWidth: 4, texture: 0.3, vbW: 599, vbH: 74,
+      d: 'M2,8 L40,2 H559 L597,8 L572,37 L597,66 L559,72 H40 L2,66 L27,37 Z',
+    }),
+    N('text', 'Título', 100, 612, 539, 74, { text: '{titulo}', font: 'Teutonic', size: 52, align: 'center', valign: 'middle', autofit: true }),
+  ];
+  let ty = 692;
+  if (weakness) {
+    nodes.push(
+      N('shape', 'Pastilla debilidad', 249, 690, 241, 34, { fill: pal.frame, radius: 4 }),
+      N('text', 'Subtipo', 249, 690, 241, 34, { text: '{subtipo}', size: 20, weight: 700, uppercase: true, letterSpacing: 3, align: 'center', valign: 'middle', color: pal.pill }),
+    );
+    ty = 728;
+  }
+  nodes.push(
+    N('text', 'Rasgos', 60, ty, 619, 36, { text: '{rasgos}', size: 27, weight: 700, italic: true, align: 'center', valign: 'middle' }),
+    N('text', 'Texto de reglas', 56, ty + 40, 627, 990 - ty - 40, { text: '{texto}\n>{ambientacion}', size: 29, autofit: true }),
+    ...footer(pal),
+  );
+  return nodes;
+}
+
+function enemy(pal) {
+  const shield = 'M0,0 H130 L120,70 L65,104 L10,70 Z';
+  return [
+    N('image', 'Ilustración', 0, 540, CARD_W, 509, { src: '{ilustracion}' }),
+    N('shape', 'Pergamino', 0, 0, CARD_W, 640, {
+      kind: 'path', fill: `radial:${pal.parch},${pal.parchEdge}`, stroke: pal.frame, strokeWidth: 6, texture: 0.55, locked: true,
+      vbW: CARD_W, vbH: 640, d: 'M-5,-5 H744 V560 C580,560 520,632 369.5,632 C219,632 159,560 -5,560 Z',
+    }),
+    frameBorder(pal, 18),
+    N('shape', 'Barra del título', 18, 18, 703, 62, { fill: pal.frame }),
+    N('text', 'Título', 80, 18, 579, 62, { text: '{titulo}', font: 'Teutonic', size: 50, align: 'center', valign: 'middle', color: pal.pill, autofit: true }),
+    N('shape', 'Escudo combate', 165, 88, 130, 104, { kind: 'path', d: shield, vbW: 130, vbH: 104, fill: '#7a2a1c', stroke: pal.frame, strokeWidth: 4, texture: 0.4 }),
+    N('shape', 'Escudo vida', 304, 82, 131, 120, { kind: 'path', d: 'M0,0 H131 L65.5,120 Z', vbW: 131, vbH: 120, fill: '#2d2622', stroke: pal.frame, strokeWidth: 4, texture: 0.3 }),
+    N('shape', 'Escudo evitar', 444, 88, 130, 104, { kind: 'path', d: shield, vbW: 130, vbH: 104, fill: '#2f5a33', stroke: pal.frame, strokeWidth: 4, texture: 0.4 }),
+    N('text', 'Combate', 165, 88, 130, 80, { text: '{combate}', font: 'Bolton', size: 64, color: PARCH, align: 'center', valign: 'middle' }),
+    N('text', 'Vida', 304, 82, 131, 76, { text: '{vida}', font: 'Bolton', size: 64, color: PARCH, align: 'center', valign: 'middle' }),
+    N('text', 'Evitar', 444, 88, 130, 80, { text: '{evitar}', font: 'Bolton', size: 64, color: PARCH, align: 'center', valign: 'middle' }),
+    N('icon', 'Icono combate', 118, 112, 44, 44, { glyph: 'd', color: '#7a2a1c' }),
+    N('icon', 'Icono evitar', 578, 112, 44, 44, { glyph: 's', color: '#2f5a33' }),
+    N('text', 'Rasgos', 60, 206, 619, 36, { text: '{rasgos}', size: 27, weight: 700, italic: true, align: 'center', valign: 'middle' }),
+    N('text', 'Texto de reglas', 66, 246, 607, 222, { text: '{texto}\n>{ambientacion}', size: 29, autofit: true }),
+    N('text', 'Victoria', 60, 470, 619, 40, { text: '{victoria}', size: 29, weight: 700, align: 'center', valign: 'middle' }),
+    N('icon', 'Herida', 200, 540, 40, 50, { src: 'Herida', repeat: '{herida}', gap: 4 }),
+    N('icon', 'Horror', 430, 545, 52, 42, { src: 'horror', repeat: '{horror}', gap: 4 }),
+    ...setIcon(324, 512, 92, pal),
+    N('shape', 'Pastilla de tipo', 284, 600, 171, 38, { fill: pal.pill, stroke: pal.frame, strokeWidth: 4, radius: 19 }),
+    N('text', 'Tipo', 284, 600, 171, 38, { text: '{tipo}', size: 22, weight: 700, uppercase: true, letterSpacing: 4, align: 'center', valign: 'middle' }),
+    ...footer(pal),
+  ];
+}
+
+function scenario(pal) {
+  const rows = [['Craneo', 'craneo'], ['Sectario', 'sectario'], ['Tablilla', 'tablilla'], ['Antiguos', 'antiguo']];
+  const nodes = [
+    N('shape', 'Pergamino', 0, 0, CARD_W, CARD_H, { fill: `radial:${pal.parch},${pal.parchEdge}`, texture: 0.6, locked: true }),
+    frameBorder(pal, 24),
+    N('shape', 'Banda superior', 0, 0, CARD_W, 70, {
+      kind: 'path', fill: pal.frame, locked: true, vbW: CARD_W, vbH: 70,
+      d: 'M0,0 H739 V60 C600,60 560,40 369.5,40 C179,40 139,60 0,60 Z',
+    }),
+    ...setIcon(329, 92, 82, pal),
+    N('text', 'Título', 70, 182, 599, 72, { text: '{titulo}', font: 'Teutonic', size: 58, align: 'center', valign: 'middle', autofit: true }),
+    N('shape', 'Subrayado', 200, 256, 339, 4, { fill: pal.frame }),
+    N('text', 'Dificultad', 70, 266, 599, 36, { text: '{dificultad}', size: 23, weight: 700, uppercase: true, letterSpacing: 2, align: 'center', valign: 'middle' }),
+  ];
+  rows.forEach(([png, key], i) => {
+    const y = 330 + i * 158;
+    nodes.push(
+      N('icon', 'Ficha ' + key, 84, y, 96, 96, { src: png }),
+      N('text', 'Texto ' + key, 200, y - 6, 470, 140, { text: '{' + key + '}', size: 29, valign: 'middle', autofit: true }),
+    );
+  });
+  nodes.push(...footer(pal, 990));
+  return nodes;
+}
+
+function scenarioBack(pal) {
+  return scenario(pal).filter(x => x.name !== 'Ilustrador').map(n => {
+    if (n.type === 'text' && /\{(dificultad|craneo|sectario|tablilla|antiguo)\}/.test(n.text)) n.text = n.text.replace(/\{(\w+)\}/, '{$1_b}');
+    return n;
+  });
+}
+
+// Estructura de tus cartas: ambientación al fondo, tu marco con hueco transparente encima, textos e iconos fijos.
+function ownFrame(pal) {
+  return [
+    N('image', 'Imagen de ambientación', 0, 0, CARD_W, 640, { src: '{ilustracion}' }),
+    N('image', 'Marco (pieza con hueco)', 0, 0, CARD_W, CARD_H, { src: '{marco}', fit: 'stretch', locked: true }),
+    N('text', 'Nombre', 100, 612, 539, 74, { text: '{titulo}', font: 'Teutonic', size: 52, align: 'center', valign: 'middle', autofit: true }),
+    N('text', 'Tipo', 259, 560, 221, 40, { text: '{tipo}', size: 23, weight: 700, uppercase: true, letterSpacing: 4, align: 'center', valign: 'middle' }),
+    N('text', 'Rasgos', 60, 692, 619, 36, { text: '{rasgos}', size: 27, weight: 700, italic: true, align: 'center', valign: 'middle' }),
+    N('text', 'Texto de reglas', 56, 732, 627, 258, { text: '{texto}\n>{ambientacion}', size: 29, autofit: true }),
+    N('icon', 'Icono del set', 342, 490, 56, 56, { src: '{icono_set}' }),
+    N('icon', 'Herida', 60, 940, 40, 50, { src: 'Herida', repeat: '{herida}', gap: 4 }),
+    N('icon', 'Horror', 630, 945, 52, 42, { src: 'horror', repeat: '{horror}', gap: 4 }),
+    N('text', 'Ilustrador', 34, 1009, 260, 36, { text: 'Ilus. {ilustrador}', size: 17, weight: 700, color: pal.foot, valign: 'middle' }),
+    N('text', 'Copyright', 250, 1009, 240, 36, { text: '{copyright}', size: 17, weight: 700, color: pal.foot, align: 'center', valign: 'middle' }),
+    N('text', 'Numeración', 450, 1009, 255, 36, { text: '{posicion}   {numero}', size: 17, weight: 700, color: pal.foot, align: 'right', valign: 'middle' }),
+  ];
+}
+
+function back(src) {
+  return [N('image', 'Trasera', 0, 0, CARD_W, CARD_H, { src, locked: true })];
+}
+
+const PALETTES = {
+  encuentro: { frame: '#2b241e', parch: '#efe3cb', parchEdge: '#cdb48a', pill: '#f1e7d2', foot: '#e9dcc4' },
+  debilidad: { frame: '#161616', parch: '#f1eeea', parchEdge: '#bdb7ae', pill: '#f4f1ec', foot: '#ececec' },
+};
+
+const TEMPLATES = {
+  traicion: {
+    label: 'Traición (encuentro)',
+    data: {
+      titulo: 'Niebla en la escalera', tipo: 'Traición', rasgos: 'Presagio.',
+      texto: '**Revelación** – Pon Niebla en la escalera en juego en tu zona de amenaza.\nNo puedes moverte más de una vez por ronda.\n[accion]: Haz una prueba de [intelecto] (2). Si la superas, descarta Niebla en la escalera.',
+      ilustracion: '', icono_set: 'escenario', ambientacion: '', grupo: 'Mi escenario', copias: '1', ilustrador: 'Tu nombre', copyright: '© 2026 Fan-made', posicion: '1/2', numero: '001',
+    },
+    build: () => treachery(PALETTES.encuentro, false),
+    back: () => back('Trasera-Encuentros'),
+  },
+  debilidad: {
+    label: 'Debilidad (traición)',
+    data: {
+      titulo: 'Página arrancada', tipo: 'Traición', subtipo: 'Debilidad', rasgos: 'Tarea.',
+      texto: '**Revelación** – Pon Página arrancada en juego en tu zona de amenaza, y agota 1 de tus apoyos.\n[accion] [accion]: Descarta Página arrancada.',
+      ilustracion: '', icono_set: 'escenario', ambientacion: '', grupo: 'Mi escenario', copias: '1', ilustrador: 'Tu nombre', copyright: '© 2026 Fan-made', posicion: '', numero: '002',
+    },
+    build: () => treachery(PALETTES.debilidad, true),
+    back: () => back('Trasera-Jugador'),
+  },
+  enemigo: {
+    label: 'Enemigo',
+    data: {
+      titulo: 'Criatura alada', tipo: 'Enemigo', rasgos: 'Monstruo. Niebla.', combate: '3', vida: '4', evitar: '3', herida: '1', horror: '2',
+      texto: 'Cazador.\n**Obligado** – Cuando Criatura alada entre en un lugar con pistas: pon 1 de esas pistas en la reserva.',
+      victoria: 'Victoria 1.', ilustracion: '', icono_set: 'escenario', ambientacion: '', grupo: 'Mi escenario', copias: '1', ilustrador: 'Tu nombre', copyright: '© 2026 Fan-made', posicion: '2/4', numero: '003',
+    },
+    build: () => enemy(PALETTES.encuentro),
+    back: () => back('Trasera-Encuentros'),
+  },
+  escenario: {
+    label: 'Referencia de escenario',
+    data: {
+      titulo: 'Mi escenario', dificultad: 'Fácil / Normal', icono_set: 'escenario',
+      craneo: '–X. X es el número de lugares sin revelar.',
+      sectario: '–2. Si estás enfrentado a un enemigo *Sectario*, revela una ficha del caos adicional.',
+      tablilla: '–3. Prepara cada enemigo *Sectario* enfrentado a ti.',
+      antiguo: '–4. Si fallas, tu investigador recibe 1 de daño.',
+      dificultad_b: 'Difícil / Experto',
+      craneo_b: '–X. X es el número de lugares sin revelar, más 1.',
+      sectario_b: '–3. Si estás enfrentado a un enemigo *Sectario*, revela dos fichas del caos adicionales.',
+      tablilla_b: '–4. Prepara cada enemigo *Sectario* y enfréntalo a ti.',
+      antiguo_b: '–5. Si fallas, recibes 1 de daño y 1 de horror.',
+      copyright: '© 2026 Fan-made', posicion: '1/5', numero: '004', ilustrador: '', grupo: 'Referencia', copias: '1',
+    },
+    build: () => {
+      const n = scenario(PALETTES.encuentro);
+      return n.filter(x => x.name !== 'Ilustrador');
+    },
+    back: () => scenarioBack(PALETTES.encuentro),
+  },
+  trasera_jugador: { label: 'Trasera de jugador', data: {}, build: () => back('Trasera-Jugador') },
+  trasera_encuentro: { label: 'Trasera de encuentro', data: {}, build: () => back('Trasera-Encuentros') },
+  marco_propio: {
+    label: 'Con mi marco (piezas propias)',
+    data: {
+      titulo: 'Nombre de la carta', tipo: 'Traición', rasgos: 'Rasgo.', texto: '**Revelación** – Texto de la carta con [voluntad] iconos.', ambientacion: 'Texto de ambientación en cursiva.',
+      ilustracion: '', marco: 'Marco-ejemplo', icono_set: 'escenario', herida: '0', horror: '0', grupo: 'Mi escenario', copias: '1',
+      ilustrador: 'Tu nombre', copyright: '© 2026 Fan-made', posicion: '1/1', numero: '1',
+    },
+    build: () => ownFrame(PALETTES.encuentro),
+    back: () => back('Trasera-Encuentros'),
+  },
+  vacia: { label: 'Vacía', data: { titulo: 'Nueva carta' }, build: () => [N('shape', 'Fondo', 0, 0, CARD_W, CARD_H, { fill: PARCH, texture: 0.5 })] },
+};
+
+// Iconos de la fuente AH_LCG_v3 (según el mapa de símbolos subido). Uso en el texto: [voluntad]
+const GLYPH_PT = 9, GLYPH_RAISE = 0.75; // [porinvestigador] junto a las cifras: 9 pt y alto, con su parte de arriba a la altura de la cifra (Eloi, como las cartas oficiales)
+const GLYPH_LBL = { porinvestigador: 'por investigador', comodin: 'comodín', accion: 'acción', reaccion: 'reacción', craneo: 'cráneo', guardian: 'guardián', mistico: 'místico', antiguo: 'antiguo', bendicion: 'bendición', maldicion: 'maldición' };
+const GLYPHS = {
+  voluntad: 'a', sectario: 'b', antiguo: 'c', combate: 'd', buscador: 'e', intelecto: 'f', comodin: 'g',
+  porinvestigador: 'h', accion: 'i', debilidad: 'j', unico: 'k', craneo: 'n', guardian: 'q', superviviente: 'r',
+  agilidad: 's', rebelde: 't', libre: 'u', tablilla: 'v', mistico: 'w', arcano: 'x', reaccion: 'y', fracaso: 'z', bendicion: 'l', maldicion: 'm',
+};
+
+// ---- TRAICIÓN según las especificaciones de Eloi (lienzo 813x1124 con 37 px ≈ 3,1 mm de sangrado) ----
+const PT = 300 / 72; // 1 pt en px a 300 ppp
+const INK2 = '#231f20', CREAM = '#f5ebdb', WHITE = '#ffffff';
+
+// Núcleo: utilidades, texto enriquecido y render de capas.
+// Piezas (ASSETS: nombre -> dirección blob:) y fuentes (FONT_CSS) se cargan desde las carpetas al arrancar (main.js).
+// v0.37: la dirección es corta y la imagen está una sola vez en memoria. Con dataURI, cada <img> llevaba dentro la imagen entera
+// (cientos de MB de texto al dibujar la lista de piezas) y el programa se quedaba parado.
+let ASSETS = {}, ASSET_INFO = {}, FONT_CSS = '', SERVER = false;
+// Un mismo código para los tres programas: «Creador de escenarios» (arkham-nodos.html), «Maquetador de cartas» (maquetador.html)
+// y «Creador de investigadores» (investigadores.html, v0.59; lo suyo está en investigadores.js)
+const MAQ = document.body?.dataset?.prog === 'maquetador', INV = document.body?.dataset?.prog === 'investigadores';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clone = o => JSON.parse(JSON.stringify(o));
+const FONTS = { Arno: "'Arno', 'Crimson Pro'", 'Arno Caption': "'Arno Caption', 'Arno', 'Crimson Pro'", Teutonic: "'Teutonic'", Bolton: "'Bolton'", AHIcons: "'AHIcons'", 'Sans (sistema)': 'system-ui, sans-serif' };
+const normName = s => String(s).normalize('NFC').replace(/ñ/gi, 'ny').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+let RID = 0;
+// Tamaño de la carta: w,h = lienzo completo (con sangrado); bleed = sangrado en px a 300 ppp
+const DEF_SIZE = { w: 739, h: 1049, bleed: 0 };
+const sizeOf = c => (c && c.size) || DEF_SIZE;
+// Proyecto: grafo de nodos + biblioteca de piezas. Lo rellena main.js
+let P = { version: 3, library: {}, nodes: [], links: [], view: { x: 40, y: 40, z: 0.8 } };
+
+// ---------- texto enriquecido ----------
+const numField = (v, data) => parseFloat(fill(v ?? 0, data)) || 0;
+// v0.67 · Dos juegos de marcos: los de Shoggoth (CAP01) y los propios. Cambia lo que se dibuja y se exporta, no las plantillas ni las cartas.
+const MARCOS_PAR = { agenda: 'plan_propio', agenda_back: 'plan_propio_b', act: 'acto_propio', act_back: 'acto_propio_b', location_back: 'lugar_propio', location: 'lugar_propio_b', treachery: 'traicion_propio', enemy: 'enemigo_propio', enemy_subtitle: 'enemigo_unico_propio' };
+for (const c of ['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral', 'multi', 'specialist']) Object.assign(MARCOS_PAR, { ['skill_' + c]: 'habilidad_propio_' + c, ['asset_' + c]: 'apoyo_propio_' + c, [`asset_${c}_subtitle`]: `apoyo_propio_${c}_sub`, [c === 'multi' ? 'event_multi_2' : 'event_' + c]: 'evento_propio_' + c }); // v0.71 a v0.73
+MARCOS_PAR.event_multi_3 = 'evento_propio_multi_3';
+// v0.74 · Debilidades: la de Enemigo tiene dos modelos, con triángulo y con círculo para el icono
+Object.assign(MARCOS_PAR, { treachery_weakness: 'debilidad_propio_traicion', enemy_weakness: 'debilidad_propio_enemigo', enemy_weakness_story: 'debilidad_propio_enemigo_historia' });
+for (const [a, b] of [['asset', 'apoyo'], ['event', 'evento'], ['skill', 'habilidad']]) Object.assign(MARCOS_PAR, { [a + '_weakness']: 'debilidad_propio_' + b, [a + '_weakness_subtitle']: `debilidad_propio_${b}_sub` });
+// v0.75 · Investigador: por clase, normal y paralelo, anverso y reverso
+for (const c of ['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral']) for (const [p, q] of [['', ''], ['parallel_', 'paralelo_']]) Object.assign(MARCOS_PAR, { [`investigator_${p}${c}`]: `investigador_propio_${q}${c}`, [`investigator_back_${p}${c}`]: `investigador_propio_${q}${c}_b` });
+// v0.76 · Referencia y Carta de Escenario: el mismo marco con el hueco del icono y sin él (este es también el del reverso de Historia)
+Object.assign(MARCOS_PAR, { scenario: 'referencia_propio', scenario_no_circle: 'referencia_propio_sin_icono' });
+// v0.78 · Lugar con subtítulo, Carta de Historia (un solo marco propio: los frisos son transparentes y el color va en una capa debajo) y Plan y Acto a carta completa
+Object.assign(MARCOS_PAR, { location_back_subtitle: 'lugar_propio_sub', location_subtitle: 'lugar_propio_b_sub', act_agenda_full_front: 'completa_propio', act_agenda_full_back: 'completa_propio_b' });
+for (const c of ['neutral', 'guardian', 'seeker', 'rogue', 'mystic', 'survivor', '']) MARCOS_PAR['story_' + c] = 'historia_propio'; // el último es el general: a él se vuelve con los marcos de Shoggoth
+// v0.70 · Los marcos propios que cambian de modelo en el Capítulo 2. Los demás tipos usan el mismo en los dos capítulos
+const MARCOS_CAP2 = { enemigo_propio: 'enemigo_propio_cap2', enemigo_unico_propio: 'enemigo_unico_propio_cap2' };
+for (const m of Object.values(MARCOS_PAR)) if (m.startsWith('habilidad_')) MARCOS_CAP2[m] = m + '_cap2';
+const CAP2_INV = Object.fromEntries(Object.entries(MARCOS_CAP2).map(([a, b]) => [b, a]));
+const CAP2_TIPOS = ['enemigo', 'enemigo_unico', 'habilidad'];
+const MARCOS_INV = Object.fromEntries(Object.entries(MARCOS_PAR).map(([a, b]) => [b, a]).flatMap(([b, a]) => MARCOS_CAP2[b] ? [[b, a], [MARCOS_CAP2[b], a]] : [[b, a]]));
+const MARCOS_TIPOS = { plan: 'Plan', acto: 'Acto', lugar: 'Lugar', traicion: 'Traición', enemigo: 'Enemigo', enemigo_unico: 'Enemigo único', habilidad: 'Habilidad', apoyo: 'Apoyo', apoyo_historia: 'Apoyo Historia', evento: 'Evento', debilidad: 'Debilidades', debilidad_apoyo: 'Debilidades', debilidad_evento: 'Debilidades', debilidad_habilidad: 'Debilidades', debilidad_enemigo: 'Debilidades', personaje: 'Investigador', referencia: 'Referencia', carta_historia: 'Carta de Historia', completa: 'Plan y Acto a carta completa', especial: 'Carta de Escenario' }; // tipos que ya tienen marco propio
+// 'shoggoth' | 'propios' | '' = lo que diga cada plantilla. En el Maquetador es solo de esa ventana.
+// Los marcos de otro juego (agenda, act, treachery…) no vienen con el programa: si no están en piezas/, se usan los propios y no sale el botón
+const hayOtrosMarcos = () => ['agenda', 'act', 'location', 'treachery', 'enemy'].some(k => ASSETS[k]);
+function juegoMarcos() { if (!hayOtrosMarcos()) return 'propios'; if (MAQ) { try { return localStorage.getItem('arkham.marcosMaq') || ''; } catch (e) { return ''; } } return P.marcos || ''; }
+// '1' | '2': el capítulo de los marcos propios. En el Maquetador es solo de esa ventana.
+function capituloMarcos() { if (MAQ) { try { return localStorage.getItem('arkham.capituloMaq') || '1'; } catch (e) { return '1'; } } return P.capitulo || '1'; }
+function marcoVisto(m) {
+  const base = CAP2_INV[m] || m, j = juegoMarcos() || (/^(skill|asset|event|investigator|scenario|story|act_agenda_full)(_|$)|_weakness/.test(base) && P.tipos && !INV ? marcosEnUso(['plan', 'acto', 'enemigo']) : ''), // el marco de Habilidad, Apoyo, Evento e Investigador sale de la clase, no de la plantilla: sin elegir, sigue a los demás (también las Debilidades, v0.74, y los de Referencia, v0.76)
+     otro = j === 'propios' ? MARCOS_PAR[base] : j === 'shoggoth' ? MARCOS_INV[base] : '', hay = x => x && (ASSETS[x] || P.library[x]);
+  const v = hay(otro) ? otro : base; // si falta la pieza del otro juego, se queda la que hay
+  return capituloMarcos() === '2' && hay(MARCOS_CAP2[v]) ? MARCOS_CAP2[v] : v;
+}
+// En el modelo del Capítulo 2 hay capas que van en otro sitio: lo que se mueve cada una respecto a la plantilla (que no se toca)
+const CAP2_CAPAS = {
+  enemigo: {
+    'Texto': { h: 17.5 }, 'Victoria': { x: 495.9, y: 83.1, w: -413.8 }, 'Icono de conjunto': { x: .6, y: -21 }, 'Tipo de carta': { x: 2.2, y: -22.1 },
+    'Herida': { x: 9.8, y: -45.1, stepX: -4, stepY: 14 }, 'Horror': { x: -8.2, y: -45.1, stepX: 2, stepY: 14 },
+  },
+  habilidad: {
+    'Nivel (media luna y puntos)': { x: -8, y: 8 }, 'Tipo de carta': { x: -6, y: -1.7 }, 'Nombre': { x: -10, w: -20, align: 'left' }, 'Subtítulo': { x: -60, w: 100, align: 'left' },
+    'Rasgos': { x: -20, y: -2, w: 30 }, 'Texto': { x: -65, y: -2, w: 84 },
+  },
+};
+// v0.75 · En los investigadores paralelos, el nombre y los atributos van sobre fondo oscuro: el texto que siga en el negro de la plantilla se ve en blanco
+const PARALELO_BLANCO = ['Nombre', 'Subtítulo', 'Voluntad', 'Intelecto', 'Combate', 'Agilidad'];
+function textoParalelo(faces, d) {
+  return faces.map((f, i) => !/^investiga(tor(_back)?_parallel|dor_propio_paralelo)_/.test(i ? d.marco_b : d.marco) ? f
+    : { ...f, nodes: f.nodes.map(n => n.type === 'text' && PARALELO_BLANCO.includes(n.name) && /^#231f20$/i.test(n.color) ? { ...n, color: '#ffffff' } : n) });
+}
+function capasCap2(faces, d) {
+  const m = marcoVisto(d.marco); faces = textoParalelo(faces, d);
+  if (String(m || '').startsWith('apoyo_propio_') && ASSETS.aro_propio) faces = faces.map((f, i) => i || !f.nodes.some(n => n.src === 'no_level') ? f : { ...f, nodes: f.nodes.map(n => n.src === 'no_level' ? { ...n, src: 'aro_propio' } : n) }); // v0.72 · el aro del icono de Apoyo Historia
+  if (!CAP2_INV[m]) return faces;
+  const mueve = CAP2_CAPAS[m.split('_')[0]] || {}, rotulo = m.startsWith('enemigo') && String(d.victoria ?? '').trim();
+  return faces.map((f, i) => i ? f : { ...f, nodes: f.nodes.flatMap(n => {
+    if (n.type === 'image' && n.src === '{marco}') return rotulo ? [n, { ...n, id: 'cap2_victoria', name: 'Rótulo de Victoria', src: 'victoria_propio_cap2', locked: true }] : [n];
+    const q = mueve[n.name]; return q ? [Object.entries(q).reduce((o, [k, v]) => { o[k] = typeof v === 'number' ? (+o[k] || 0) + v : v; return o; }, { ...n })] : [n];
+  }) });
+}
+// v0.78 · Lugar con subtítulo (campo con_subtitulo): cambia el marco por el que lleva la cartela y añade la capa del texto. Lo hace el programa, así vale con cualquier plantilla de Lugar
+const MARCOS_SUB = { location_back: 'location_back_subtitle', location: 'location_subtitle', lugar_propio: 'lugar_propio_sub', lugar_propio_b: 'lugar_propio_b_sub' };
+const CAPA_SUB = N('text', 'Subtítulo', 231, 110, 360, 40, { id: 'lugar_sub', text: '{subtitulo}', size: 6.9 * PT, weight: 600, color: INK2, align: 'center', valign: 'baseline', base: 28, autofit: true });
+function marcoSub(d, porCara) {
+  for (const s of ['', '_b']) if (d['con_subtitulo' + (porCara ? s : '')] === 'Sí') { const m = MARCOS_SUB[marcoVisto(d['marco' + s])]; if (m && (ASSETS[m] || P.library[m])) d['marco' + s] = m; }
+}
+function capaSub(faces, d, porCara) {
+  return faces.map((f, i) => {
+    const s = i ? '_b' : '', t = porCara ? s : ''; if (d['con_subtitulo' + t] !== 'Sí' || !/^(location|lugar_propio)/.test(d['marco' + s] || '')) return f;
+    if (f.nodes.some(n => n.type === 'text' && /\{subtitulo(_b)?\}/.test(n.text))) return f; // la plantilla ya trae la suya
+    const j = f.nodes.findIndex(n => n.name === 'Nombre') + 1 || f.nodes.length;
+    return { ...f, nodes: [...f.nodes.slice(0, j), { ...CAPA_SUB, text: `{subtitulo${t}}` }, ...f.nodes.slice(j)] };
+  });
+}
+// v0.71 · Con el marco propio de Habilidad, de Apoyo (v0.72), de Evento (v0.73) o de Debilidad (v0.74), también son propias las piezas sueltas: nivel, cajas de los iconos, coste, salud, cordura y ranuras
+function piezasPropias(d) {
+  if (!/^(habilidad|apoyo|evento|debilidad)_propio_/.test(marcoVisto(d.marco))) return d;
+  const pon = (k, v) => { if (v && ASSETS[v]) d[k] = v; }, nivel = /^skill_(no_level|\d)$/.exec(d.aro_img || '');
+  if (nivel) pon('aro_img', 'nivel_propio_' + (nivel[1] === 'no_level' ? 'sin' : nivel[1]));
+  for (let i = 1; i <= 5; i++) { const c = /^skill_box_(\w+)$/.exec(d['caja' + i] || ''); if (c) pon('caja' + i, 'caja_propio_' + c[1]); }
+  const coste = /^(\w+)_(no_level|\d)$/.exec(d.coste_img || '');
+  if (coste) pon('coste_img', `coste_propio_${coste[1]}_${coste[2] === 'no_level' ? 'sin' : coste[2]}`);
+  for (const k of ['ranura_img', 'ranura2_img']) if (/^slot_/.test(d[k] || '')) pon(k, 'ranura_propio_' + d[k].slice(5));
+  if (d.salud_img === 'health_base') pon('salud_img', 'salud_propio');
+  if (d.cordura_img === 'sanity_base') pon('cordura_img', 'cordura_propio');
+  return d;
+}
+// v0.77 · Reversos comunes propios: se eligen aparte de los marcos y solo si el proyecto lo pide, porque un reverso distinto del oficial marca la carta en un mazo mezclado
+const TRASERAS_PAR = { encounter: 'reverso_propio_encuentros', player: 'reverso_propio_jugador' };
+const hayOtrosReversos = () => !!(ASSETS.encounter || ASSETS.player);
+const juegoReversos = () => !hayOtrosReversos() ? 'propios' : !MAQ && P.reversos === 'propios' ? 'propios' : 'oficiales';
+const traseraVista = t => { const v = juegoReversos() === 'propios' ? TRASERAS_PAR[t] : ''; return v && (ASSETS[v] || P.library[v]) ? v : t; };
+function fill(str, data) {
+  return String(str ?? '').replace(/\{([\w]+)\}/g, (_, k) => k === 'marco' || k === 'marco_b' || k === 'marco_h' ? marcoVisto(data[k] ?? '') : k === 'trasera' ? traseraVista(data[k] ?? '') : data[k] ?? '');
+}
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/\[f=([^\]]+)\](.*?)\[\/f\]/g, (m, f, t) => `<span style="font-family:${FONTS[f] || "'" + f + "'"}">${t}</span>`);
+  s = s.replace(/\[c=(#[0-9a-fA-F]{3,6})\](.*?)\[\/c\]/g, '<span style="color:$1">$2</span>');
+  s = s.replace(/\[t=([\d.]+)\](.*?)\[\/t\]/g, '<span style="font-size:$1em">$2</span>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  // v0.45 · [img:nombre de pieza] con espacios y tildes · [col:nombre] = icono de esa colección · [col:escenario] = icono del escenario
+  s = s.replace(/\[(img|col):([^\]]+)\]/gi, (m, t, k) => { const n = k.trim().replace(/&(amp|lt|gt|quot|#39);/g, (x, y) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[y]), p = t.toLowerCase() === 'col' ? iconoDeColeccion(n) : n, a = assetByName(p); return a ? `<img class="inl${t.toLowerCase() === 'col' ? ' icol' : ''}"${medidasDe(p)} style="width:auto" src="${a}"/>` : m; });
+  s = s.replace(/\[([\w:\-]+)\]/g, (m, k) => {
+    const key = k.toLowerCase();
+    if (key.startsWith('hab:') && HAB_TRAZO[key.slice(4)]) return habSVG(key.slice(4));
+    if (key.startsWith('rombo:') && HAB_TRAZO[key.slice(6)]) return habSVG(key.slice(6), true); // v0.65 el mismo rombo, a la altura de la letra y dentro de la frase
+    if (GLYPHS[key]) return `<span class="ahi">${GLYPHS[key]}</span>`;
+    if (typeof SIMBOLOS_TY !== 'undefined' && SIMBOLOS_TY[key]) return `<span class="simb" style="font-family:'${SIMBOLOS_TY[key].familia}'">${SIMBOLOS_TY[key].ch}</span>`;  // v0.21 símbolos de tus tipografías
+    const a = key.startsWith('img:') ? k.slice(4) : k;
+    const asset = assetByName(a);
+    if (asset) return `<img class="inl" src="${asset}"/>`;
+    return m;
+  });
+  return s;
+}
+// Rellena un texto línea a línea. «[centro]**{campo}**» en la capa: si el dato tiene varias líneas, todas van centradas y con el mismo estilo
+function fillText(str, data) {
+  return String(str ?? '').split('\n').map(l => {
+    const m = /^\[centro\](\**)\{(\w+)\}\1$/.exec(l); if (!m) return fill(l, data);
+    const v = String(data[m[2]] ?? ''); return v.trim() ? v.split('\n').map(x => x.trim() ? `[centro]${m[1]}${x}${m[1]}` : '').join('\n') : null;
+  }).filter(l => l !== null).join('\n');
+}
+// v0.48 el bolo es un trazo dentro del texto: como máscara CSS, Firefox lo guardaba en el PDF como una imagen de 10 × 6 píxeles
+const BOLO = `<svg class="bolo" viewBox="0 0 860 547" preserveAspectRatio="xMidYMid meet"><path d="M430 30 673 273 430 516 187 273Z"/></svg>`;
+function richText(str) {
+  return str.split('\n').map(l => {
+    if (l.startsWith('[centro]')) return `<p class="centro">${inline(l.slice(8).trim()) || '&#160;'}</p>`; // párrafo centrado
+    if (/^>\s*$/.test(l)) return '';                       // ambientación vacía
+    if (l.startsWith('>')) return `<p class="flavor">${inline(l.slice(1).trim())}</p>`;
+    if (l.startsWith('-- ')) return `<p class="bullet">${BOLO}${inline(l.slice(3))}</p>`;
+    return `<p>${inline(l) || '&#160;'}</p>`;
+  }).join('');
+}
+function iconoDeColeccion(n) {
+  const c = normName(n), col = P.nodes.find(x => x.kind === 'coleccion' && normName(x.props.nombre || '') === c); if (col) return col.props.icono;
+  const r = referencias(); return (r.find(x => normName(cardTitle(x)) === c) || (c === 'escenario' ? r[0] : null))?.props.icono;
+}
+// v0.53: con sus medidas puestas, la imagen ocupa su sitio aunque aún no se haya cargado (Firefox tarda, y la guía se medía mal)
+function medidasDe(name) { const i = P.library?.[name]?.w ? P.library[name] : ASSET_INFO[name]; return i?.w && i.h ? ` width="${i.w}" height="${i.h}"` : ''; }
+let USADAS = null; // v0.65: mientras no es null, apunta qué piezas se piden (copia completa, respaldo.js)
+function assetByName(name) {
+  if (!name) return null;
+  if (USADAS) USADAS.add(name);
+  if (name.startsWith('data:')) return name;
+  if (P.library[name]) return P.library[name].src;
+  if (ASSETS[name]) return ASSETS[name];
+  const all = { ...ASSETS }; for (const k in P.library) all[k] = P.library[k].src;
+  const nn = normName(name); // sin mayúsculas, acentos, espacios ni guiones
+  const k = Object.keys(all).find(k => normName(k) === nn);
+  return k ? all[k] : null;
+}
+
+// v0.64: los símbolos de escenario y de colección se centran por su dibujo, no por el lienzo del SVG (que puede llevar márgenes desiguales)
+const TINTAS = new Map(); // dirección de la pieza → { x, y, w, h (0 a 1: caja del dibujo), rel: ancho/alto del lienzo }
+function medirTinta(src, im) {
+  const nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return;
+  const k = 512 / Math.max(nw, nh), W = Math.max(1, Math.round(nw * k)), H = Math.max(1, Math.round(nh * k));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
+  const a = cx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 >= 0) TINTAS.set(src, { x: x0 / W, y: y0 / H, w: (x1 - x0 + 1) / W, h: (y1 - y0 + 1) / H, rel: nw / nh });
+}
+// Sitio del lienzo entero, dentro de la capa, para que el dibujo quede centrado y lo más grande posible. null = la colocación de siempre.
+function cajaTinta(n, src) {
+  if (n.rot || !/^\{icono_(set|escenario)\}$/.test(String(n.src || ''))) return null;
+  const t = TINTAS.get(src); if (!t) return null;
+  const k = Math.min(n.w / (t.w * t.rel), n.h / t.h), w = t.rel * k, h = k;
+  return { x: n.w / 2 - (t.x + t.w / 2) * w, y: n.h / 2 - (t.y + t.h / 2) * h, w, h };
+}
+// ---------- render de nodos ----------
+function gradFill(fill, id) {
+  const m = /^(linear|radial):(.+)$/.exec(fill || '');
+  if (!m) return { def: '', ref: fill || 'none' };
+  const cols = m[2].split(',').map(c => c.trim());
+  const stops = cols.map((c, i) => `<stop offset="${cols.length > 1 ? i / (cols.length - 1) : 0}" stop-color="${esc(c)}"/>`).join('');
+  const def = m[1] === 'linear'
+    ? `<linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>`
+    : `<radialGradient id="g${id}" cx="50%" cy="45%" r="75%">${stops}</radialGradient>`;
+  return { def, ref: `url(#g${id})` };
+}
+function shapeSVG(n) {
+  const id = n.id + '_' + RID;
+  const g = gradFill(n.fill, id);
+  let defs = g.def;
+  const tex = +n.texture || 0;
+  if (tex > 0) {
+    defs += `<filter id="t${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.33  0 0 0 0 0.22  0 0 0 0 0.10  0 0 0 ${(1.6 * tex).toFixed(2)} ${(-0.55 * tex).toFixed(2)}" result="c"/>
+      <feComposite in="c" in2="SourceGraphic" operator="in" result="m"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="m"/></feMerge></filter>`;
+  }
+  const st = `fill="${esc(g.ref)}" stroke="${esc(n.stroke || 'none')}" stroke-width="${+n.strokeWidth || 0}" ${tex > 0 ? `filter="url(#t${id})"` : ''}`;
+  let body, vb;
+  if (n.kind === 'path') {
+    vb = `0 0 ${n.vbW || n.w} ${n.vbH || n.h}`;
+    body = `<path d="${esc(n.d)}" ${st} fill-rule="${n.evenodd ? 'evenodd' : 'nonzero'}" vector-effect="non-scaling-stroke"/>`;
+  } else if (n.kind === 'ellipse') {
+    vb = `0 0 ${n.w} ${n.h}`; const sw = (+n.strokeWidth || 0) / 2;
+    body = `<ellipse cx="${n.w / 2}" cy="${n.h / 2}" rx="${n.w / 2 - sw}" ry="${n.h / 2 - sw}" ${st}/>`;
+  } else {
+    vb = `0 0 ${n.w} ${n.h}`; const sw = (+n.strokeWidth || 0) / 2;
+    body = `<rect x="${sw}" y="${sw}" width="${Math.max(0, n.w - 2 * sw)}" height="${Math.max(0, n.h - 2 * sw)}" rx="${+n.radius || 0}" ${st}/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n.w}" height="${n.h}" viewBox="${vb}" preserveAspectRatio="none"><defs>${defs}</defs>${body}</svg>`;
+}
+// v0.24: si el campo n.sube está vacío, la capa ocupa también el sitio de encima (n.subePx), p. ej. un reverso sin título
+// v0.53: y al revés: con el campo n.baja relleno, la capa baja n.bajaPx para dejarle sitio encima, p. ej. el rótulo de la portada
+const cajaDe = (n, data) => n.baja && String((data || {})[n.baja] ?? '').trim() ? cajaDe({ ...n, baja: '', y: n.y + (+n.bajaPx || 0) }, data) : n.sube && !String((data || {})[n.sube] ?? '').trim() ? { ...n, y: n.y - (+n.subePx || 0), h: n.h + (+n.subePx || 0) } : n;
+function nodeHTML(n, data) {
+  if (!n.visible) return '';
+  n = cajaDe(n, data);
+  const style = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;opacity:${n.opacity};` +
+    (n.rot ? `transform:rotate(${n.rot}deg);` : '') + (n.locked ? 'pointer-events:none;' : '');
+  let inner = '';
+  if (n.type === 'shape') inner = shapeSVG(/\{/.test(n.fill || '') ? { ...n, fill: fill(n.fill, data) } : n); // v0.78: el color puede salir de un campo
+  else if (n.type === 'text') {
+    const t = fillText(n.text, data);
+    if (n.subrayado && !t.trim()) return '';
+    const jc = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[n.valign] || 'flex-start';
+    const bl = n.valign === 'baseline' ? ` data-base="${+n.base || 0}"` : '';
+    const css = `font-family:${FONTS[n.font] || n.font};font-size:${n.size}px;font-weight:${n.weight};font-style:${n.italic ? 'italic' : 'normal'};` +
+      `color:${n.color};text-align:${n.align};line-height:${n.lineHeight};letter-spacing:${n.letterSpacing}px;` +
+      `${n.uppercase ? 'text-transform:uppercase;' : ''}${n.stroke && +n.strokeWidth ? `-webkit-text-stroke:${+n.strokeWidth}px ${n.stroke};paint-order:stroke fill;` : ''}justify-content:${jc};${n.shadow ? `text-shadow:${n.shadow};` : ''}`;
+    const ex = escXde(n); // ancho de letra (escala horizontal), p. ej. 1,1 = 110 %
+    const raise = n.glyphTop ? glyphTopRaise(FONTS[n.font] || n.font, +n.glyphScale || 1, n.glyphRaise) : +n.glyphRaise || 0;
+    const gcol = (n.glyphColor ? `color: ${n.glyphColor};` : '') + (n.glyphStroke ? `-webkit-text-stroke: ${+n.glyphStrokeWidth || +n.strokeWidth || 4}px ${n.glyphStroke}; paint-order: stroke fill;` : '');
+    const gs = +n.glyphScale && +n.glyphScale !== 1 || raise || gcol ? `.card [data-id="${n.id}"] .txt .ahi { font-size: ${+n.glyphScale || 1}em; vertical-align: ${raise}em; ${gcol} }` : '';
+    const fl = (n.flavorAlign ? `.card [data-id="${n.id}"] .txt p.flavor { text-align: ${n.flavorAlign}; }` : '') + (+n.flavorSize && +n.flavorSize !== 1 ? `.card [data-id="${n.id}"] .txt p.flavor { font-size: ${+n.flavorSize}em; }` : '') + (n.flavorBar ? `.card [data-id="${n.id}"] .txt p.flavor { border-left: 0.22em double currentColor; padding-left: 0.75em; margin-top: 0; }` : '') + (n.subrayado ? `.card [data-id="${n.id}"] .txt p { width: fit-content; margin: 0 auto; padding-bottom: ${+n.subrayado}px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 100% 2px no-repeat; }` : '');
+    const ps = `<style>.card [data-id="${n.id}"] .txt p + p { margin-top: ${n.paraSpacing}em; }${gs}${fl}</style>`;
+    inner = `<div class="txt${n.vineta === 'rombo' ? ' rombo' : ''}" style="${css}" data-size="${n.size}" data-autofit="${n.autofit ? 1 : 0}"${n.minSize ? ` data-min="${n.minSize}"` : ''}${bl}${ex !== 1 ? ` data-escx="${ex}"` : ''}><div class="in"${ex !== 1 ? ` style="width:${100 / ex}%;transform:scaleX(${ex});transform-origin:0 0"` : ''}>${huecoHTML(n)}${richText(t)}</div></div>${ps}`;
+  } else if (n.type === 'image') {
+    const src = assetByName(fill(n.src, data));
+    if (src) {
+      const fit = n.fit === 'stretch' ? 'fill' : n.fit;
+      inner = `<div class="imgbox"><img src="${src}" style="object-fit:${fit};object-position:${n.posX}% ${n.posY}%;transform:scale(${n.scale});transform-origin:${n.posX}% ${n.posY}%"/></div>`;
+    } else inner = n.hideMissing ? '' : `<div class="imgbox"><div class="ph">${esc(n.name)}</div></div>`;
+  } else if (n.type === 'icon') {
+    const count = Math.max(0, Math.min(20, parseInt(fill(n.repeat, data)) || 0));
+    const src = assetByName(fill(n.src, data));
+    let one = '';
+    if (n.glyph) one = `<span class="ahi" style="color:${n.color}">${esc(GLYPHS[n.glyph] || n.glyph)}</span>`;
+    else if (src && n.tint) one = `<span class="tint" style="background:${n.tint};-webkit-mask:url('${src}') center/contain no-repeat;mask:url('${src}') center/contain no-repeat;width:${Math.min(n.w, n.h)}px"></span>`;
+    else if (src) one = `<img src="${src}"/>`;
+    const cj = !n.glyph && src && count === 1 ? cajaTinta(n, src) : null;
+    if (cj) {
+      const en = `position:absolute;left:${cj.x}px;top:${cj.y}px;width:${cj.w}px;height:${cj.h}px;max-width:none;`;
+      return `<div class="node" data-id="${n.id}" style="${style}">${n.tint ? `<span class="tint" style="${en}background:${n.tint};-webkit-mask:url('${src}') center/100% 100% no-repeat;mask:url('${src}') center/100% 100% no-repeat"></span>` : `<img src="${src}" style="${en}"/>`}</div>`;
+    }
+    const parts = [];
+    const sx = numField(n.stepX, data), sy = numField(n.stepY, data);
+    if (sx || sy) { // cada copia desplazada (paso X, paso Y) desde la primera; la caja de la capa es la del primer icono
+      for (let i = 0; i < count; i++) parts.push(`<div class="icons" style="position:absolute;left:${i * sx}px;top:${i * sy}px;width:${n.w}px;height:${n.h}px;justify-content:center;--gs:${Math.min(n.w, n.h)}px">${one}</div>`);
+      inner = parts.join('');
+    } else {
+      for (let i = 0; i < count; i++) parts.push(one);
+      const jc = count > 1 ? 'flex-start' : 'center';
+      inner = `<div class="icons" style="gap:${n.gap}px;justify-content:${jc};--gs:${Math.min(n.w, n.h)}px">${parts.join('')}</div>`;
+    }
+  }
+  return `<div class="node" data-id="${n.id}" style="${style}">${inner}</div>`;
+}
+// c = { faces, data }
+const faceDataOf = (c, f) => (c.faceData && c.faceData[f]) || c.data;
+function cardHTML(c, f = 0) { const fc = c.faces[f] || c.faces[0]; RID++; const d = faceDataOf(c, f); return fc.nodes.map(n => nodeHTML(n, d)).join(''); }
+
+
+// Escala horizontal del texto: n.escX en % (vacío = 100). El párrafo se compone más estrecho o más ancho y se estira hasta la caja.
+const escXde = n => { const v = +n.escX; return v > 0 ? v / 100 : 1; };
+// Hueco circular (p. ej. el círculo de perdición/pistas): «cx,cy,r» en px de la carta; el texto lo rodea.
+function huecoHTML(n) {
+  const v = String(n.hueco || '').split(',').map(Number); if (v.length < 3 || v.some(isNaN)) return '';
+  const [cx, cy, r] = v, top = Math.max(0, cy - r - n.y), right = cx > n.x + n.w / 2;
+  const w = right ? n.x + n.w - (cx - r) : cx + r - n.x, ccx = right ? r : cx - n.x;
+  const side = right ? 'right' : 'left', ex = escXde(n);
+  return `<div style="float:${side};width:0;height:${top}px"></div>` +
+    `<div style="float:${side};clear:${side};width:${Math.max(0, w) / ex}px;height:${2 * r}px;shape-outside:${ex === 1 ? `circle(${r}px at ${ccx}px ${r}px)` : `ellipse(${r / ex}px ${r}px at ${ccx / ex}px ${r}px)`}"></div>`;
+}
+// Ajuste automático: reduce el cuerpo de letra hasta que el texto quepa.
+function autofit(root) {
+  // Línea base: coloca la primera línea base del texto a «base» px del borde superior de la caja
+  const setBase = el => {
+    const inn = el.firstElementChild; inn.style.marginTop = '0px';
+    const p = inn.querySelector('p'); if (!p) return 0;
+    let mk = p.querySelector('.blm');
+    if (!mk) { mk = document.createElement('span'); mk.className = 'blm'; p.insertBefore(mk, p.firstChild); }
+    const m = +el.dataset.base - (mk.offsetTop - el.offsetTop);
+    inn.style.marginTop = m + 'px'; return m;
+  };
+  root.querySelectorAll('.txt').forEach(el => {
+    const fit = el.dataset.autofit === '1', hasBase = el.dataset.base != null;
+    if (!fit) { if (hasBase) setBase(el); return; }
+    let s = +el.dataset.size; const min = el.dataset.min ? +el.dataset.min : s * 0.45;
+    const inn = el.firstElementChild, ex = +el.dataset.escx || 1;
+    const over = () => {
+      if (hasBase) setBase(el);
+      // se mide el final del último párrafo (los huecos circulares son flotantes y no cuentan)
+      // con línea base: cuenta la línea base de la última línea más el descendente (0,22 em)
+      const ps = inn.querySelectorAll('p'), last = ps[ps.length - 1];
+      let bottom;
+      if (last) {
+        let mk = last.querySelector('.blm-end');
+        if (!mk) { mk = document.createElement('span'); mk.className = 'blm blm-end'; last.appendChild(mk); }
+        bottom = mk.offsetTop - el.offsetTop + 0.22 * s;
+      } else bottom = inn.scrollHeight;
+      return bottom > el.clientHeight + 1 || inn.scrollWidth * ex > el.clientWidth + 1;
+    };
+    el.style.fontSize = s + 'px';
+    while (s > min && over()) { s = Math.max(min, s - 0.5); el.style.fontSize = s + 'px'; }
+    // Si ni al tamaño mínimo cabe, se marca (borde rojo en el editor; no sale en la exportación)
+    if (over()) el.dataset.over = '1'; else delete el.dataset.over;
+    if (hasBase) setBase(el);
+  });
+}
+
+// Un SVG usado como imagen no puede leer direcciones blob: para hacer el PNG, las piezas de esa cara se meten dentro.
+const INCRUSTADAS = new Map(); // las últimas usadas, para no releer el mismo marco en cada carta
+async function incrustaPiezas(html) {
+  const re = new RegExp('blob:' + location.origin + '/[0-9a-f-]{36}', 'g'), datos = {};
+  for (const u of new Set(html.match(re))) {
+    datos[u] = INCRUSTADAS.get(u) || await readURL(await (await fetch(u)).blob());
+    INCRUSTADAS.delete(u); INCRUSTADAS.set(u, datos[u]);
+  }
+  while (INCRUSTADAS.size > 12) INCRUSTADAS.delete(INCRUSTADAS.keys().next().value);
+  return html.replace(re, u => datos[u]);
+}
+// Dibuja una cara (o una lista de capas) en un lienzo con transparencia.
+async function faceCanvas(c, f = 0, scale = 1, onlyNodes = null) {
+  if (c.faces[f]?.guia && !onlyNodes) return guiaCanvas(c.faces[f].guia, scale);
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-99999px;top:0';
+  const cc = onlyNodes ? { faces: [{ nodes: onlyNodes }], data: faceDataOf(c, f), size: c.size } : c;
+  const S = sizeOf(c);
+  host.innerHTML = `<div class="card" style="width:${S.w}px;height:${S.h}px">${cardHTML(cc, onlyNodes ? 0 : f)}</div>`;
+  document.body.appendChild(host);
+  await document.fonts.ready;
+  autofit(host.firstChild);
+  host.querySelectorAll('.node').forEach(e => e.style.pointerEvents = '');
+  host.querySelectorAll('[data-over]').forEach(e => delete e.dataset.over);
+  const serie = new XMLSerializer().serializeToString(host.firstChild);
+  host.remove();
+  const xhtml = await incrustaPiezas(serie);
+  const W = Math.round(S.w * scale), H = Math.round(S.h * scale);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${S.w}" height="${S.h}" transform="scale(${scale})">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml"><style>${fuCss(xhtml)}\n${CARD_CSS}</style>${xhtml}</div></foreignObject></svg>`;
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const img = new Image();
+  await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+  await new Promise(r => setTimeout(r, 120));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  cv.getContext('2d').drawImage(img, 0, 0, W, H);
+  return cv;
+}
+async function facePNG(...a) { const cv = await faceCanvas(...a); return new Promise(r => cv.toBlob(r, 'image/png')); }
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function pickFiles(accept, multiple, cb) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = multiple;
+  i.onchange = () => cb([...i.files]); i.click();
+}
+const readURL = f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+const fieldsIn = nodes => { const keys = new Set(), re = /\{(\w+)\}/g; nodes.forEach(n => ['text', 'src', 'repeat'].forEach(p => { let m; const s = String(n[p] ?? ''); while ((m = re.exec(s))) keys.add(m[1]); })); return [...keys]; };
+const imageFieldsIn = nodes => { const keys = new Set(); nodes.forEach(n => { if (n.type === 'image' || n.type === 'icon') { const m = /^\{(\w+)\}$/.exec(String(n.src || '')); if (m) keys.add(m[1]); } }); return [...keys]; };
+
+// ---------- ZIP (sin compresión) para el paquete de impresión ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(files) { // files: [{name, data: Uint8Array|string|Blob}]
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    let d = f.data; if (typeof d === 'string') d = enc.encode(d); else if (d instanceof Blob) d = new Uint8Array(await d.arrayBuffer());
+    const nm = enc.encode(f.name), crc = crc32(d);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true); lh.setUint16(26, nm.length, true);
+    parts.push(lh.buffer, nm, d);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, nm);
+    off += 30 + nm.length + d.length;
+  }
+  const csize = central.reduce((a, b) => a + (b.byteLength ?? b.length), 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, csize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+}
+
+// Símbolo junto a una cifra (p. ej. [porinvestigador]) alineado por arriba con la cifra (Eloi):
+// subida (em del símbolo) = alto de las cifras / escala del símbolo − alto del símbolo, medidos en las fuentes reales.
+const GLYPH_TOP_CACHE = {};
+function glyphTopRaise(family, scale, fallback) {
+  const key = family + '|' + scale; if (key in GLYPH_TOP_CACHE) return GLYPH_TOP_CACHE[key];
+  const fam1 = String(family).split(',')[0].trim();
+  if (!document.fonts) return +fallback || 0;
+  if (!document.fonts.check('100px ' + fam1) || !document.fonts.check('100px AHIcons')) {
+    // aún no están cargadas: se cargan y se vuelven a dibujar las cartas
+    if (!glyphTopRaise.wait) glyphTopRaise.wait = Promise.all([document.fonts.load('100px ' + fam1), document.fonts.load('100px AHIcons')]).then(() => setTimeout(() => {
+      glyphTopRaise.wait = null; try { G.thumbCache.clear(); BD.cache.clear(); refresh(); } catch (e) {}
+    }, 50));
+    return +fallback || 0;
+  }
+  const cx = (glyphTopRaise.cv = glyphTopRaise.cv || document.createElement('canvas')).getContext('2d');
+  cx.font = '100px ' + family; const d = cx.measureText('0123456789').actualBoundingBoxAscent / 100;
+  cx.font = '100px AHIcons'; const g = cx.measureText(GLYPHS.porinvestigador).actualBoundingBoxAscent / 100;
+  if (!d || !g) return +fallback || 0;
+  return (GLYPH_TOP_CACHE[key] = +(d / scale - g).toFixed(3));
+}
+
+const HAB_COLOR = { voluntad: '#194669', intelecto: '#532c49', combate: '#76301a', agilidad: '#1a5c44', comodin: '#725514' }; // tomados de cartas oficiales (Voluntad, v0.64: mediana de First Aid, Daisy's Tote Bag, Peter Sylvestre, Old Book of Lore y Skids)
+
+const HAB_TRAZO = {
+  voluntad: [0.05857, 17.32, 51.05, 'M491 81Q487 79 484.5 78Q482 77 478 76H476V74Q473 74 472 72H470V71H468Q467 71 467 69H465H461V67H459Q457 66 457 66H456H452V64H449V62H444V61H442H441V59H439H437V57H436V56H434H432V54H431H429V53Q429 52 427 52H426V51H424H422V49H421V47Q419 47 418 46.5Q417 46 416 46Q414 45 414 45V44H411Q411 42 409 42H407V41H406V39H404Q402 38 402 38V37Q401 37 399 36V34H395V32H393L391 31H390V29H386L385 27H383V26H382Q380 26 380 24V22H378L376 21H375V19Q375 18 373 18H371V16Q370 16 370 15.5Q370 15 368 15H366V13H363V11H361Q361 10 360.5 10Q360 10 360 8H358L356 7H355Q355 5 353 3H351V2H350Q348 2 348 1Q348 0 346 0H345V-2H343Q342 -3 342 -3H341Q340 -5 340 -5Q338 -6 338 -6V-7H336Q335 -8 335 -9V-10H332L329 -13H327V-14Q327 -15 325 -15H324Q324 -17 322 -18H320Q319 -18 319 -19V-22H315Q315 -23 314 -23H312Q312 -25 311 -26Q310 -27 310 -28H307V-30H305Q304 -32 304 -32L302 -33H301Q301 -37 297 -37H296Q296 -38 292 -42H291Q291 -43 290 -43.5Q289 -44 289 -46H287Q286 -48 285 -48.5Q284 -49 282 -51H281Q279 -53 279 -53.5Q279 -54 277 -56H276Q272 -60 272 -61H270Q266 -61 266 -64H263Q263 -66 261 -68L260 -69H258V-71Q256 -71 256 -72Q256 -73 255 -73H253Q253 -74 252.5 -74Q252 -74 252 -75L251 -76H250Q248 -74 248 -68.5Q248 -63 248 -59Q246 -57 247 -53.5Q248 -50 246 -48H245V-38V-32H243V-27V-18H241V-10V-3Q239 5 237 12Q235 19 233 27H231Q231 31 230 32V34H228V37Q226 39 225 39V42H224Q223 42 223 44V46Q221 46 220 47V49H219Q218 49 218 51V52H215V56H213V57L211 59V61V62H210V64V66H208V67V69H205V71V72H204V74V76H202V81H200Q200 81 200 88Q203 94 210 98H211L215 102Q217 104 218.5 104Q220 104 220 108Q218 110 216 110V112Q213 110 208 110H200V108H194Q186 106 179 105Q172 104 164 102H154V100H134H126V102H123H120Q116 104 112.5 106Q109 108 106 110Q105 112 104 112.5Q103 113 101 115Q100 115 98 117V118Q98 120 96 122V125H95V128V133Q93 136 93 145.5Q93 155 93 159H95Q95 164 95.5 169.5Q96 175 96 181H95Q95 182 94 184Q93 186 93 187Q91 189 90 191V192H88V196H86Q86 198 86 201.5Q86 205 88 207L90 209V213L86 217Q85 218 85 222H83V223L81 225V233V237H83Q85 238 85 242H86V245H88V247V248H90V252Q90 253 91.5 255.5Q93 258 91 260H90V263Q87 263 86 264Q85 265 83 267H70V268H64V270Q62 270 61 271Q60 272 59 272Q59 274 55 278H54V279L52 281V284H50V286H49V288V291H47V303H49V308Q50 308 52 309V311H53Q54 312 54 313V314H55V316L57 318V319H59V323Q60 323 62 324V326H63Q64 327 64 328V329Q65 329 66 330Q67 331 69 331V333Q69 336 72 336V340Q74 342 76 343Q78 344 80 345V347Q82 349 84 350.5Q86 352 88 353V355Q88 357 89 357Q90 357 90 358Q91 358 93 360V362Q96 362 96 365V367H99Q100 367 100 368V370Q101 373 105 373V375L106 377V378Q110 382 111 382V383L116 388Q118 390 118 391Q118 392 120 393Q120 396 120.5 398.5Q121 401 120 404Q118 406 118 408V411Q116 411 116 412Q116 413 115 413V414H113Q111 417 109.5 424Q108 431 110 436V441H111V444V448H113V451V453H115V458H116V459H118V463V464H120V469V472H121V477H123V479Q125 480 125 482Q125 484 125 485H126V490Q126 492 127 493Q128 494 128 495V497H130V500V502H131V505V509H133V510H134Q134 515 136 519V520H138V523Q139 525 139 528H141V530Q144 533 144 536Q145 536 145 538V539H147V541Q149 541 149 542Q149 543 150 543V544L154 548V549Q155 549 155 550Q155 551 157 551V554Q160 557 164 559V561Q165 561 166 562Q167 563 169 564Q170 567 172 568.5Q174 570 175 573H177Q179 574 179.5 575Q180 576 182 578H184Q184 579 184.5 579Q185 579 185 581H187L189 583Q203 594 222 600Q241 606 258 612H261V614H265H268V615H272Q276 617 281 617H286V619H291V620H296H302V622H310H322Q327 624 339 624Q351 624 356 622H370H376V620H385Q389 619 393 619Q397 619 402 617Q405 617 407.5 616Q410 615 412 615V614H416H417V612Q420 612 423.5 611Q427 610 429 610V609H431Q432 607 436 607H437V605H441H442V604H444Q446 602 447.5 602Q449 602 451 600H452V599H454H456L457 597H459V594H461H463V593H465H467Q467 591 468 591Q468 589 472 589V588H475V586Q476 586 478 584V583H481V582Q481 581 483 581H485V579H486Q486 578 487 578H488Q488 576 489 576H490H491Q493 574 493 573.5Q493 573 495 571H496Q499 569 500.5 567Q502 565 505 563Q507 560 509 558.5Q511 557 513 554V553Q515 551 516 549V548Q518 548 520 546V544Q521 543 521 543V541H523Q525 539 525 538V536Q527 536 527 534Q529 534 529 530H531V528H532V527V525H534V523V522H536V519Q537 517 537 514H539Q541 506 543 499Q545 492 547 484Q549 475 550.5 465Q552 455 554 444V428H556Q557 424 556.5 412.5Q556 401 554 398V385Q552 379 551.5 372.5Q551 366 549 360H547V358V353H546V352H544V349V347H542V344V342H541V338Q539 334 539 329H537V328V326H536V324V321H534Q534 319 533 318.5Q532 318 532 316Q531 314 531 314V313L529 311V309H527Q527 308 525 306Q525 305 521 303V298H520Q520 297 519.5 296.5Q519 296 519 295L518 294Q517 293 517 293H516V289Q515 289 515 288Q513 286 513 285Q513 284 511 283H510V279H508V278V276H506V273V270H505V267H503Q503 263 501 262H500V258L498 257Q496 255 496 253Q495 253 495 252V250H493V248V247H491V245H490Q486 235 485 230H483V228V227H481V225V223H480Q480 222 478 220Q478 218 476 217V215H475V212V209H473Q473 204 472 201V197Q469 189 469 178Q469 167 472 161V154V147H473V142V137H475V133V130H476V127V123H478V122Q480 120 480 117H481V113V112H483V108V105H485V102V100H486V97Q488 93 489 89.5Q490 86 491 81Z'],
+  intelecto: [0.05283, 13.14, 49.48, 'M616 46Q617 31 619.5 18Q622 5 625 -8Q625 -17 626 -24.5Q627 -32 629 -42H625Q623 -39 621 -39H619V-37H617H616V-35H614H612V-33H610H608V-31H602V-29H600H598V-27Q595 -27 593 -26H591V-24Q587 -24 583 -22H581V-20H579Q577 -20 577 -19Q577 -18 576 -18H574V-16H572H567V-14H565H563V-12H559V-10H557H556V-8H554H552V-6H550H546V-5H542V-3H540Q538 -3 537.5 -2Q537 -1 535 -1V1H533H531H529V3H527H525V5H523Q518 2 516 -1Q516 -3 514 -3V-5Q513 -5 512.5 -5.5Q512 -6 511 -6H510L506 -10Q495 -18 486 -27Q477 -36 467 -44Q465 -46 464 -46.5Q463 -47 461 -49H459Q456 -55 454 -57H452L446 -63Q444 -65 442 -66.5Q440 -68 438 -70Q435 -72 431 -76V-74Q426 -61 426 -47H424V-44Q424 -42 424 -39.5Q424 -37 422 -35V-33H420V-31V-27V-26H418V-14Q416 -9 415.5 -4Q415 1 413 7Q413 10 412 12Q411 14 411 16Q411 19 410 20.5Q409 22 409 24Q409 26 408 27.5Q407 29 407 31V33H405V35V40H403V42V44H401V48H399V50V52H397V54V55H396V57V59V63H394V67L392 69V73H391Q390 73 390 74V76H388V78V80V82H386V86H384V88Q382 90 382 94H380V95Q380 97 379 98.5Q378 100 378 102V104H377Q377 108 375 110H373V112V114H371V115V117L369 119Q369 121 368 121Q367 121 367 123H365V127H363V129Q362 131 362 131H361V133Q359 133 358.5 133.5Q358 134 357 134H356V136H355Q355 138 351 142Q359 142 365 143Q371 144 377 144V146H384H390V148H396Q413 150 429.5 152Q446 154 463 155Q471 158 479.5 158Q488 158 496 161H510V163H516H523V165H529H537V167H542H550Q554 170 563 170Q563 165 565 165V163Q567 161 570 161V159L572 157V155H574V154L576 152V150H577V148H579V144H580Q581 143 581 142V140Q583 139 583 139V138Q593 123 598 108V106H600V104V102H602V100Q602 95 604 94V92Q606 90 606 87Q606 84 608 84H610Q624 87 639 90Q654 93 668 95Q666 99 666 101.5Q666 104 664 106V110H662V112V115Q660 117 660 125H658V127Q656 139 653 152Q653 159 652 165.5Q651 172 651 177Q649 182 650 188.5Q651 195 651 200Q651 217 654 231Q657 245 662 258H655V256H649H641V255H635H627V253H621H614Q605 250 593.5 250Q582 250 574 247Q567 245 562.5 245Q558 245 554 245Q545 242 534.5 241.5Q524 241 516 239Q513 239 509 237.5Q505 236 502 236Q494 234 484.5 233.5Q475 233 467 231H461Q456 229 448 228.5Q440 228 435 225H428H422H418V223H413H407V221H401H396Q385 218 373 216Q361 214 349 212H345Q338 210 331 209Q324 208 318 206H315Q313 206 312 205Q311 204 309 204H305V202H303H301V200H296Q294 198 292 198Q291 197 290 197Q289 196 287 196V195Q283 195 281 193H279Q275 189 276 189H274Q274 187 270 183H268Q268 181 267 181Q266 181 266 179H264V177Q264 176 263 176Q262 175 260 175V172H258Q258 170 256 167Q256 165 255 163V159H253V155V129V106H255V95V94V84Q256 78 256 73Q256 68 256 63Q258 60 258 58Q258 56 260 54Q262 54 262 53Q262 52 264 50Q267 47 272 45.5Q277 44 279 42H292Q296 40 302 41Q308 42 313 42H345H353Q359 46 367 46Q367 44 368 44Q369 44 369 42H371V38H373V35H375Q375 33 376 32Q376 31 377 31V29Q377 28 378 28V26Q378 24 379 24H380V22V20H382V18Q384 18 384 17Q384 16 386 16Q388 13 388 1Q372 -1 356.5 -3Q341 -5 322 -5Q315 -5 307 -5.5Q299 -6 294 -5H283Q278 -3 274.5 -2Q271 -1 266 1H264H262V3H260H258V5H256V7H255L253 9H251V11Q247 15 247 14V16H243V18Q243 20 241 20V22H239V24V26H237V31Q236 31 236 32V33V35H234V36H232V38Q232 40 230 42Q228 44 228 48Q226 48 226 50Q224 52 224 54L222 55V57V59H219V61Q217 61 217 62V63V65H216V67H214V69V71V73H212V74V76H210V78Q208 78 208 79V80V82H206V84H204V86V88V90H202V92H200V94V95Q198 95 198 96V97V100H196V102V104H195V106L193 108V110H191V112V114H189V115V117H187V119V121H185V123V125H183V127H181V129V131H179V133V134H177V138H176V140V142H174V144H172V146V148V150H170V152V154Q159 171 149 189.5Q139 208 129 225Q127 227 127 231H125V233L124 234H123V236H121V239V241V243H119V245H117V247V249H116V251Q107 265 99 280.5Q91 296 80 311V315V316H78V318H76V320V322H75V324V326H73Q73 328 71 328V330V332V334H69Q69 335 67 335V337V339H65V341Q64 343 64 343H63V345V347H61V349V351H59Q59 353 58 353Q57 353 57 354H56V356V358V360H54V364V366H52V370V375H50V382V392H48V411Q46 414 47 422.5Q48 431 48 434V459H50V486Q53 498 56 513Q57 518 59 523Q61 528 63 533H65V535H67V538H69V540Q71 540 71 541V542V544Q74 546 75 547Q76 548 78 550L79 551Q79 552 79.5 552.5Q80 553 80 554H83H85V555H87V556Q88 557 89 557H91Q91 559 92 559H93Q95 561 99 562Q103 563 106 565Q116 565 119 567Q130 570 141.5 570Q153 570 164 573Q169 573 173 574Q177 575 181 575Q192 577 203.5 578Q215 579 226 582H232H239H245V584H251H256V587H262H270V589H276H281Q286 591 291.5 591Q297 591 301 593H307Q313 595 319.5 595Q326 595 332 596Q335 596 337.5 597Q340 598 343 598Q351 600 359 600Q367 600 375 602Q379 602 382 603Q385 604 388 604Q398 607 409.5 607Q421 607 431 610Q436 612 440.5 612Q445 612 450 612V614H456H463V615H469Q476 615 480 617H488H494V619H500H506V621H508Q513 621 516.5 621Q520 621 525 623Q527 623 529 624Q531 625 533 623H537V621H538V619H540Q545 614 548 608V606Q550 605 550 605V604Q552 602 552 601V600Q552 598 553 598H554Q554 596 555 595.5Q556 595 556 593H557Q557 589 559 587H561Q561 582 563 580Q565 578 565 575Q582 552 595.5 526.5Q609 501 623 476Q623 475 625 473V472Q625 471 627 471Q627 467 629 467V465Q631 463 631 459H633Q635 457 635 454H636Q636 452 637.5 451Q639 450 639 448H641V445V443H643V441V439H645Q645 437 646 436Q647 435 647 434H649Q649 430 651 428L653 426V425Q653 424 655 422V420V418H657V416H658V415Q672 392 686 366.5Q700 341 715 318V316L717 315Q718 313 718 309H720Q720 307 721 305.5Q722 304 722 302H724V298H726Q726 296 727 295Q728 294 728 293H730V291V289H732V287Q736 279 737 275H736Q736 275 730 272V270H726H722V268H718H713H709Q704 265 698.5 263.5Q693 262 687 260Q685 257 683.5 253.5Q682 250 679 247V245V243V241H677V236V234H676V231V227H674V225V221Q672 219 671 214Q670 209 672 206V202H674V200H676Q676 196 677 195H679V193V191V189H681V187H683Q683 183 685 181H687V179V177V175H689V174V172H691V170H693V167V165H695V163V159H697V157H698V155V154H700V152V150H702V148H704V146V144H705Q706 143 706 142V140H709V138V136H711V134V133H713V131V127H715V125H717V121H718V119V117H720V115V114V112H722V110H724V108V106H726V104Q726 102 727 100.5Q728 99 728 97H730V92H732V90H734V86H736V84V82H737V80V78V76H739V74H741Q741 73 742 71Q743 69 743 67H741V61Q739 59 737 59V57H732H724V55H717H709V54H700H693V52H683H676H668V50H660H653V48H639H627V46Z'],
+  combate: [0.06366, 11.08, 51.54, 'M576 151V147V145H575V142H573V140V138H571V135H569Q569 133 568 132Q568 130 566 128H564V126L563 125V123H562Q561 123 561 121V120Q558 120 556 116V114Q554 113 552.5 112Q551 111 549 109V107Q546 105 544 102Q539 99 537 94H535Q533 91 530.5 89.5Q528 88 526 85H525Q523 83 522 81.5Q521 80 519 78H518Q514 76 514 75H513Q509 71 509 70H507Q506 69 506 68.5Q506 68 505 67L504 66H502Q501 64 501 64Q500 63 500 63H499H497Q497 62 496.5 61.5Q496 61 496 60L495 59H494Q492 58 492 57Q492 56 490 56H489Q489 55 488.5 54.5Q488 54 488 53L487 52H485Q483 51 483 49H481Q479 48 479 48V47H477Q475 46 475 45Q475 44 474 44H472Q472 42 471 42Q470 42 470 40H469L467 39H465Q465 37 464 37Q463 37 463 35H462V33H458Q458 32 457.5 32Q457 32 457 30H455V28Q451 28 451 27L450 25H448Q448 23 447 23Q446 23 446 21H444L443 20H441V19Q441 18 439 18H438Q438 16 436 15H434V13Q434 12 432 12H431Q431 10 429 8H427Q427 7 426 7H424V5H422V4Q422 3 420 3H419Q419 2 417 0H415V-2H414L412 -4H410L408 -5H407V-7H405L403 -9H401Q401 -11 400 -12H398V-14H395V-16H393V-17H391H390Q389 -17 389 -19H388V-20Q388 -21 386 -21H384V-23Q383 -23 383 -23.5Q383 -24 381 -24H379V-26H377Q376 -28 376 -28H374V-29H372Q371 -31 371 -31H369V-33H367L365 -35H364V-36H362L360 -38H358V-40H357L355 -42H353V-43H352L350 -45H348V-47H346L345 -48H343V-50H341L340 -52H338V-54H336L334 -55H333V-57Q332 -57 331.5 -57.5Q331 -58 330 -58L329 -59Q327 -60 327 -60H326V-62H324Q322 -63 322 -63V-64H321V-65Q321 -66 319 -66H317V-67H314Q314 -69 312 -69H310V-71H309Q309 -72 306 -72H304V-74H302Q302 -72 301.5 -72Q301 -72 301 -71H299Q299 -67 297 -66Q297 -64 296 -62L294 -60Q294 -57 292 -55V-54L290 -52V-50H289V-48V-47H287V-45V-43H285V-42V-40H283V-38V-36H282V-35V-34Q282 -33 280 -31V-30Q280 -30 278 -28V-26H277V-24V-23H275V-21Q273 -19 273 -16H271V-12H270V-11V-9H268Q268 -5 266 -4V0H265V3H263V5V7H261V12H259V18H258V20Q258 21 257 22Q256 23 256 25Q254 27 253 33Q252 39 252 40H254V46L255 47Q256 48 256 49L257 50Q257 51 257.5 51Q258 51 258 52H259V54L263 58Q265 59 265.5 60Q266 61 268 63H270Q270 64 271 66H273V68Q276 68 277.5 69Q279 70 282 71Q282 69 283.5 66.5Q285 64 285 63Q287 61 287 60V59Q289 57 289 57V56Q290 51 294 47H296Q297 47 298 48Q299 49 301 49V51H302V52H304H306V54H309H310V56H312Q314 56 314 58H315H317V59H319V61H321H324V63H326H327V64Q329 64 330 65Q331 66 333 66V67Q333 68 334 68H336V70H338V71Q341 71 343 73L345 75H348V77Q350 77 350 77.5Q350 78 352 78L353 80H357V82Q358 82 358 82.5Q358 83 360 83L362 85H365V87H367Q367 89 368 89H369H370Q371 89 371 89.5Q371 90 372 90L374 92H375Q376 93 376 94H379V95H381Q381 97 382 97H383H384V99Q386 99 387 100Q388 100 388 101Q389 101 389 102H391L393 104H394Q395 105 395 106H396L398 107H399Q400 108 400 109H401V110Q402 111 403 111H405V113H407Q408 114 408 114H410Q410 116 411 116Q412 116 412 118H414V120H415H417V121H419Q420 123 420 125H422H424V126H426Q427 128 427 130H429Q431 130 431 131V132H432Q434 133 434 134Q434 135 436 135H438Q438 137 438.5 137Q439 137 439 138H441Q441 140 442 140Q443 140 443 142H444Q446 144 448 145H450Q450 147 450.5 147Q451 147 451 149H455Q455 151 456 151Q457 151 457 152H458L460 154Q462 156 463 156V157H465Q465 159 469 163H470Q472 165 473.5 167Q475 169 477 171H479Q482 173 484 175Q486 177 489 180Q490 181 492.5 183Q495 185 497 187V189L504 196V198Q506 198 506 199Q506 200 507 201V203Q509 203 510 204Q511 204 511 205V207H513V208V210Q514 210 516 212V213H518V215Q519 219 522 222.5Q525 226 525 231H521V232H532L533 231V229H535V227V226Q535 225 537 225V224H538V222V221Q538 220 540 220V217H542V215Q544 214 544 214V213V212H545Q547 210 547 209V208L549 207V205H550V201L552 200Q554 198 554 196H556V193L557 191Q559 189 559 187H561V183L563 181Q564 180 564 178H566V176Q566 175 567 175H568V171H569Q571 169 571 166L573 164Q575 163 575 161Q578 157 578 151ZM557 436V428H556V421H554V418V414H552V412V409H550V404H549V402Q549 400 548 398.5Q547 397 547 395H545V390H544V388V385H542V383V380H540V378Q540 376 539 375Q538 374 538 373Q532 355 526.5 337.5Q521 320 514 305V303H513V299V298H511V296Q511 294 510 293.5Q509 293 509 291V287H507Q507 286 507 284Q507 282 506 281V277H504V275V272H502V270Q502 269 501.5 267Q501 265 501 263Q499 261 500 257Q501 253 502 251V244Q502 242 506 234L507 232H508L509 231Q513 227 516 225L514 224Q514 220 511 219V218Q511 217 509 217V215Q507 213 506 213V210Q504 210 501 207V205Q498 202 496 200.5Q494 199 492 196Q488 194 485 190Q482 186 479 183H477L472 178H470Q469 176 468 175.5Q467 175 467 173H465Q462 170 462 168H460Q458 166 458 165L457 164H455Q454 163 453.5 163Q453 163 452 162L451 161H450Q450 159 448 157H446Q444 156 443 154H441Q441 152 439 151H438V150Q438 149 436 149H434Q434 147 433 147Q432 147 432 145H431V144H429H427V142Q426 142 424 140V139Q424 138 422 138H420V137H419Q419 135 418 135Q417 135 417 133H415L414 132H412V131Q412 130 410 130H408V128H407V126H403V125H401Q400 123 400 121H398H397Q396 120 396 120H395V118H393H392Q391 118 391 116H389V114H388H387Q386 113 386 113H384V111H383H382Q381 111 381 109H379V107H376Q375 106 375 106H374H372V104H371Q370 102 370 102H369H367V101Q365 100 365 100L364 99Q362 99 362 98Q362 97 360 97V95H357L355 94Q353 94 353 93Q353 92 352 92V90H348V89H345V87H343V85H341Q340 85 340 83H336V82Q334 81 334 81L333 80Q331 80 331 78H329H327V77H326L324 75H322V73H321L319 71H315V70Q314 68 312 68V67Q312 66 310 66H306V64Q304 63 302 63V66H301V68H300Q299 68 299 70V71H297Q297 73 296 75V76Q296 76 294 78H292V80V81Q291 82 290 82V83H289V87L287 89V90L285 92H283V95L282 97V98Q282 99 280 101H278V102V104H277V106Q276 107 275 107Q275 111 273 113H271V114Q270 117 269 119Q268 121 266 123H263V125H261H259V126H258H256V128H254Q254 130 251 130V132H249H247V133H246H244Q243 135 243 135H242H240V137H239V138Q237 138 236 139Q235 140 234 140Q232 140 232 141V142H228V144Q227 145 223 145L222 147Q220 149 218 149V151H215L213 152Q211 154 209 154Q208 156 208 156H206V157H204Q203 159 203 159Q201 159 201 160V161H199V163Q197 163 196 164Q194 164 194 165Q194 166 192 168H191Q189 170 187.5 173.5Q186 177 184 180Q184 181 182 183H180V185Q180 187 178 189H177V191L175 193V195Q173 195 173 195.5Q173 196 172 196V198L170 200V201L166 205V207Q165 207 163 208V210L160 213V215Q158 215 158 216Q158 217 156 217V219Q154 220 153.5 221Q153 222 151 222V224Q151 227 148 227V229Q146 231 144 231Q144 232 142 234V236Q142 237 137 239V241Q134 244 134 244Q132 244 131.5 245Q131 246 129 248V250Q126 251 122 255V256Q121 258 117 262V263Q116 263 115 264Q114 264 114 265V267Q112 269 110 269V270Q109 272 109 272V274Q107 275 106 276Q105 277 104 277V279Q102 281 101 281.5Q100 282 98 284V286H97Q97 287 96 287Q95 287 95 289L81 303V305H80Q79 305 79 306V308H78V310Q76 310 76 312Q74 312 74 315H73V317V318H71Q66 330 63 344.5Q60 359 55 373V380Q53 390 49.5 402.5Q46 415 50 426V431V433H52V436Q54 438 54 442Q55 442 57 443V445H59Q60 447 61 447.5Q62 448 64 450H66Q66 452 67 454H69V455H71L73 457H76V459Q78 459 78.5 460Q79 461 81 461Q82 462 83 462H85V464H86H90V466H91Q94 467 99.5 465.5Q105 464 107 464V462Q108 461 109 461H110L112 459H114Q114 457 115 457Q116 457 116 455H117L119 454Q123 450 124 450V448Q126 447 126 446Q126 445 128 445V443Q129 442 130 442Q131 442 131 440V438H134V436Q135 435 137 435V433Q137 431 138 431Q139 431 139 430H141V428V426H142V424L144 423L145 422Q145 421 145.5 420.5Q146 420 146 419V418H148Q148 416 148.5 416Q149 416 149 414Q151 414 151 411H153V409Q154 408 154 407V405H156V402H158V399H160Q161 397 161 395H162Q163 394 163 393V392H165V388Q166 388 166 387Q168 387 168 383H170V380Q172 380 172 378Q173 376 173 373H175Q177 371 177 368L178 367V366Q180 364 180 360H182Q184 358 184 355H185V353V351H187Q187 349 188 348.5Q189 348 189 346V343H191V341V337H192V336H194Q196 331 194 327Q192 323 191 320Q190 318 190 318H189V317H187H185V315H182V313H180Q178 312 177 312Q175 310 172 310H166V308Q165 308 162.5 308Q160 308 158 310H149V312H148Q144 312 142 313H141Q141 313 139 315H137V317H135H134V318H131H129V320Q126 320 124 322H121V324H119Q117 325 117 327H116Q114 327 114 328V329Q110 330 107 336V337Q105 339 103 340.5Q101 342 98 344V346Q98 347 93 349V351Q91 353 91 354L90 355V356Q86 360 85 360V361Q84 362 83.5 363Q83 364 82 365L81 366V368H79Q78 369 78 373H76V371Q78 369 78.5 367Q79 365 81 361H83V360V358H85V356V355L86 353Q86 351 87 350Q88 349 88 348H90V346H91V344V343H93V341V340Q93 339 95 339V337Q95 336 96.5 334Q98 332 98 330Q94 330 91.5 331Q89 332 85 334H86Q88 330 93 330V329H97Q98 327 102 327V325H104H105V324H107H109V322H110H112V320Q114 318 115 318H116L117 317V315Q119 313 120 313Q121 313 122 312V310L126 306V305Q127 305 127 304.5Q127 304 128 304Q128 303 129 303V301H131V299Q134 297 136.5 295Q139 293 141 291V289Q141 288 146 286Q148 283 150 280.5Q152 278 154 275H156Q160 273 160 270H161Q163 269 163 269H165Q166 267 166 265H168Q170 265 170 263H172Q173 263 175 262Q180 262 182 260H184H189V262Q191 262 191.5 262.5Q192 263 194 263H196Q196 265 197 265H199Q199 267 200 268Q200 269 201 269H203Q204 273 209 275H211Q211 277 212 278Q212 279 213 279Q218 284 222 287Q223 289 224.5 291Q226 293 228 294H230Q230 296 232 298H235V299H239H242V301H244Q246 301 246.5 302Q247 303 249 303V305H251Q252 306 252 306H254Q258 310 259 312H261Q261 313 265 317H266Q267 318 268 318H270V320Q271 320 273 322H275V324Q278 324 278 325Q280 325 280 327Q283 327 285 329Q288 331 290 334Q291 335 291.5 335Q292 335 293 336Q294 336 294 337L296 339H297Q297 341 298 341Q299 341 299 343H301V344Q304 344 306 346H309V348H312H319Q321 346 322.5 345Q324 344 324 343Q326 340 325 330Q324 320 324 318V310V287Q324 284 326 281H327Q332 282 334 287V289H335Q336 290 336 291V293H338V294V296H340V298H341V299V301H343V303V305H345V306V308H346V310Q346 312 347 312.5Q348 313 348 315H350V320H352V324H353V325V327H355Q355 329 356 333Q357 337 357 339H358V343V344H360V348V349H362V353H364V356H365Q365 360 367 361V362Q367 364 369 364V366H370Q371 367 371 368V369Q372 369 374 371V373Q386 385 398 393V394Q399 395 400 395V397L410 407H412Q414 407 414 408V409H415H417V411H424V409H429V407H431Q432 407 433 406Q434 405 436 405V404H448V402Q456 402 463.5 402Q471 402 477 400V402Q475 404 472 404.5Q469 405 467 407L465 409H463V411H462L460 412H458Q458 414 457.5 414Q457 414 457 416H455Q455 418 451 418V419H450L446 423H444Q444 425 441 428H440Q439 428 439 430V431H438V432Q437 433 436 433Q436 438 435.5 444.5Q435 451 439 454Q442 456 447.5 455Q453 454 458 455V457H460Q462 459 463 460.5Q464 462 467 464Q471 467 479 467Q474 469 468 471.5Q462 474 460 478V485Q460 486 462 488V489Q462 490 463 490V493H465Q465 497 467 497Q468 498 469 498V500Q470 505 472 507H470Q469 505 468 506Q467 507 467 505Q464 503 463 501.5Q462 500 460 498H458V497Q456 494 451 491Q449 489 446 486.5Q443 484 441 479H439L436 476Q433 474 431.5 472Q430 470 427 467H426L425 466Q424 465 424 464H422L420 462H419Q419 461 417 461H415V459H414V457H410V455H405V454H401Q395 451 387 448.5Q379 446 372 443H367Q356 441 346 442.5Q336 444 329 448Q327 451 325.5 453Q324 455 322 457H319Q319 459 317 461H315Q314 461 314 462V464Q311 466 308.5 468.5Q306 471 304 476Q313 479 315 481H319H321V483H324H326V485H327Q329 486 333 486V488H334Q336 490 340 490Q340 491 341 491H343V493H345Q345 495 345.5 495Q346 495 346 497H348Q349 497 352 500V502H353V504H355V507Q358 510 360 510V512Q366 520 374 526Q381 534 387 541Q393 548 401 554Q403 554 403 555V556H405L407 558H408V560Q412 560 412 561H414V563Q417 563 419 565H422V566H426V568H429V570H431Q432 570 432 571V572H434V573Q438 573 439 575H441V577H448H453H458V575H463V573H467V572H469V571Q469 570 470 570H472V568H474L475 566H477Q477 565 479 565H481Q481 563 483 561H485Q485 560 486 560Q487 560 487 558H489Q491 554 492 554H494Q494 553 495 551H496Q497 550 497 549H499L501 548Q501 547 504 544H506Q513 536 521 526Q523 524 524.5 522.5Q526 521 528 519V517Q531 517 533 514V512H534Q535 511 535 510V509Q536 509 536 508.5Q536 508 537 508Q537 507 538 507V505Q540 504 541 503Q542 502 544 502V500Q545 498 547 497V495Q549 494 549 494V493Q550 493 550 490V488H552Q552 486 553 485.5Q554 485 554 483Q556 479 556.5 475.5Q557 472 559 467V459V436ZM398 568Q396 570 395.5 570Q395 570 393 572L391 573Q389 576 387 578Q385 580 383 582V577Q387 574 385 565.5Q383 557 381 554H379V551H377V548Q376 548 376 546Q375 546 375 545Q374 544 374 542L372 541L371 539V536H369V535L367 533V531H365V529Q364 528 364 526H362V524H361Q360 524 360 522V521Q358 521 358 520Q358 519 357 519V517Q353 515 353 514V512Q352 512 352 511Q352 510 350 510Q347 508 344 505Q341 502 336 500Q334 502 335 502Q336 502 334 502Q333 504 329 510Q327 512 327 514H326V516V517H324V519V521Q322 522 321 522Q321 526 319 528H317Q317 531 315 533Q315 535 314 535V536V539H312V541V542H310Q310 546 309 546Q309 548 306 548V551H304Q304 554 302 556H301V560H300Q299 560 299 561Q299 563 298 564Q297 565 297 566H296Q296 568 294 570L292 572V573Q290 576 287.5 582.5Q285 589 287 594V597H289V601H290V603L292 604V606Q296 606 296 610Q297 610 297 611H299L301 613H302V615Q304 616 309 616L310 618H312V620H314H315V622H317H321V623H324H326V625H331Q339 625 344.5 624Q350 623 355 622H358V620H362V618Q364 618 366 617Q368 616 371 616V615H372V613H376V611H377Q381 609 381 606Q387 602 391 597V596Q391 595 392 595Q393 594 395 594V592Q396 591 396 591V589L398 587V585H400V584L401 582L403 580Q403 579 404 578Q404 577 405 577Q405 575 407 575V573L408 572H407Q403 568 398 568ZM289 553Q290 552 290 551V549V548H292V546V544H294V542V541H296V539V536H297V535V533H299V529H301V528Q302 528 302 524Q304 522 304 519H306V516V514H309V512Q310 510 310 509Q312 507 312 504V502H314V497H315V495Q317 493 316 494Q315 495 315 493Q314 491 311 490Q308 489 304 486Q302 486 301 483H299Q297 480 294 477.5Q291 475 289 473Q289 466 291 462Q293 458 296 454V450H297L299 448V447Q299 445 300 445H301V443H302V442Q302 440 303 440H304V438H306V436Q309 435 310 433V431H312Q314 429 314.5 427.5Q315 426 317 424H319Q327 422 335.5 422.5Q344 423 353 423Q355 421 354 421Q353 421 355 421V419V418H353Q352 416 351 414Q350 412 348 411H346Q345 410 345 410V409Q343 409 341 407Q340 407 339 406Q338 405 336 405V404H331V402Q324 402 321 400Q319 400 315 399.5Q311 399 309 399V400H302H301V402Q299 402 298 403Q297 404 296 404H294V405H292V406Q291 407 290 407H289V408Q288 409 287 409H285Q285 411 284 411.5Q283 412 282 414L275 421V423Q273 423 273 423.5Q273 424 271 424V426L270 428V430H268V433H266V435Q265 436 265 440H263Q263 445 259 455H258V459H256V462H254V464Q252 466 251 466V467Q250 469 250 469H249V471Q247 473 246 473V474Q245 476 245 476H244V478Q242 479 240 479V481Q240 482 237 485V486Q235 486 235 487V488V490H233Q232 490 232 491V493Q230 495 229 495Q228 495 228 497Q227 498 227 498L225 500V502Q223 502 223 503Q223 504 222 504V505L218 509V510Q216 510 216 511Q216 512 215 512V514Q213 516 211 517V519Q208 522 208 522V524Q206 526 205 526Q204 526 203 528V529Q199 533 197 533V535Q196 536 194.5 537.5Q193 539 191 541V542Q191 544 189 544V554H191V560H192Q192 561 194 563V565H195Q196 565 196 566V568Q198 571 201 573.5Q204 576 206 579H208Q208 580 208.5 580Q209 580 209 582H213V583Q214 584 215 584H216V585H218Q222 585 223 587H227V589H228H232V591Q234 591 236.5 591Q239 591 240 592Q251 592 259 589V587H261V585H263L265 584H266Q266 582 267 582Q268 582 268 580H270V579Q271 577 273 577V575Q275 573 276 572.5Q277 572 278 570V568Q280 566 282 566V565V563H283V561H285V558L287 556Q289 554 289 553ZM189 517Q191 516 191.5 516Q192 516 194 514V512H196V509Q197 508 197 507V506Q197 504 199 504V503Q199 502 201 502V501Q201 500 203 500V498H204V495Q207 495 209 491V490H211V488Q211 486 212 486H213V485L215 483V482Q215 481 216 481Q216 478 218 478V477Q218 476 220 476V474H222V473V472Q222 471 223 471V467H225Q225 464 227 464Q227 462 228 461H230V459V457Q230 455 231 455H232Q232 454 233 453Q234 452 234 450H235Q235 448 236 448Q236 447 237 447Q237 445 239 445Q239 442 240 440H242Q242 436 244 435Q244 433 246 433V431V430H247V428H249V426V424H251V423V419H252V418H254V416V414H256V412V411Q258 411 258 409V408Q258 407 258.5 406.5Q259 406 259 405V404H261V402V400H263V399V397H265V390V385Q270 373 265 360V356L264 355Q263 354 263 353V351Q261 351 259 349V348Q258 347 258 347V346H256V344H254H251V343H249Q247 343 246.5 342Q246 341 244 341H240Q232 338 223.5 340Q215 342 211 344V346H209Q208 346 208 348H206Q205 348 205 349Q204 349 204 351Q202 353 200.5 354Q199 355 197 356V358Q196 360 194 360V361Q194 364 191 364V368H189V369V371H187V373Q186 374 185 374V378H184Q184 381 182 381Q182 383 180 383V385H178V387Q178 388 177 388V392H175V393Q174 395 174 395H173V397H172V399L171 400H170V402H168V404L167 405H166V407H165V409H163V412H161V414H160V418H158V419L154 423V424H153V428H151V430H149V431L148 433V435H146V436L144 438V440Q142 440 142 442L141 443V445H139V448H137V450Q135 450 135 451Q135 452 134 452V454L131 455V457H129V459L128 461V462H126V464V465Q125 466 124 466V467H122V469V470L121 471V474H119V478V479Q116 482 116 490H117V493V497H119Q119 500 121 502V504H122V505Q124 507 126 507V509Q126 510 128 510Q128 514 131 514H134V516Q135 517 137 517Q137 519 141 519V521H144Q144 522 148 522H149V524H151Q153 526 156 526Q160 528 163 528H177V526H178Q182 526 182 524Q184 524 184 522H185Q185 521 186 521Q186 520 186.5 520Q187 520 187 519H189Z'],
+  agilidad: [0.06541, 11.94, 48.5, 'M640 403Q640 396 638 393V383H636V376H635V372V369H633V367H631V364Q631 362 630 361.5Q629 361 629 359H628V357Q626 356 626 352Q624 351 624 351V350V349H623V347Q621 345 619 345V342H618Q615 338 609 335H616Q618 333 624 337.5Q630 342 633 344V332H631Q631 323 629 318Q628 313 624 303Q623 301 623 301V300V296H621Q621 295 620 294Q619 293 619 291Q618 290 618 289V288L616 286Q616 285 614 283V282Q614 281 613.5 280.5Q613 280 613 279H611V278L609 276V274H608Q607 273 607 273V271Q606 271 606 270Q606 269 604 269V268Q602 266 600.5 264.5Q599 263 597 261Q596 260 596 260V259H594Q592 257 592 256H591Q589 255 589 255V254H587L585 252H584Q584 251 582 249H580V247H579H578Q577 246 577 246H574V244H570V242H569H567V241H565H564Q557 236 549.5 232.5Q542 229 531 229Q529 232 523.5 234.5Q518 237 511 238.5Q504 240 497 240.5Q490 241 484 239H479Q475 237 471 235Q467 233 467 229Q474 229 483.5 229.5Q493 230 499 229H511V227H514H516V225H518V224H520Q526 218 526 202V197Q524 188 521 180V178H520V176V175H518V171H516V170L514 168V166H513Q513 164 512 164Q511 164 511 163H509V162Q508 161 508 161Q504 159 493 156.5Q482 154 474 156Q470 158 462 158V159H459V161Q455 161 454 163V164H450L449 166H447V168H443V170H442Q440 171 440 172Q440 173 438 175H437Q434 177 432 180Q430 181 429 182Q428 183 427 183V185Q427 184 423 188V190L421 192V193H420V195L418 197V198H416Q416 200 415.5 201.5Q415 203 415 205H413V208H411V210V212H410V215V217H408V222V227H406Q405 231 405.5 240.5Q406 250 408 252V261V268H410V273V276H411V279V285H413V288Q417 296 419.5 304Q422 312 427 320L428 322V323V325H430V327V329Q432 329 433 330V334H435Q435 337 437 337V338Q437 339 438 339V340H440V342Q440 344 442 344V345L443 347V349H445V350L447 352V354L448 355Q449 355 449 355.5Q449 356 450 356V357H452V361H454V362Q454 364 454.5 364Q455 364 455 366H457V367V368Q458 369 459 369V371H460V372V376H462V378Q464 379 464.5 380Q465 381 467 383H469Q470 384 470 384Q470 386 471 386H472H474Q476 388 476 389H477L481 393H482L483 394Q484 395 484 396H486Q488 399 491 401H492Q494 403 495.5 404.5Q497 406 499 408H501Q505 415 508 416Q511 420 518 427V428H520V430Q525 433 526 435V437Q531 439 531 440V442Q531 443 535 445V447H536V449H538V450Q538 452 539 452H540V454Q542 454 542 454.5Q542 455 543 455V457V458Q544 459 545 459V460H547V464H548V467Q550 467 550 469L551 470Q551 471 551.5 471Q552 471 552 472H553V476H555V477Q557 479 557 480.5Q557 482 558 484V486H560V487Q560 490 561 492Q562 494 562 496H564V501Q565 506 565.5 514.5Q566 523 564 530V547Q564 551 563 554.5Q562 558 562 562V567H560V572V575H558V579Q556 585 554 590.5Q552 596 550 601H552Q553 601 554 600Q555 599 557 599H558V597H560H562V596H564H565Q565 594 566 594H567Q569 592 570 592Q570 591 571 591Q571 590 571.5 590Q572 590 572 589H574L575 587H577Q580 585 580 582H582Q584 581 585.5 579Q587 577 589 575Q591 575 591 574.5Q591 574 592 574V572Q595 569 596 569V567Q597 565 599 565V562L601 560Q602 559 602 557H603Q604 556 604 555Q604 553 606 552Q606 548 607 548Q609 543 610 539.5Q611 536 613 531V526Q614 521 614 512.5Q614 504 613 498V493Q611 488 610 484.5Q609 481 607 477Q605 473 603 469.5Q601 466 599 462H602Q605 465 609 465Q609 469 611 471V472H613Q614 474 614 477Q617 475 619.5 473Q622 471 624 469V465Q626 465 628 464V462H629V459Q631 458 631 458V457V455H633Q633 452 635 450Q635 449 635.5 446.5Q636 444 636 442H638V440V435Q640 429 640 420.5Q640 412 640 403ZM447 379Q444 382 433 381.5Q422 381 418 381Q413 379 405 379Q393 374 383.5 366.5Q374 359 372 345H369Q367 343 366 342Q365 341 362 339V338Q361 337 361 337H359Q359 335 358 335Q357 335 357 334H355Q354 332 352 330H350V329H349V327H347Q344 324 344 322H342Q340 320 339.5 319Q339 318 337 317H335Q331 314 328 308H327Q325 307 325 307Q322 305 318 301Q317 299 315 297Q313 295 312 293Q309 290 306 290Q305 285 301 285Q298 288 298 291H296Q295 294 296.5 305Q298 316 298 318Q298 322 299 325Q300 328 300 332V339H301V344V350H303V361H305V364V367H306V371Q308 374 308 379H310V384H312V388V391H313V393L315 394V395Q316 396 317 396V398Q318 399 318 400V401H320V403L322 405V406Q323 406 324 407Q325 407 325 408Q325 411 327 411Q327 413 328 415H330V418L332 420Q334 422 334 425Q335 425 335 426V427V428H337V430V432H339V433V435H340Q340 437 342 438Q342 440 344 442Q344 445 345 445V447H347V449V450H349V454Q350 455 350 459H352V462H354V464V465H355V469H357V471Q357 472 358 473Q359 474 359 476H361V477V479H362V482Q362 484 363 484Q364 484 364 486V489H366V493H367V494V498H369V499V503H371V504H372V506Q372 509 374 511V515H376V520H377V531H376V543V550H374V555Q372 563 370 569.5Q368 576 366 584H364V586V589H362V591Q361 593 361 595Q361 597 359 599H357V602Q355 604 354 604V608H353Q352 608 352 609V611Q350 611 349 613V614H347V616H345V618Q344 619 344 623Q371 620 384 601V599Q384 597 388 597V596Q388 594 389 594V592L391 591V589H393V586H394V584Q397 582 398.5 580.5Q400 579 403 577V574Q405 574 406 572V570H408V567H410Q410 564 411 562V559Q414 552 417 541.5Q420 531 418 523H420Q421 525 423 526Q425 529 426 531.5Q427 534 427 537H428Q430 535 431.5 534Q433 533 435 531Q435 530 437 530V528L438 526V525Q440 525 440 523V521H442V519Q442 518 443 518Q445 516 445 511H447V509V508H449V504H450V503V499H452V496Q452 487 454 484V460H452V449Q448 441 445 427H449Q450 429 452.5 431.5Q455 434 457 437Q459 434 459 432.5Q459 431 459 428H460V423Q462 417 462 409.5Q462 402 462 394Q458 392 455 386.5Q452 381 447 379ZM298 273Q299 273 301 269H303V268H305V266H306Q308 264 310 263H312V262Q312 261 313 261H315Q315 259 317 257H318L320 256H322V254H325V252Q327 251 328 251V249Q332 249 334 247V246Q337 246 339 244H342V242H344H345V241Q347 241 348 240Q349 239 350 239H352V237H354Q356 235 358.5 235Q361 235 362 234H366V232H371H377V230H389Q391 229 390 224Q389 219 389 217H391V212V208H393V205V202H394V200V197H396V195V193H398V192V190L399 188Q401 186 401 185H403V181H405V180Q406 178 407 178Q408 178 408 176V175Q410 173 412 171.5Q414 170 416 168L421 163H423Q423 161 425 159Q427 159 427.5 158.5Q428 158 430 158V156H433V154H435H437V153H438H442V151H443H447V149H450H452V148H459Q464 146 470.5 144Q477 142 482 144H491V146H494H498Q505 150 511 153H513Q513 154 513.5 154Q514 154 514 156H516Q518 158 520 159Q521 161 523.5 162.5Q526 164 528 166V168Q528 170 529 170H530V171L531 173Q533 175 533 178H535V180V183H536V185V188H538V192Q540 194 539 197Q538 200 540 202V200Q542 198 541 198Q540 198 542 197H543V195H545V193V192H547V190V186H548V185V183H550V181V180H552V178Q554 172 556 166.5Q558 161 560 156V153V149H562V146V141Q564 137 565.5 131Q567 125 567 119Q565 118 565 118V117H564Q562 116 562 116V115H560Q558 114 558 112H555Q555 110 553 109H552V108Q552 107 550 107H548Q548 105 547 104H545L543 102H542V100H538Q538 99 536 97H535V96Q535 95 533 93H531Q531 92 530 92H528Q528 90 527 90Q526 90 526 88H525L523 87H521Q521 85 520.5 85Q520 85 520 83H518Q516 82 516 82H514Q513 80 513 78H511V77H508Q508 75 507 75Q506 75 506 73H504Q503 72 503 72V71H501Q499 70 499 68H498Q496 67 496 67V66H492Q492 63 491 63H489Q489 61 487 60H486Q485 58 485 58H484H482V56H481Q479 55 477 53H476V52Q476 51 474 51H472Q472 48 470 48H469Q469 46 468 46Q467 46 467 44H465L464 43Q463 42 462 43Q462 44 460 46V48Q459 48 459 48.5Q459 49 457 49V51L455 53V55Q454 56 454 56V58Q452 58 450 60V61H449V63Q447 65 445 66V68H443V70Q442 71 442 71V73Q442 75 440 76Q438 77 438 75Q437 73 435 73V71Q433 70 432 68V66H430V65H429Q428 65 428 63V61Q426 61 423 58V56H421V55H420V53L415 48V46L414 45Q412 43 411 43V41Q409 38 406 38V36Q405 34 399 31V29Q397 24 393 22V21Q390 18 387.5 16.5Q385 15 383 12Q378 7 373.5 2Q369 -3 362 -8Q360 -10 358 -13Q356 -16 354 -18H352L350 -20Q349 -20 349 -21Q349 -22 347 -23H345Q345 -25 344.5 -25Q344 -25 344 -27H342Q339 -29 339 -30H337V-31Q337 -32 335 -32H334Q334 -33 332 -35H330V-37H328Q327 -37 327 -38H323Q323 -40 322 -40Q322 -42 318 -42V-44H317V-45H315Q312 -45 312 -47Q310 -47 310 -49H306Q306 -50 305 -52Q301 -52 300 -54V-55H296Q295 -57 293 -57Q291 -59 288 -59V-60H284H283V-62H279Q278 -62 276 -62Q274 -62 273 -64Q268 -66 261 -66.5Q254 -67 249 -69H240H234V-71H212Q204 -73 191 -72.5Q178 -72 169 -72Q164 -72 158 -72Q152 -72 147 -71H134H122V-69H114H105V-67H98Q96 -67 92.5 -66.5Q89 -66 87 -66Q78 -63 68.5 -62Q59 -61 51 -57Q49 -55 49 -53Q49 -51 48 -49V-44Q46 -41 47 -32Q48 -23 48 -22H49V-18V-16H51V-13Q53 -11 53 -8H54V-5Q56 -3 58 -3V-1Q58 0 59 0H60Q61 2 62 3.5Q63 5 65 7H66Q68 7 68 8V9H70V11H71Q73 12 76 12Q76 14 78 14H80V16H82H83V17H85H87V19H88V21H90Q92 21 92.5 21.5Q93 22 95 22V24H100V26H104V27H105Q107 27 108 28Q109 29 110 29H112V31H114Q115 33 119 33H122V34H125V36H127H131V38H137V39H149Q152 41 158.5 41Q165 41 168 41V39H175H180V38H186H188V36H191V34Q194 33 197.5 32Q201 31 205 31V33Q202 34 198 38L197 39Q195 39 195 40Q195 41 193 41Q193 43 192 43Q191 43 190 44H188V46H186V48H181V49Q183 52 185 52.5Q187 53 190 55Q190 57 193 60H195Q197 62 199 64Q201 66 203 68Q207 73 213.5 79Q220 85 222 92Q222 94 223 97Q224 100 224 102V105H225V109V115H227V119V126H229V132V139H230V151V175H232V186H234V197V198V208H235V217V230H237V239V244H239V247V252H240V254V256H242V261H244V263H246V264V266H247V268H248Q249 268 249 269V271Q251 271 251 272Q251 273 252 273Q252 274 253 274H254H256Q256 276 257 278H259V279H264V281Q267 283 273.5 284Q280 285 284 283V281H285Q286 281 288 279Q290 279 291 278V276H295V275Q296 273 296 273Z'],
+  comodin: [0.06426, 15.9, 54.23, 'M544 404Q544 400 543 397Q542 394 542 392H540V390V386H538Q538 385 537 384Q536 383 536 381V380H534Q534 378 533 376V375Q533 374 531 374V371H529V369Q527 368 526 368V364H525Q524 364 524 361V360Q522 359 522 359L521 358V356Q514 350 512 348Q510 346 509.5 345Q509 344 507 342H505Q503 341 502 339H500Q499 338 497 334H495V332H493Q491 331 491 331V330H488V329Q486 329 486 328Q486 327 485 327H482V325H480Q479 324 479 324H478Q477 322 477 322Q475 320 471 320V318Q468 318 468 317H467Q466 317 466 315H463V313Q461 313 460 312.5Q459 312 458 312V310Q456 310 455 309Q454 308 453 308L451 306Q449 306 448 305.5Q447 305 446 305V302H442V300H441H439V299H437V297H435H434L432 295Q430 293 427 293Q427 292 425 292Q425 290 421 290V288Q417 288 417 286Q415 286 415 285Q412 285 410 283L409 281H407H405V280Q403 278 400 278L398 276H397V274H395V273H393Q391 273 390.5 272Q390 271 388 271V269H386V268H383V266Q379 266 378 264L376 262H372V261Q371 259 367 259V257Q365 257 363 256H362Q361 256 361 254H358V252Q357 252 356.5 251.5Q356 251 355 251L354 250Q353 249 353 249H349Q348 247 348 247H347Q347 244 344 244V242Q341 242 341 241Q339 241 339 239H337L335 237H334V236H332H331Q330 236 330 234H329Q329 232 328 232Q327 232 327 230H325Q323 229 321.5 227Q320 225 318 224Q316 222 315.5 221Q315 220 313 218V217Q311 215 310 215Q309 215 307 213V212H306Q305 212 305 210Q302 204 302 200Q302 193 303 189Q307 183 310 181H311L313 180Q318 177 327.5 176Q337 175 344 178H347Q352 180 356 182Q360 184 365 186V189H367Q369 189 369 190Q369 191 371 191H372V193H374V194Q376 196 381 196L383 194Q383 190 382 187Q381 184 379 180H378V176Q376 174 374 174V173Q372 171 371 169V168Q369 166 367 164Q365 162 363 161Q361 160 361 160V159H359Q357 156 356 156H354Q354 155 353.5 154.5Q353 154 353 153V152H351V151Q351 150 349 150H348Q346 149 346 149V147H342L341 145Q338 144 336 144Q334 144 332 142Q332 140 329 140Q327 138 323 138V137H320H318V135H315Q310 135 305 133H300Q287 129 274 133H271V135H267H266V137H262H259V138H258Q257 138 255 140H254Q254 140 252 142V144H250Q246 144 246 147H244Q242 149 241 149V150Q241 152 240 152Q239 152 237 154V156H236Q235 156 235 157Q235 159 234.5 160Q234 161 234 162V164H232V166H230V169V174H229V180V196V203H230V206V212H232V215H234V220H235V225H237V227Q239 229 239 231Q239 233 241 236Q251 251 262.5 263.5Q274 276 288 285Q289 285 291 290H293V291Q294 292 295 292Q296 293 297 293H298Q298 295 302 299H303Q303 300 304 300Q305 300 305 302H310Q310 304 310.5 304.5Q311 305 311 306H313Q315 308 316 310H318Q320 312 320 312.5Q320 313 322 315H323Q326 318 327 318H329Q330 323 334 325H335Q339 329 341 330H342Q346 334 347 337H349L351 339Q351 341 354 341V342H356Q358 344 358.5 346Q359 348 361 349H363Q366 352 369 354.5Q372 357 374 360H376Q377 361 381 368H382Q383 368 383 369V371Q385 371 385.5 372Q386 373 388 373V374V375Q389 376 390 376V378H391V383H393Q397 389 397 393H398V399Q400 401 401.5 409.5Q403 418 402 424H400V432V441H398Q398 446 397.5 452Q397 458 397 463Q395 471 393 479Q391 487 390 495Q388 498 388 504H386V505V509H385Q385 511 384 511.5Q383 512 383 514H381V516V517H379Q379 521 378 523Q377 524 376 524V526H374V528L373 529H372V533Q371 533 369 534Q367 535 365 536V539Q365 540 361 542H359Q358 544 357 545.5Q356 547 356 549H354Q353 549 353 551H351L349 553Q347 553 347 554Q346 554 346 555H345Q344 555 344 556H341V558H339Q337 560 334 560V561H330V563H329H327V565H323Q320 565 316 567H313V568Q308 568 303.5 568Q299 568 295 570Q290 572 283.5 571Q277 570 271 572Q269 572 267.5 572.5Q266 573 264 572H246V570H239H234V568H229Q222 567 215.5 564.5Q209 562 204 560Q202 560 200.5 559Q199 558 198 558V556H196Q194 555 190 555V553Q188 553 187 552Q186 551 185 551V549H183L182 548Q181 547 181 546H179Q180 546 176 542H174Q172 541 169 536H167V535Q167 534 164 531V529L162 528V526H160Q158 518 154 511V504H152V488Q154 483 154 475Q155 471 156.5 468.5Q158 466 160 461Q160 460 162 460V458L164 456V455Q166 453 167.5 452Q169 451 171 449L176 444Q181 439 192 435Q203 431 215 434H220Q237 440 253.5 447.5Q270 455 288 460Q292 461 296.5 459.5Q301 458 303 458Q305 456 306.5 455.5Q308 455 310 451Q308 449 307.5 450Q307 451 307 449Q305 448 303 448V446Q302 446 300 445Q298 444 297 444L295 442Q292 440 290 437Q290 436 289 435Q288 434 288 432H286Q284 426 285 416.5Q286 407 285 400V390Q281 380 281 373V369H279Q279 368 278.5 365.5Q278 363 278 360H276Q276 356 274 355V353H272V351L271 349V348Q269 348 269 347Q269 346 267 346V344Q266 342 264 341L262 339H260Q260 337 259.5 337Q259 337 259 336H257L255 334H254Q254 334 252 332Q250 332 248.5 331Q247 330 246 330V329H242H241V327H237H235V325H229V324H223H220V322H215H210V320H203V318H185H167V320H162V322H155H152V324H148H145V325H143H138Q79 346 55 404Q54 405 54 409V412H52V414V417H50V422H48V425V430H47V436V444H45Q45 447 45 455.5Q45 464 47 467V481H48V485V490H50V493H52V497V498H54V502Q54 505 55 507V509H57V512Q59 514 59 517H60V519V521H62Q62 523 63 523.5Q64 524 64 526Q64 528 65 528H66Q66 529 67 531L69 533V536Q71 536 73 539V541H75V542Q75 544 76 544H77V546L80 549V551Q84 553 87 556V558Q89 560 91 560Q92 563 96 567H98Q99 568 100 570Q101 572 103 573H104L108 577H110Q110 579 110.5 579Q111 579 111 580H113L115 582H116V584H118H119Q120 584 120 585H122V587H123Q125 587 125 588V589H129Q129 591 130 591H132V592H135V594H136H138V597H140H142V598H143Q145 600 148 600V602H152Q154 604 155 604H159V605H160Q162 607 166 607V609H167Q171 609 172 611Q175 611 177 611.5Q179 612 181 612V614H185Q186 614 187.5 615Q189 616 192 616H196V617H203V619H208Q210 621 214.5 621Q219 621 222 623H229V624H235H244V626Q249 626 252 625Q255 624 257 626H290H311H325V624H335H346V623H354V621H369V619H379V617H385H390V616H393H397V614H402Q405 612 412 612V611Q414 611 418 610Q422 609 425 609V607H427V605H428Q431 605 433 604.5Q435 604 437 604V602H439H442V600H444Q446 600 446.5 599Q447 598 449 598Q451 597 454 597V594H456H458V592H459V591H461H463V589H465Q466 588 466 587Q470 587 471 585V584H473Q474 584 474.5 583.5Q475 583 476 583L477 582V581Q477 580 478 580H480V579H482H485V576Q485 575 486 575H488Q488 573 489 573Q490 573 491 572H493Q495 568 500 563Q502 561 504.5 559Q507 557 509 555V553Q510 553 514 549V546H515V544Q517 544 517 542V541H521V536H522V533H524V529H526V528V526H527V524V523H529V521Q531 519 531 516H533V512V511H534V509Q538 500 542 486.5Q546 473 548 458.5Q550 444 549 429.5Q548 415 544 404ZM234 40Q238 53 243.5 63.5Q249 74 259 81Q260 82 260 84H262Q264 84 264 86H266H268Q269 86 269 87Q271 89 274 89H279V91H286Q310 91 323 75.5Q336 60 342 42V38V35H344V30V21H346Q346 13 345 5Q344 -3 344 -11V-18Q339 -29 337 -37H335V-38V-40Q334 -42 334 -42Q334 -43 333 -43Q332 -43 332 -45L330 -48V-50Q329 -50 329 -51V-53Q328 -53 327.5 -53.5Q327 -54 326 -54L325 -55Q321 -59 317 -63.5Q313 -68 305 -70H303H300V-72H298H291V-74Q286 -75 275.5 -72Q265 -69 262 -67Q262 -65 261 -65Q260 -65 260 -63H259Q256 -61 254 -58Q250 -54 250 -55V-53Q246 -51 247 -51H246V-50L244 -48Q244 -45 242 -43L241 -42Q241 -40 240 -38.5Q239 -37 239 -35H237V-33V-30H235V-26V-25H234V-21V-16H232V-11H230V14Q229 18 230 25Q231 32 234 37Z'],
+};
+function habSVG(h, enFrase) {
+  const [s, x, y, d] = HAB_TRAZO[h], c = HAB_COLOR[h], t = `transform="translate(${x} ${y}) scale(${s} ${-s})" d="${d}"`;
+  return `<svg class="${enFrase ? 'habl' : 'hab'}" viewBox="8 5 54 60" style="width:${enFrase ? '1.08em;height:1.2em' : '1.178em;height:1.309em'}"><path d="M10 35L35 11.5L60 35L35 58.5Z" fill="${c}"/><path ${t} fill="${c}" stroke="${c}" stroke-width="${(2 / s).toFixed(1)}" stroke-linejoin="round"/><path ${t} fill="#fff"/></svg>`;
+}
+ASSETS={"Circulo": "web/piezas/Circulo.webp", "Cuadrado": "web/piezas/Cuadrado.webp", "Triangulo": "web/piezas/Triangulo.webp", "Rombo": "web/piezas/Rombo.webp", "Cruz": "web/piezas/Cruz.webp", "T": "web/piezas/T.webp", "Tilde": "web/piezas/Tilde.webp", "Luna": "web/piezas/Luna.webp", "Igual": "web/piezas/Igual.webp", "Corazon": "web/piezas/Corazon.webp", "Picas": "web/piezas/Picas.webp", "Coma": "web/piezas/Coma.webp", "Estrella": "web/piezas/Estrella.webp", "Reloj Arena": "web/piezas/Reloj%20Arena.webp", "Trilobites": "web/piezas/Trilobites.webp", "Craneo": "web/piezas/Craneo.webp", "Sectario": "web/piezas/Sectario.webp", "Tablilla": "web/piezas/Tablilla.webp", "Antiguos": "web/piezas/Antiguos.webp", "Herida": "web/piezas/Herida.webp", "horror": "web/piezas/horror.webp", "traicion_propio": "web/piezas/traicion_propio.webp", "Icono Conjunto": "piezas/Iconos%20Escenario/Icono%20Conjunto.svg", "class_symbol_guardian": "piezas/Marco_Tipo/PROPIOS/Iconos%20de%20clase/class_symbol_guardian.svg", "class_symbol_seeker": "piezas/Marco_Tipo/PROPIOS/Iconos%20de%20clase/class_symbol_seeker.svg", "class_symbol_rogue": "piezas/Marco_Tipo/PROPIOS/Iconos%20de%20clase/class_symbol_rogue.svg", "class_symbol_mystic": "piezas/Marco_Tipo/PROPIOS/Iconos%20de%20clase/class_symbol_mystic.svg", "class_symbol_survivor": "piezas/Marco_Tipo/PROPIOS/Iconos%20de%20clase/class_symbol_survivor.svg"};
+</script>
+<script>
+const LUG = [['Circle','Circulo'],['Square','Cuadrado'],['Triangle','Triangulo'],['Diamond','Rombo'],['Cross','Cruz'],['T','T'],['Tilde','Tilde'],['Moon','Luna'],['Equals','Igual'],['Heart','Corazon'],['Spade','Picas'],['Comma','Coma'],['Star','Estrella'],['Hourglass','Reloj Arena','Reloj-Arena'],['Trilobite','Trilobites']];
+const HAB = [['Willpower','voluntad'],['Intellect','intelecto'],['Combat','combate'],['Agility','agilidad'],['Wild','comodin']];
+const SEC = [
+ { id:'formato', t:'Formatting', p:'Each line is a paragraph. Marks open and close on the same line. The names of the symbols are in Spanish: click one to write it in the test box, or copy it from here.', fo:[
+  ['Bold','**Revelation** – Draw a card.'],['Italics','Any *Cultist* enemy.'],['Bold and italics','***Omen.***'],
+  ['Bulleted list: two hyphens and a space at the start of the line','-- First option.\n-- Second option.'],['A bullet on its own, anywhere','One [bolo] two [bolo] three'],
+  ['Flavor text: italic and centered','> The light calls you from the lighthouse.'],['Centered line','[centro]**Victory 1.**'],
+  ['Color, with its # code','Text [c=#7a2a1c]in red[/c]'],['Size: 1.3 is 30% larger','Text [t=1.3]large[/t] and [t=0.8]small[/t]'],['Another font: Teutonic, Bolton…','[f=Teutonic]Arkham[/f] and [f=Bolton]123[/f]'],
+  ['All together','[c=#76301a][t=1.3][combate][/t][/c] **Combat**'] ] },
+ { id:'habilidad', t:'Skills', p:'In black, in their color, with the colored diamond inside a sentence, and with the diamond alone on its line.', it:HAB.map(([n,k])=>[n,`[${k}]`,`[c=${HAB_COLOR[k]}][${k}][/c]`,`[rombo:${k}]`,`[hab:${k}]`]),
+   nota:'Inside a sentence, write the diamond as <code>[rombo:combate]</code>. <code>[hab:combate]</code> comes out centered and alone on its line: it is made for the side of player cards, where you only need to write <code>combate, voluntad</code> in the “Skill icons” field.' },
+ { id:'caos', t:'Chaos bag', p:'In black and, for the four that have an asset, with the colored token.', it:[['Skull','[craneo]','[img:Craneo]'],['Cultist','[sectario]','[img:Sectario]'],['Tablet','[tablilla]','[img:Tablilla]'],['Elder Thing','[antiguo]','[img:Antiguos]'],['Auto-fail','[fracaso]'],['Elder Sign','[arcano]'],['Bless','[bendicion]'],['Curse','[maldicion]']],
+   nota:'For the color you need <code>img:</code> in front. <code>[Craneo]</code>, without it, comes out in black. The colored Elder Thing token is called <code>Antiguos</code>, in the plural.' },
+ { id:'acciones', t:'Actions and others', it:[['Action','[accion]'],['Reaction','[reaccion]'],['Free (lightning bolt)','[libre]'],['Per investigator','[porinvestigador]'],['Unique','[unico]'],['Weakness','[debilidad]'],['Damage','[Herida]'],['Horror','[horror]']] },
+ { id:'clases', t:'Classes', p:'In black and with the colored emblem.', it:[['Guardian','[guardian]','[class_symbol_guardian]'],['Seeker','[buscador]','[class_symbol_seeker]'],['Rogue','[rebelde]','[class_symbol_rogue]'],['Mystic','[mistico]','[class_symbol_mystic]'],['Survivor','[superviviente]','[class_symbol_survivor]']] },
+ { id:'lugares', t:'Locations', p:'With “lugar-” in front it comes out in black. Without it, on its colored circle.', it:LUG.map(([n,k,c])=>[n,`[lugar-${k.toLowerCase().replace(' ','-')}]`,`[${c||k}]`]),
+   nota:'Write the colored hourglass with a hyphen, <code>[Reloj-Arena]</code>, or as <code>[img:Reloj Arena]</code>. <code>[Reloj Arena]</code>, with a space and without <code>img:</code>, does not work.' },
+ { id:'piezas', t:'Any other asset', html:`<table><tr><th>Write</th><th>Result</th></tr><tr><td><code>[img:Asset name]</code></td><td>Any image among your assets, at the height of the letters. For example <code>[img:ranura_propio_hand]</code>, the hand slot.</td></tr><tr><td><code>[col:Name]</code></td><td>The icon of that collection. With <code>[col:escenario]</code>, the icon of the scenario.</td></tr></table><p style="margin-top:8px">They depend on your project and your assets, so they don't show in the test box.</p>` },
+ { id:'guia', t:'Only in the Guide', p:'They work in the Guide tab. On a card they would be printed as they are written.', html:`<table><tr><th>Write</th><th>Result</th></tr><tr><td><code># Title</code></td><td>Small title</td></tr><tr><td><code>&nbsp;&nbsp;-- text</code></td><td>Second-level list: two spaces before the hyphens</td></tr><tr><td><code>| a | b |</code></td><td>Table row</td></tr><tr><td><code>---</code></td><td>Page break, alone on its line</td></tr></table>` },
+ { id:'cuidado', t:'Three things to bear in mind', html:`<ul><li>The names are written <b>without accents</b>: <code>[accion]</code>, not <code>[acción]</code>. Upper or lower case makes no difference.</li><li>If a symbol is misspelled, the card shows the text with its brackets. <b>⚠ Check</b> also points it out.</li><li>A colored symbol or text changes how its box is printed: in CMYK, the black letters in that box go from black ink alone to all four inks, and may lose some sharpness.</li></ul>` },
+];
+const EJ = '**Revelation** – Test [voluntad] (3). If you fail, choose:\n-- Take 1 [horror].\n-- Move to the nearest [Luna] or [lugar-luna] location.\nIf you reveal [craneo] or [img:Tablilla], draw another card.\n> The light calls you from the lighthouse.';
+const muestra = t => `<div class="card m"><div class="txt">${richText(t)}</div></div>`;
+$('#indice').innerHTML = SEC.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
+$('#lista').innerHTML = SEC.map(s => `<section id="${s.id}"><h2>${s.t}</h2>${s.p ? `<p>${s.p}</p>` : ''}${
+  s.fo ? `<div class="fo">${s.fo.map(([n, c]) => `<button class="v" data-pon="${esc(c)}" data-l="1"><span><small>${n}</small><code>${esc(c)}</code></span>${muestra(c)}</button>`).join('')}</div>` : ''}${
+  s.it ? `<div class="rej">${s.it.map(([n, ...vs]) => `<div class="fi"><h3>${n}</h3>${vs.map(c => `<button class="v" data-pon="${esc(c)}" title="Write in the test box">${muestra(c)}<code>${esc(c)}</code></button>`).join('')}</div>`).join('')}</div>` : ''}${s.html || ''}${s.nota ? `<p class="nota">${s.nota}</p>` : ''}</section>`).join('');
+
+const ta = $('#txt'), CORTE = 520;
+const guarda = { get: () => { try { return localStorage.getItem('arkham.prueba.en') } catch (e) { return null } }, set: v => { try { localStorage.setItem('arkham.prueba.en', v) } catch (e) {} } };
+function pinta() {
+  const S = CARTA.size, esc_ = $('#marco').clientWidth / S.w, c = $('#carta');
+  c.style.cssText = `width:${S.w}px;height:${S.h}px;transform:scale(${esc_});top:${-CORTE * esc_}px`; $('#marco').style.height = (S.h - CORTE) * esc_ + 'px';
+  c.innerHTML = cardHTML({ faces: CARTA.faces, size: S, data: { ...CARTA.defaults, tipo: 'Treachery', titulo: 'Test Card', rasgos: 'Omen.', ilustracion: '', ilustrador: '', texto: ta.value, ambientacion: '' } });
+  autofit(c); avisa(c);
+}
+function avisa(c) {
+  const out = [], t = ta.value, el = [...c.querySelectorAll('.txt')].find(e => +e.dataset.size === TAM);
+  // corchetes que el programa no ha convertido en nada
+  for (const m of new Set((el?.textContent.match(/\[[^\]\n]*\]/g) || []))) {
+    const n = m.slice(1, -1), k = normName(n.replace(/^img:/i, '')), hay = [...Object.keys(GLYPHS), ...Object.keys(SIMBOLOS_TY)].find(g => normName(g) === k), pz = Object.keys(ASSETS).find(a => normName(a) === k);
+    out.push(/^(img|col):/i.test(n) ? `${m}: that asset is not on this page. In the program it will show if it is among your assets or in your project.` : hay || pz ? `${m} is not converted. Write [${hay || pz.replace(/ /g, '-')}].` : `${m} is not a symbol on this page: it would be printed as written, unless you have an asset with that name.`);
+  }
+  if (t.split('\n').some(l => (l.match(/\*\*/g) || []).length % 2)) out.push('There is unclosed bold text: two asterisks are missing on the same line.');
+  if (el?.dataset.over) out.push('The text does not fit on the card, even with the smallest letters.');
+  else if (el && parseFloat(el.style.fontSize) < TAM - .4) out.push(`To make it fit, the letters are reduced to ${Math.round(parseFloat(el.style.fontSize) / TAM * 100)}% of their size.`);
+  $('#avisos').replaceChildren(...out.map(x => Object.assign(document.createElement('li'), { textContent: x })));
+}
+const TAM = CARTA.faces[0].nodes.find(n => n.name === 'Texto').size;
+const cambia = v => { if (v != null) ta.value = v; guarda.set(ta.value); pinta(); };
+function mete(txt, a = ta.selectionStart, b = ta.selectionEnd) { ta.setRangeText(txt, a, b, 'end'); ta.focus({ preventScroll: true }); cambia(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pon) { const s = ta.selectionStart, pre = b.dataset.l && s && ta.value[s - 1] !== '\n' ? '\n' : ''; mete(pre + b.dataset.pon); }
+  else if (b.dataset.env) { const [x, y] = b.dataset.env.split('|'), s = ta.selectionStart, sel = ta.value.slice(s, ta.selectionEnd); mete(x + (sel || 'text') + y); ta.setSelectionRange(s + x.length, s + x.length + (sel || 'text').length); }
+  else if (b.dataset.lin) { const i = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1; mete(b.dataset.lin, i, i); }
+});
+$('#vaciar').onclick = () => { cambia(''); ta.focus(); };
+$('#ejemplo').onclick = () => cambia(EJ);
+$('#copiar').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy the text', 1500); };
+ta.oninput = () => cambia();
+ta.value = guarda.get() || EJ; ta.setSelectionRange(ta.value.length, ta.value.length);
+addEventListener('resize', pinta); pinta();
+Promise.all([...document.fonts].map(f => f.load().catch(() => {}))).then(pinta);
+</script>
+</body>
+</html>

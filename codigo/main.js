@@ -444,12 +444,12 @@ function bindMain() {
     if (MAQ || !WEB || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); closeInPlace(true); document.activeElement?.blur?.(); clearTimeout(saveT);
     try { await webGuardaActual(snapshot()); } catch (x) { if (!confirm('No se ha podido guardar el proyecto en el navegador. Si sales ahora, pierdes los últimos cambios. ¿Salir de todas formas?')) return; }
-    location.href = 'index.html';
+    location.href = pagina('index.html');
   };
   $('#btnSave').onclick = saveProject;
   $('#btnLoad').onclick = openProject;
-  $('#btnManual').onclick = () => window.open('manual.html', '_blank');
-  $('#btnSimbolos').onclick = () => window.open('guia-simbolos.html', '_blank');
+  $('#btnManual').onclick = () => window.open(pagina('manual.html'), '_blank');
+  $('#btnSimbolos').onclick = () => window.open(pagina('guia-simbolos.html'), '_blank');
   $('#btnTipos').onclick = abrirTipografias;
   $('#btnFuentes').onclick = abrirFuentes;
   $('#btnReload').onclick = async () => { await loadResources(); G.thumbCache.clear(); BD.cache.clear(); refresh(); revisarPlantillas(); };
