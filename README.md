@@ -51,6 +51,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
 | `index.html` | La portada de la página web |
 | `que-es.html` | Cómo funciona, con capturas. Las imágenes (`ayuda/`) las hace `python herramientas/capturas.py` |
+| `primera-carta.html` | Tu primera carta en 5 pasos, con capturas. Las hace `python herramientas/primera_carta.py`, que sigue esos mismos pasos |
 | `guia-simbolos.html` | La guía de símbolos. La hace `python herramientas/guia_simbolos.py` |
 | `exportador.py`, `tabletop.py` | El exportador: abre el ZIP de la página web. `.github/workflows/exportador.yml` hace el `.exe` |
 | `herramientas/` | Lo que dibuja los símbolos y las piezas sueltas y prepara la web |
