@@ -1,0 +1,267 @@
+// Registro de campaña para el móvil: campañas, escenarios, investigadores, bolsa del caos y notas dictadas.
+// Todo se guarda en este navegador (localStorage, clave arkham.registro) y no se envía a ningún sitio.
+const CLAVE = 'arkham.registro', $ = s => document.querySelector(s), app = $('#app');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lee = (k, si) => { try { return JSON.parse(localStorage.getItem(k)) || si; } catch { return si; } };
+let D = lee(CLAVE, null) || { v: 1, campanas: [] };
+let ICONOS = lee(CLAVE + '.iconos', {}); // iconos de los escenarios: archivo aparte que carga cada persona
+const V = { para: 'camp', edita: '', busca: null, borrador: '' };
+
+function guarda() {
+  const c = actual(); if (c) c.tocada = Date.now();
+  try { localStorage.setItem(CLAVE, JSON.stringify(D)); return true; } catch { aviso('No se ha podido guardar: el móvil no deja más sitio. Guarda una copia.'); return false; }
+}
+window.addEventListener('storage', e => { if (e.key === CLAVE && e.newValue) { D = JSON.parse(e.newValue); pinta(); } });
+
+// ---------- piezas ----------
+const TRAZO = {
+  mic: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/>', mas: '<circle cx="12" cy="5" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="19" r=".8"/>',
+  atras: '<path d="M15 5l-7 7 7 7"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7"/>', tacha: '<path d="M4 12h16M8 7.5c.6-1.7 2-2.5 4-2.500s3.6 1 4 2.500M8 16.500c.5 1.7 2 2.5 4 2.500s3.8-1 4-3"/>', lupa: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  notas: '<path d="M5 3.500h11l3 3v14H5zM8.5 9.500h7M8.5 13h7M8.5 16.500h4"/>', esc: '<path d="M4 5.500l5.5-2 5 2 5.5-2v15l-5.5 2-5-2-5.5 2zM9.5 3.500v15M14.5 5.500v15"/>', inv: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.500c.5-4.5 3.5-6.5 7.5-6.500s7 2 7.5 6.5"/>', bolsa: '<path d="M8.5 8C4 12 4 20.5 8 20.500h8c4 0 4-8.5-.5-12.500zM8.5 8h7M9 8L7 3.500h10L15 8"/>',
+  borra: '<path d="M5 7h14M9.5 7V4.500h5V7M7 7l1 13h8l1-13"/>',
+};
+const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`;
+const boton = (a, n, t, x = '') => `<button class="ico" data-a="${a}" aria-label="${t}" title="${t}" ${x}>${ico(n)}</button>`;
+const FICHAS = [['+1'], ['0'], ['−1'], ['−2'], ['−3'], ['−4'], ['−5'], ['−6'], ['−7'], ['−8'], ['Cráneo', 'n'], ['Sectario', 'b'], ['Tablilla', 'v'], ['Primigenio', 'c'], ['Fallo automático', 'z'], ['Símbolo arcano', 'x'], ['Bendición', 'l'], ['Maldición', 'm'], ['Escarcha']];
+const ESTADOS = ['En juego', 'Muerto', 'Loco', 'Retirado'], DIFICULTAD = ['Fácil', 'Normal', 'Difícil', 'Experto'];
+
+const ruta = () => location.hash.replace(/^#\/?/, '').split('/');
+const actual = () => D.campanas.find(c => c.id === ruta()[0]);
+const escActual = c => c.escenarios.find(e => e.id === c.ahora) || c.escenarios.find(e => !e.hecho && !e.int) || null;
+const nombreCorto = e => e.nombre.replace(/^((Interludio )?[IVX\d]+(-[AB])?): /, '');
+const clave = t => nombreCorto({ nombre: t }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const icono = e => { const u = ICONOS[clave(e.nombre)]; return u ? `<img class="simbolo" src="${esc(u)}" alt="">` : ''; };
+const deLinea = l => ({ id: nuevoId(), nombre: l.replace(/^~/, ''), int: l[0] === '~' });
+const notasDe = (c, id) => c.notas.filter(n => (n.esc || '') === id);
+const investigador = nombre => ({ id: nuevoId(), nombre, jugador: '', xp: 0, fisico: 0, mental: 0, estado: 0, mazo: '', historia: '' });
+
+let relojAviso;
+function aviso(t, deshacer) {
+  const a = $('#aviso'); clearTimeout(relojAviso); a.textContent = t; a.hidden = false;
+  if (deshacer) { const b = document.createElement('button'); b.textContent = 'Deshacer'; b.onclick = () => { a.hidden = true; deshacer(); }; a.append(b); }
+  relojAviso = setTimeout(() => a.hidden = true, deshacer ? 8000 : 4500);
+}
+function quita(t, f) { const antes = JSON.stringify(D); f(); guarda(); pinta(); aviso(t, () => { D = JSON.parse(antes); guarda(); pinta(); }); } // lo que se borra se puede recuperar
+
+// ---------- pantallas ----------
+function pinta() {
+  const [id, tab = 'notas', sub] = ruta(), c = actual(); if (id && !c) { location.replace('#/'); return; }
+  const m = $('main'), y = m?.dataset.r === location.hash ? m.scrollTop : 0;
+  const p = !c ? inicio() : sub && tab === 'esc' ? escenario(c, sub) : { notas, esc: escenarios, inv: investigadores, bolsa }[tab]?.(c) || notas(c);
+  const nav = c ? `<nav>${[['notas', 'Notas'], ['esc', 'Escenarios'], ['inv', 'Investigadores'], ['bolsa', 'Bolsa']].map(([k, t]) => `<a href="#/${c.id}/${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${ico(k)}${t}</a>`).join('')}</nav>` : '';
+  app.innerHTML = `<header>${c ? `<a class="ico" href="${sub ? `#/${c.id}/esc` : '#/'}" aria-label="Volver" style="color:inherit">${ico('atras')}</a>` : ''}<h1>${esc(c ? c.nombre : 'Registro de campaña')}</h1>${c && tab === 'notas' ? boton('busca', 'lupa', 'Buscar en las notas') : ''}${boton(c ? 'menu' : 'menuInicio', 'mas', 'Más opciones')}</header>
+    <main class="${c ? 'papel' : ''}" data-r="${esc(location.hash)}">${p}</main>${c && tab === 'notas' && V.busca == null ? redactor(c) : ''}${nav}`;
+  $('main').scrollTop = y; document.title = c ? c.nombre : 'Registro de campaña';
+}
+function inicio() {
+  const l = [...D.campanas].sort((a, b) => b.tocada - a.tocada);
+  return `${l.map(c => { const e = escActual(c), n = c.escenarios.filter(x => !x.int); return `<a class="camp" href="#/${c.id}"><h2>${esc(c.nombre)}</h2><span>${n.filter(x => x.hecho).length} de ${n.length} escenarios${e ? ` · ahora: ${esc(nombreCorto(e))}` : ''}</span></a>`; }).join('') || '<h2 style="font-size:2.2rem;margin:20px 0 10px;color:#f3e8cb">Lo que pasó, dicho en voz alta</h2><p>Elige tu campaña y dicta las notas durante la partida. Se guardan en este móvil y también funciona sin internet.</p>'}
+    <button class="prim" data-a="nueva" style="width:100%;min-height:56px;margin-top:6px">Nueva campaña</button>
+    <div class="fila pie">${instalar ? '<button data-a="instala">Instalar en el móvil</button>' : ''}<button data-a="abre">Abrir una copia</button></div>
+    <p class="suave" style="margin-top:18px">Proyecto de aficionados, gratuito, sin relación con Fantasy Flight Games ni Asmodee.</p>`;
+}
+const filaNota = n => V.edita === n.id
+  ? `<li><textarea class="edita" id="edita" data-n="${n.id}" rows="1" enterkeyhint="done" aria-label="Corregir la nota">${esc(n.texto)}</textarea>${boton('mueveNota', n.esc ? 'notas' : 'esc', n.esc ? 'Pasar a toda la campaña' : 'Pasar a este escenario', `data-n="${n.id}"`)}${boton('borraNota', 'borra', 'Borrar la nota', `data-n="${n.id}"`)}${boton('finEdita', 'ok', 'Listo')}</li>`
+  : `<li class="${n.tachada ? 'tach' : ''}"><button class="txt" data-a="edita" data-n="${n.id}">${esc(n.texto)}</button>${boton('tacha', 'tacha', n.tachada ? 'Quitar el tachado' : 'Tachar', `data-n="${n.id}" aria-pressed="${!!n.tachada}"`)}</li>`;
+const listaNotas = l => `<ul class="notas">${l.map(filaNota).join('')}</ul>`;
+function notas(c) {
+  if (V.busca != null) return `<label>Buscar en las notas<input id="busca" type="search" value="${esc(V.busca)}" enterkeyhint="search"></label><div id="hallado">${hallado(c)}</div>`;
+  const a = escActual(c), grupos = c.escenarios.filter(e => notasDe(c, e.id).length || e === a), camp = notasDe(c, '');
+  return `<h3>Toda la campaña</h3>${camp.length ? listaNotas(camp) : '<p class="suave">Aquí queda lo que hay que recordar hasta el final, como «Los investigadores quemaron la casa».</p>'}
+    ${grupos.reverse().map(e => `<details data-e="${e.id}"${e === a || V['ab' + e.id] || notasDe(c, e.id).some(n => n.id === V.edita) ? ' open' : ''}><summary><h3>${esc(nombreCorto(e))}</h3></summary>${notasDe(c, e.id).length ? listaNotas(notasDe(c, e.id)) : '<p class="suave">Sin notas de este escenario.</p>'}</details>`).join('')}`;
+}
+function hallado(c) {
+  const q = clave(V.busca || ''), l = c.notas.filter(n => clave(n.texto).includes(q)); if (!q) return '';
+  return l.length ? `<ul class="notas">${l.map(n => { const e = c.escenarios.find(x => x.id === n.esc); return `<li class="${n.tachada ? 'tach' : ''}"><div class="txt">${esc(n.texto)}<br><span class="suave">${esc(e ? nombreCorto(e) : 'Toda la campaña')}</span></div></li>`; }).join('')}</ul>` : '<p>Ninguna nota lo dice.</p>';
+}
+const todosNombres = c => [...new Set([...c.investigadores.map(i => i.nombre), ...c.nombres].filter(Boolean))];
+function redactor(c) {
+  const a = escActual(c); if (!a) V.para = 'camp';
+  return `<div class="comp"><div class="para" role="group" aria-label="Para qué es la nota"><button data-a="para" data-p="camp" class="${V.para === 'camp' ? 'on' : ''}" aria-pressed="${V.para === 'camp'}">Toda la campaña</button>${a ? `<button data-a="para" data-p="esc" class="${V.para === 'esc' ? 'on' : ''}" aria-pressed="${V.para === 'esc'}">Solo ${esc(nombreCorto(a))}</button>` : ''}</div>
+    <div class="chips" aria-label="Nombres para poner con un toque">${todosNombres(c).map(n => `<button data-nombre="${esc(n)}">${esc(n)}</button>`).join('')}<button data-a="nombres">+ Nombre</button></div>
+    <div class="escribe"><textarea id="nota" rows="1" enterkeyhint="done" autocapitalize="sentences" placeholder="Nueva nota" aria-label="Nueva nota">${esc(V.borrador)}</textarea>${boton('mic', 'mic', 'Dictar').replace('class="ico"', `class="ico mic${oye ? ' on' : ''}"`)}${boton('anota', 'ok', 'Guardar la nota').replace('class="ico"', 'class="ico prim mic"')}</div></div>`;
+}
+function escenarios(c) {
+  const a = escActual(c), of = CAMPANAS.find(x => x.n === c.oficial);
+  return `${of?.libre ? '<p class="suave">En esta campaña el orden lo elegís vosotros: abre el que vayáis a jugar y pulsa «Jugar ahora».</p>' : ''}<ul class="esc">${c.escenarios.map(e => `<li class="${e.int ? 'int ' : ''}${e.hecho ? 'hecho ' : ''}${e === a ? 'ahora' : ''}"><button class="marca" data-a="hecho" data-e="${e.id}" aria-pressed="${!!e.hecho}" aria-label="Terminado: ${esc(e.nombre)}">${e.hecho ? '✕' : ''}</button>${icono(e)}<a href="#/${c.id}/esc/${e.id}"><b>${esc(e.nombre)}</b>${e === a ? '<small>Jugando ahora</small>' : ''}${e.resultado || e.xp ? `<small>${esc([e.resultado, e.xp ? `${e.xp} de experiencia` : ''].filter(Boolean).join(' · '))}</small>` : ''}</a></li>`).join('')}</ul>
+    <button data-a="masEsc" style="margin-top:16px;width:100%">Añadir un escenario</button>`;
+}
+const paso = (o, k, id, v, t) => `<div class="pasos"><span>${t}</span><span class="paso"><button data-a="${o}" data-k="${k}" data-i="${id}" data-d="-1" aria-label="Quitar 1 de ${t}">−</button><b>${v}</b><button data-a="${o}" data-k="${k}" data-i="${id}" data-d="1" aria-label="Sumar 1 a ${t}">+</button></span></div>`;
+function escenario(c, id) {
+  const e = c.escenarios.find(x => x.id === id), i = c.escenarios.indexOf(e); if (!e) return '<p>Este escenario ya no está.</p>';
+  const vivos = c.investigadores.filter(x => !x.estado), falta = (e.xp || 0) - (e.sumada || 0), act = escActual(c) === e, l = notasDe(c, e.id);
+  return `<label>Nombre<input data-c="esc.nombre" data-i="${e.id}" value="${esc(e.nombre)}"></label>
+    <div class="fila" style="margin-bottom:14px"><button data-a="ahora" data-e="${e.id}" class="${act ? '' : 'prim'}"${act ? ' disabled' : ''}>${act ? 'Jugando ahora' : 'Jugar ahora'}</button><button data-a="hecho" data-e="${e.id}">${e.hecho ? 'Marcar como pendiente' : 'Marcar como terminado'}</button></div>
+    <label>Resultado<textarea data-c="esc.resultado" data-i="${e.id}" rows="1" placeholder="Resolución 1">${esc(e.resultado)}</textarea></label>
+    ${paso('xpEsc', 'xp', e.id, e.xp || 0, 'Experiencia ganada')}
+    <p style="margin-top:10px">${!vivos.length ? '<span class="suave">Añade a los investigadores para repartirla.</span>' : falta ? `<button class="prim" data-a="reparte" data-e="${e.id}">${falta > 0 ? 'Sumar' : 'Restar'} ${Math.abs(falta)} a cada investigador</button>` : e.xp ? '<span class="suave">Ya está sumada a cada investigador.</span>' : ''}</p>
+    <h3 style="margin-top:22px">Notas de este escenario</h3>${l.length ? listaNotas(l) : '<p class="suave">Todavía no hay. Se dictan en «Notas».</p>'}
+    <div class="fila"><button data-a="sube" data-e="${e.id}" data-d="-1"${i ? '' : ' disabled'}>Subir</button><button data-a="sube" data-e="${e.id}" data-d="1"${i < c.escenarios.length - 1 ? '' : ' disabled'}>Bajar</button><button data-a="borraEsc" data-e="${e.id}">Borrar</button></div>`;
+}
+function investigadores(c) {
+  return `${c.investigadores.map(i => `<section class="inv${i.estado ? ' fuera' : ''}"><label>Investigador<input data-c="inv.nombre" data-i="${i.id}" value="${esc(i.nombre)}" autocapitalize="words"></label>
+    <div class="fila" style="flex-wrap:nowrap"><label style="flex:1">Jugador<input data-c="inv.jugador" data-i="${i.id}" value="${esc(i.jugador)}" autocapitalize="words"></label><label style="flex:1">Estado<select data-c="inv.estado" data-i="${i.id}">${ESTADOS.map((t, k) => `<option value="${k}"${k === i.estado ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    ${paso('inv', 'xp', i.id, i.xp, 'Experiencia sin gastar')}${paso('inv', 'fisico', i.id, i.fisico, 'Trauma físico')}${paso('inv', 'mental', i.id, i.mental, 'Trauma mental')}
+    <label style="margin-top:12px">Apoyos y debilidades de historia<textarea data-c="inv.historia" data-i="${i.id}" rows="1">${esc(i.historia)}</textarea></label>
+    <label>Mazo<textarea data-c="inv.mazo" data-i="${i.id}" rows="1" placeholder="Enlace o cartas mejoradas">${esc(i.mazo)}</textarea></label>
+    <button data-a="borraInv" data-i="${i.id}">Borrar</button></section>`).join('') || '<p>Añade a quien juega: su experiencia, sus traumas y su mazo.</p>'}
+    <button class="prim" data-a="masInv" style="width:100%">Añadir un investigador</button>`;
+}
+const disco = ([t, g]) => `<span class="disco">${g ? `<i>${g}</i>` : t === 'Escarcha' ? '❄' : t}</span>`;
+function bolsa(c) {
+  const n = Object.values(c.bolsa).reduce((a, b) => a + b, 0);
+  return `<p>${n ? `La bolsa tiene <b>${n}</b> ficha${n === 1 ? '' : 's'}.` : 'Pon las fichas con las que empieza la campaña según su guía.'}</p><div class="bolsa">${FICHAS.map(f => `<div class="ficha${c.bolsa[f[0]] ? '' : ' cero'}">${disco(f)}${f[1] || f[0] === 'Escarcha' ? `<span class="suave">${f[0]}</span>` : ''}<span class="paso"><button data-a="ficha" data-k="${f[0]}" data-d="-1" aria-label="Quitar una ficha ${f[0]}">−</button><b>${c.bolsa[f[0]] || 0}</b><button data-a="ficha" data-k="${f[0]}" data-d="1" aria-label="Añadir una ficha ${f[0]}">+</button></span></div>`).join('')}</div>`;
+}
+
+// ---------- ventanas ----------
+const dlg = $('#dlg');
+function ventana(html, alCerrar) { dlg.innerHTML = html; dlg.onclose = null; if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form')) document.activeElement?.blur(); /* sin abrir el teclado */ dlg.onclose = alCerrar || null; }
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+function nuevaCampana() {
+  ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
+}
+function crea(nombre, lineas, oficial = '') {
+  const c = { id: nuevoId(), nombre, oficial, dificultad: 1, tocada: Date.now(), ahora: '', escenarios: lineas.map(deLinea), investigadores: [], notas: [], bolsa: {}, nombres: [...NOMBRES] };
+  D.campanas.push(c); guarda(); dlg.close(); location.hash = `#/${c.id}/inv`; navigator.storage?.persist?.();
+}
+function propia() {
+  ventana(`<form method="dialog" id="fpropia"><h2>Campaña propia</h2><label>Nombre<input id="pnom" required autocapitalize="sentences"></label><label>Escenarios, uno en cada línea<textarea id="pesc" rows="6" style="min-height:9em">Escenario I\nEscenario II\nEscenario III\nEscenario IV\nEscenario V\nEscenario VI\nEscenario VII\nEscenario VIII</textarea></label><div class="fila"><button type="button" data-a="cierra">Cancelar</button><button class="prim">Crear</button></div></form>`);
+  $('#fpropia').onsubmit = e => { e.preventDefault(); const n = $('#pnom').value.trim(); if (n) crea(n, $('#pesc').value.split('\n').map(l => l.trim()).filter(Boolean)); };
+}
+function pide(titulo, etiqueta, f) {
+  ventana(`<form method="dialog" id="fp"><h2>${titulo}</h2><label>${etiqueta}<input id="pval" required autocapitalize="words" autocomplete="off"></label><div class="fila"><button type="button" data-a="cierra">Cancelar</button><button class="prim">Añadir</button></div></form>`);
+  $('#fp').onsubmit = e => { e.preventDefault(); const v = $('#pval').value.trim(); if (v) { dlg.close(); f(v); } };
+}
+function menu(c) {
+  ventana(`<h2>${esc(c.nombre)}</h2><label>Nombre<input data-c="camp.nombre" value="${esc(c.nombre)}"></label><label>Dificultad<select data-c="camp.dificultad">${DIFICULTAD.map((t, k) => `<option value="${k}"${k === c.dificultad ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div class="lista"><button class="prim" data-a="pdf">PDF o imprimir en A4</button><button data-a="pdfBlanco">Hoja en blanco para escribir a mano</button><button data-a="copia">Guardar una copia de esta campaña</button><button data-a="borraCamp">Borrar la campaña</button></div><div class="fila"><button data-a="cierra">Cerrar</button></div>`, pinta);
+}
+function nombres(c) {
+  ventana(`<h2>Nombres con un toque</h2><p class="suave">Uno en cada línea. Los investigadores salen solos.</p><textarea id="lnom" rows="8" style="min-height:10em" aria-label="Nombres" autocapitalize="words">${esc(c.nombres.join('\n'))}</textarea><div class="fila"><button class="prim" data-a="cierra">Listo</button></div>`, () => { c.nombres = [...new Set($('#lnom').value.split('\n').map(x => x.trim()).filter(Boolean))]; guarda(); pinta(); });
+}
+
+// ---------- dictado ----------
+// El botón usa el reconocimiento de voz del navegador, que suele necesitar conexión. Sin ella se dicta con el micrófono del teclado.
+const Voz = window.SpeechRecognition || window.webkitSpeechRecognition; let oye = null;
+function dicta() {
+  const t = $('#nota'); if (oye) { oye.stop(); return; }
+  const teclado = m => { aviso(m); $('#nota')?.focus(); };
+  if (!Voz || !navigator.onLine) { teclado('Sin conexión: toca el micrófono del teclado y habla.'); return; }
+  const base = t.value.trim(), r = oye = new Voz(); r.lang = 'es-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; s = s.trim(); if (!base) s = s.charAt(0).toUpperCase() + s.slice(1); V.borrador = (base ? base + ' ' : '') + s; const q = $('#nota'); if (q) q.value = V.borrador; };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') teclado('El navegador no tiene permiso para el micrófono. Usa el del teclado.'); else if (e.error === 'network' || e.error === 'language-not-supported') teclado('Sin conexión: toca el micrófono del teclado y habla.'); else if (e.error === 'no-speech') aviso('No he oído nada. Prueba otra vez.'); };
+  r.onend = () => { oye = null; $('.mic')?.classList.remove('on'); };
+  try { r.start(); $('.mic').classList.add('on'); } catch { oye = null; teclado('Toca el micrófono del teclado y habla.'); }
+}
+function anota() {
+  const c = actual(), t = $('#nota'), x = t.value.replace(/\s+/g, ' ').trim(); if (!x) { t.focus(); return; }
+  if (oye) { oye.onresult = null; oye.stop(); }
+  const a = escActual(c), con = document.activeElement === t; c.notas.push({ id: nuevoId(), texto: x, esc: V.para === 'esc' && a ? a.id : '', t: Date.now() });
+  V.borrador = ''; V.edita = ''; if (V.para === 'esc' && a) V['ab' + a.id] = 1; if (!guarda()) return;
+  pinta(); if (con) $('#nota').focus(); const u = document.querySelector(`[data-n="${c.notas.at(-1).id}"]`); u?.scrollIntoView({ block: 'nearest' });
+}
+function ponNombre(n) {
+  const t = document.activeElement?.id === 'edita' ? $('#edita') : $('#nota'), a = t.selectionStart, b = t.selectionEnd, antes = t.value.slice(0, a), tras = t.value.slice(b);
+  const s = (antes && !/[\s«(¿¡]$/.test(antes) ? ' ' : '') + n + (tras && !/^[\s.,;:»)?!]/.test(tras) ? ' ' : ''); t.setRangeText(s, a, b, 'end'); t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+// Al tocar un nombre no se pierde la selección ni se cierra el teclado
+app.addEventListener('pointerdown', e => { if (e.target.closest('[data-nombre]')) e.preventDefault(); });
+app.addEventListener('mousedown', e => { if (e.target.closest('[data-nombre], [data-a=anota]')) e.preventDefault(); });
+
+// ---------- copias ----------
+async function baja(o, nombre) {
+  const f = new File([JSON.stringify(o)], nombre, { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); aviso(`Copia guardada en las descargas: ${nombre}`);
+}
+async function elige() { // un campo de archivo sin tipo pide cámara y micrófono en Android
+  if (window.showOpenFilePicker) { try { return await (await showOpenFilePicker())[0].getFile(); } catch (e) { if (e.name === 'AbortError') return null; } }
+  return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => ok(i.files[0]); i.click(); });
+}
+const txt = v => typeof v === 'string' ? v : '', num = v => Math.max(0, Math.min(999, Math.round(+v) || 0)), lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+function sana(c) { // lo que viene de un archivo se copia campo a campo, con identificadores nuevos
+  const m = new Map(), escenarios = lista(c.escenarios).map(e => { const id = nuevoId(); m.set(e.id, id); return { id, nombre: txt(e.nombre) || 'Escenario', int: !!e.int, hecho: !!e.hecho, resultado: txt(e.resultado), xp: num(e.xp), sumada: num(e.sumada) }; });
+  return { id: nuevoId(), nombre: txt(c.nombre) || 'Campaña', oficial: txt(c.oficial), dificultad: Math.min(3, num(c.dificultad)), tocada: Date.now(), ahora: m.get(c.ahora) || '', escenarios,
+    investigadores: lista(c.investigadores).map(i => ({ id: nuevoId(), nombre: txt(i.nombre), jugador: txt(i.jugador), xp: num(i.xp), fisico: num(i.fisico), mental: num(i.mental), estado: Math.min(3, num(i.estado)), mazo: txt(i.mazo), historia: txt(i.historia) })),
+    notas: lista(c.notas).map(n => ({ id: nuevoId(), texto: txt(n.texto), esc: m.get(n.esc) || '', tachada: !!n.tachada, t: +n.t || Date.now() })), bolsa: Object.fromEntries(FICHAS.map(([k]) => [k, num(c.bolsa?.[k])]).filter(x => x[1])), nombres: (Array.isArray(c.nombres) ? c.nombres : NOMBRES).filter(x => typeof x === 'string') };
+}
+async function abre() {
+  const f = await elige(); if (!f) return; let o; try { o = JSON.parse(await f.text()); } catch { o = null; }
+  if (o?.iconos && typeof o.iconos === 'object') {
+    const l = Object.entries(o.iconos).filter(([, u]) => /^data:image\/(png|webp|svg\+xml);/.test(u)); ICONOS = Object.fromEntries(l.map(([k, u]) => [clave(k), u]));
+    try { localStorage.setItem(CLAVE + '.iconos', JSON.stringify(ICONOS)); aviso(`${l.length} iconos de escenario puestos.`); } catch { aviso('El archivo de iconos no cabe en este móvil.'); } pinta(); return;
+  }
+  const l = lista(o?.campanas); if (!l.length) { aviso('Ese archivo no es una copia del registro.'); return; }
+  D.campanas.push(...l.map(sana)); guarda(); pinta(); aviso(l.length === 1 ? 'Campaña añadida.' : `${l.length} campañas añadidas.`);
+}
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// ---------- hoja A4 ----------
+function hoja(c, blanco) {
+  const inv = [...c.investigadores]; while (inv.length < 4) inv.push(null);
+  const vacias = n => '<div class="l"></div>'.repeat(n), linea = n => `<div class="l${n.tachada ? ' t' : ''}">${esc(n.texto)}</div>`, grupos = [];
+  for (let i = 0; i < inv.length; i += 4) grupos.push(inv.slice(i, i + 4)); if (grupos.at(-1)) while (grupos.at(-1).length < 4) grupos.at(-1).push(null);
+  const fila = (g, t, f, alto) => `<tr class="${alto ? 'alto' : ''}">${g.map(i => `<td><small>${t}</small>${i ? esc(f(i)) : ''}</td>`).join('')}</tr>`;
+  const tabla = g => `<table class="invs">${fila(g, 'Jugador', i => i.jugador)}${fila(g, 'Investigador', i => i.nombre + (i.estado ? ` (${ESTADOS[i.estado].toLowerCase()})` : ''))}${fila(g, 'Experiencia sin gastar', i => i.xp)}${fila(g, 'Traumas', i => `Físicos: ${i.fisico}   Mentales: ${i.mental}`)}${fila(g, 'Apoyos y debilidades de historia', i => i.historia, 1)}${fila(g, 'Mazo', i => i.mazo, 1)}</table>`;
+  const camp = notasDe(c, ''), con = c.escenarios.filter(e => notasDe(c, e.id).length), fichas = FICHAS.filter(f => blanco || c.bolsa[f[0]]);
+  const h = $('#hoja'); h.className = blanco ? 'blanco' : '';
+  h.innerHTML = `<div class="marco"></div><table><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><h1>Registro de campaña</h1><p class="sub">${esc(c.nombre)}${blanco ? '' : ` · ${DIFICULTAD[c.dificultad]}`}</p>
+    <h2>Investigadores</h2>${grupos.map(tabla).join('')}
+    <div class="dos"><h2 style="margin-top:0">Escenarios</h2>${c.escenarios.map(e => `<div class="l"><span class="c">${e.hecho ? '×' : ''}</span>${e.int ? `<i>${esc(e.nombre)}</i>` : esc(e.nombre)}${e.resultado || e.xp ? `<small>${esc([e.resultado, e.xp ? `${e.xp} de experiencia` : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>`).join('')}
+    <h2 class="nc">Notas de campaña</h2>${camp.map(linea).join('')}${vacias(blanco ? Math.max(13, c.escenarios.length) : 3)}${con.length ? `<h2>Notas de cada escenario</h2>${con.map(e => `<h3>${esc(nombreCorto(e))}</h3>${notasDe(c, e.id).map(linea).join('')}`).join('')}` : ''}</div>
+    ${fichas.length ? `<h2>Bolsa del caos</h2><div class="fichas">${fichas.map(([t, g]) => `<span>${g ? `<i>${g}</i>` : t} ${blanco ? '____' : `× ${c.bolsa[t]}`}</span>`).join('')}</div>` : ''}</td></tr></tbody></table>`;
+  dlg.onclose = null; dlg.close(); const tit = document.title; document.title = `Registro - ${c.nombre}`;
+  document.fonts.ready.then(() => Promise.all(['16px Teutonic', '16px Crimson', 'bold 16px Crimson', 'italic 16px Crimson', '16px Simbolos'].map(f => document.fonts.load(f)))).catch(() => {}).then(() => { window.print(); pinta(); document.title = tit; });
+}
+
+// ---------- órdenes ----------
+const HAZ = {
+  nueva: nuevaCampana, cierra: () => dlg.close(), abre: () => { if (dlg.open) dlg.close(); abre(); }, mic: dicta, anota,
+  crea: d => { if (d.k === 'p') propia(); else if (d.k === 's') ventana(`<h2>Un escenario suelto</h2><div class="lista">${SUELTOS.map(n => `<button data-a="suelto" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="fila"><button data-a="cierra">Cancelar</button></div>`); else { const c = CAMPANAS[d.k]; crea(c.n, c.e.split('|'), c.n); } },
+  suelto: d => crea(d.k, [d.k], d.k),
+  menuInicio: () => ventana(`<h2>Registro de campaña</h2><div class="lista"><button data-a="copiaTodo"${D.campanas.length ? '' : ' disabled'}>Guardar una copia de todo</button><button data-a="abre">Abrir una copia o los iconos</button></div><p class="suave">Todo está solo en este móvil. Si borras los datos del navegador, se pierde: guarda una copia de vez en cuando.</p><div class="fila"><button data-a="cierra">Cerrar</button></div>`),
+  menu: (d, c) => menu(c), nombres: (d, c) => nombres(c),
+  copiaTodo: () => { dlg.close(); baja({ registro: 1, campanas: D.campanas }, `registro-campanas-${hoy()}.json`); },
+  copia: (d, c) => { dlg.close(); baja({ registro: 1, campanas: [c] }, `registro-${clave(c.nombre).replace(/ /g, '-') || 'campana'}-${hoy()}.json`); },
+  pdf: (d, c) => hoja(c), pdfBlanco: (d, c) => hoja({ ...c, investigadores: [], notas: [], bolsa: {}, escenarios: c.escenarios.map(e => ({ ...e, hecho: false, resultado: '', xp: 0 })) }, true),
+  borraCamp: (d, c) => { dlg.onclose = null; dlg.close(); quita(`«${c.nombre}» borrada.`, () => { D.campanas = D.campanas.filter(x => x !== c); history.replaceState(null, '', '#/'); }); },
+  instala: async () => { const i = instalar; instalar = null; await i.prompt(); pinta(); },
+  busca: () => { V.busca = V.busca == null ? '' : null; pinta(); $('#busca')?.focus(); },
+  para: d => { V.para = d.p; const t = $('#nota'), con = document.activeElement === t; pinta(); if (con) $('#nota').focus(); },
+  edita: d => { V.edita = d.n; pinta(); const t = $('#edita'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
+  finEdita: () => { V.edita = ''; pinta(); },
+  tacha: (d, c) => { const n = c.notas.find(x => x.id === d.n); n.tachada = !n.tachada; guarda(); pinta(); },
+  borraNota: (d, c) => { V.edita = ''; quita('Nota borrada.', () => c.notas = c.notas.filter(n => n.id !== d.n)); },
+  mueveNota: (d, c) => { const n = c.notas.find(x => x.id === d.n), a = escActual(c); if (!n.esc && !a) { aviso('No hay ningún escenario en juego.'); return; } n.esc = n.esc ? '' : a.id; V.edita = ''; guarda(); pinta(); aviso(n.esc ? `Pasada a ${nombreCorto(a)}.` : 'Pasada a toda la campaña.'); },
+  hecho: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); e.hecho = !e.hecho; if (e.hecho && c.ahora === e.id) c.ahora = ''; guarda(); pinta(); },
+  ahora: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); c.ahora = e.id; e.hecho = false; guarda(); pinta(); },
+  sube: (d, c) => { const l = c.escenarios, i = l.findIndex(x => x.id === d.e); l.splice(i + +d.d, 0, ...l.splice(i, 1)); guarda(); pinta(); },
+  masEsc: (d, c) => pide('Añadir un escenario', 'Nombre', v => { c.escenarios.push(deLinea(v)); guarda(); pinta(); }),
+  borraEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); quita(`«${nombreCorto(e)}» borrado con sus notas.`, () => { c.escenarios = c.escenarios.filter(x => x !== e); c.notas = c.notas.filter(n => n.esc !== e.id); history.replaceState(null, '', `#/${c.id}/esc`); }); },
+  xpEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.i); e.xp = num((e.xp || 0) + +d.d); guarda(); pinta(); },
+  reparte: (d, c) => { const e = c.escenarios.find(x => x.id === d.e), k = (e.xp || 0) - (e.sumada || 0); c.investigadores.filter(i => !i.estado).forEach(i => i.xp = num(i.xp + k)); e.sumada = e.xp; guarda(); pinta(); aviso('Experiencia repartida.'); },
+  inv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); i[d.k] = num(i[d.k] + +d.d); guarda(); pinta(); },
+  masInv: (d, c) => pide('Añadir un investigador', 'Nombre', v => { c.investigadores.push(investigador(v)); guarda(); pinta(); }),
+  borraInv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); quita(`${i.nombre} ya no está.`, () => c.investigadores = c.investigadores.filter(x => x !== i)); },
+  ficha: (d, c) => { c.bolsa[d.k] = num((c.bolsa[d.k] || 0) + +d.d); if (!c.bolsa[d.k]) delete c.bolsa[d.k]; guarda(); pinta(); },
+};
+document.addEventListener('click', e => {
+  const n = e.target.closest('[data-nombre]'); if (n) { ponNombre(n.dataset.nombre); return; }
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = [b.dataset.a, b.dataset.k, b.dataset.i, b.dataset.d]; HAZ[k[0]](b.dataset, actual());
+  if (k[3]) [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === k[0] && x.dataset.k === k[1] && x.dataset.i === k[2] && x.dataset.d === k[3])?.focus({ preventScroll: true }); // el botón de sumar sigue bajo el dedo y con el foco
+});
+document.addEventListener('input', e => {
+  const t = e.target, c = actual();
+  if (t.id === 'nota') V.borrador = t.value; else if (t.id === 'busca') { V.busca = t.value; $('#hallado').innerHTML = hallado(c); }
+  else if (t.id === 'edita') { const v = t.value.replace(/\s*\n\s*/g, ' ').trim(); if (v) { c.notas.find(n => n.id === t.dataset.n).texto = v; guarda(); } }
+  else if (t.dataset.c) { const [q, k] = t.dataset.c.split('.'), o = q === 'camp' ? c : (q === 'esc' ? c.escenarios : c.investigadores).find(x => x.id === t.dataset.i); if (k === 'nombre' && !t.value.trim()) return; o[k] = t.tagName === 'SELECT' ? +t.value : t.value; guarda(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { if (e.target.id === 'nota') { e.preventDefault(); anota(); } else if (e.target.id === 'edita') { e.preventDefault(); HAZ.finEdita(); } } });
+document.addEventListener('change', e => { if (e.target.dataset.c === 'inv.estado') pinta(); });
+document.addEventListener('toggle', e => { if (e.target.dataset?.e) V['ab' + e.target.dataset.e] = e.target.open; }, true);
+window.addEventListener('hashchange', () => { if (oye) oye.stop(); if (dlg.open) { dlg.onclose = null; dlg.close(); } V.busca = null; V.edita = ''; pinta(); });
+
+let instalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (!actual()) pinta(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+pinta();
