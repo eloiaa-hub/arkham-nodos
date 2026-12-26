@@ -358,7 +358,7 @@ async function loadResources() {
   try { R = await (await fetch('api/recursos', { cache: 'no-store' })).json(); SERVER = !!R.ok; }
   catch (e) { SERVER = false; }
   if (!SERVER) { $('#banner').innerHTML = '⚠ Abre el programa con <b>Iniciar.bat</b> (Windows) o <b>Iniciar.command</b> (Mac) para cargar las fuentes y las piezas de las carpetas. <a href="manual.html" target="_blank">Manual</a>'; $('#banner').style.display = 'block'; return; }
-  $('#banner').style.display = 'none';
+  $('#banner').style.display = 'none'; $('#btnMontador').hidden = !R.montador;
   if (!R.librerias) { $('#banner').innerHTML = `⚠ Faltan librerías de Python: sin vistas previas de TIFF ni exportación CMYK. Instala con <code>pip install numpy pillow tifffile imagecodecs</code>.`; $('#banner').style.display = 'block'; }
   await cargarFuentes(R);
   // piezas (vistas previas)
@@ -456,6 +456,7 @@ function bindMain() {
   $('#btnLoad').onclick = openProject;
   $('#btnManual').onclick = () => window.open(pagina('manual.html'), '_blank');
   $('#aFallo').onclick = e => { e.currentTarget.href = `https://github.com/eloiaa-hub/arkham-nodos/issues/new?template=${INTERFAZ === 'en' ? 'bug' : 'fallo'}.yml&equipo=${encodeURIComponent(`${$('.vers').textContent} · ${navigator.userAgent}`)}`; }; // el formulario ya lleva la versión y el navegador
+  $('#btnMontador').onclick = async () => { const r = await postJSON('api/montador', {}); status(r.ok ? 'Abriendo el Montador A4…' : '⚠ ' + r.error); };
   $('#btnSimbolos').onclick = () => window.open(pagina('guia-simbolos.html'), '_blank');
   $('#btnTipos').onclick = abrirTipografias;
   $('#btnFuentes').onclick = abrirFuentes;

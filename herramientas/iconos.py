@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Dibuja los iconos de los tres programas: un medallón de pergamino con una estrella grabada y un símbolo de fuentes/SimbolosArkham.ttf.
-Hace app/icono*.png y los tres .ico.
+Dibuja los iconos de los programas: un medallón de pergamino con una estrella grabada y un símbolo de fuentes/SimbolosArkham.ttf.
+El del Montador A4 lleva un dibujo propio: una hoja con sus nueve cartas y una gota de tinta.
+Hace app/icono*.png y los .ico.
 
   python herramientas/iconos.py [ruta de un Chromium ya instalado]        (mismas librerías que piezas.py)
 """
@@ -12,12 +13,21 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).parent))
-from piezas import CREMA, RAIZ, TINTA, glifo, mancha  # noqa: E402
-from simbolos import estrella  # noqa: E402
+from piezas import CREMA, RAIZ, TINTA, camino, glifo, mancha  # noqa: E402
+from simbolos import estrella, redondo, trazo  # noqa: E402
 
-# archivo PNG, archivo ICO, letra del símbolo, color claro y oscuro de la estrella
+# archivo PNG, archivo ICO, letra del símbolo («montador» es el dibujo de abajo), color claro y oscuro de la estrella
 LISTA = (('icono', 'Arkham-Nodos', 'x', '#3d6b57', '#12291f'), ('icono-investigadores', 'Investigadores', 'h', '#8f3a2e', '#3a100c'),
-         ('icono-maquetador', 'Maquetador', 'f', '#4d5a8a', '#171b35'))
+         ('icono-maquetador', 'Maquetador', 'f', '#4d5a8a', '#171b35'),
+         ('icono-montador', 'Montador', 'montador', '#8a4a86', '#2f112e'))
+
+
+def montador():
+    contorno = f'fill="{CREMA}" stroke="{TINTA}" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"'
+    cartas = ''.join(mancha(redondo(36.5 + 9.7 * i, 31.7 + 12.9 * j, 7.6, 10.8, .9), TINTA) for i in range(3) for j in range(3))
+    gota = trazo('M66 52.6C69.1 58.8 73.3 63 73.3 68.2C73.3 72.3 70.2 75.4 66 75.4C61.8 75.4 58.7 72.3 58.7 68.2C58.7 63 62.9 58.8 66 52.6Z')
+    return (f'<g transform="translate(-3 -1) rotate(-8 50 50)"><path {contorno} d="{camino(redondo(34, 28, 32, 44, 2))}"/>{cartas}</g>'
+            f'<path {contorno} d="{camino(gota)}"/>')
 
 
 def medallon(letra, claro, oscuro):
@@ -28,7 +38,7 @@ def medallon(letra, claro, oscuro):
             f'<circle cx="50" cy="50" r="49" fill="{TINTA}"/><circle cx="50" cy="50" r="46.5" fill="url(#p)"/>'
             f'<g stroke="{TINTA}" stroke-width=".7" opacity=".45">{rayas}</g><circle cx="50" cy="50" r="44" fill="none" stroke="{TINTA}" stroke-width=".8"/>'
             + mancha(estrella(8, 44, 32.5), TINTA) + mancha(estrella(8, 41.5, 30.6), CREMA) + mancha(estrella(8, 40, 29.6), 'url(#c)')
-            + (f'<ellipse cx="50" cy="57" rx="13" ry="12" fill="{TINTA}"/>' if letra == 'h' else '') + glifo(letra, 47))  # la cara del investigador, en sombra
+            + (f'<ellipse cx="50" cy="57" rx="13" ry="12" fill="{TINTA}"/>' if letra == 'h' else '') + (montador() if letra == 'montador' else glifo(letra, 47)))  # la cara del investigador, en sombra
 
 
 def main():
