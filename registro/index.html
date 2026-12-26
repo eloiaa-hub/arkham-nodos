@@ -84,7 +84,7 @@ dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 .mpto,.mtxt{flex-wrap:nowrap;margin:0 0 12px} .mpto input{text-align:center;font-weight:700} dialog .mpto button{flex:0 0 58px} dialog .mtxt button{flex:none} label[for=mpto],label[for=mtxt]{margin-bottom:3px}
 .tit{font-size:1.9rem;color:var(--sangre);margin:0 0 12px;display:flex;align-items:center;gap:10px} .repaso{margin:0 0 16px;padding:0;list-style:none} .repaso li{padding:7px 0;border-bottom:1px solid var(--raya);line-height:1.3;overflow-wrap:anywhere}
 .inv2 li{border-left:6px solid var(--clase,#8a744a);padding-left:10px;margin-bottom:6px} .inv2 span{display:block;font-size:17px;white-space:pre-line} .inv2 i{font:normal 20px/1 Simbolos;color:var(--clase)} .falta a{color:var(--sangre)}
-.mini{display:flex;flex-wrap:wrap;gap:8px 14px} .mini>span{display:flex;align-items:center;gap:6px} .mini .disco{width:36px;height:36px;font-size:17px} .mini .disco i{font-size:20px} .mini .gota{width:24px;height:24px}
+.mini{display:flex;flex-wrap:wrap;gap:8px 14px} .mini>span{display:flex;align-items:center;gap:6px} .mini .disco{width:44px;height:44px}
 .sello{display:block;width:112px;height:112px;margin:8px auto 18px}
 .banda{display:flex;align-items:center;gap:8px;margin:-14px -14px 12px;padding:6px 14px;min-height:42px;background:var(--clase,#4a3f31);color:#fff6df} .banda i{font:normal 25px/1 Simbolos} .banda b{margin-left:auto}
 .clases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px} .clases button{padding:0;height:48px;color:var(--clase);border-color:var(--clase)} .clases i{font:normal 27px/1 Simbolos;display:block} .clases [aria-pressed=true]{background:var(--clase);color:#fff6df}
@@ -92,7 +92,7 @@ dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 .paso{display:flex;align-items:center;gap:4px} .paso b{min-width:2.1em;text-align:center;font-size:1.35rem;font-variant-numeric:lining-nums tabular-nums} .paso button{width:48px;padding:0;font-size:1.4rem;line-height:1}
 .bolsa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
 .ficha{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:1px solid #8a744a;background:#f3ebd5}
-.ficha.cero{opacity:.62} .disco{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2b2620;color:#f3e8cb;font:700 23px/1 Crimson;font-variant-numeric:lining-nums} .disco i{font:normal 28px/1 Simbolos} .gota{width:34px;height:34px;fill:#e2414a;fill-rule:evenodd}
+.ficha.cero{opacity:.62} .disco{width:64px;height:64px;display:block}
 /* aviso */
 #aviso{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:#f3e8cb;color:var(--tinta);border-radius:9px;box-shadow:0 6px 24px #000a;z-index:9} #aviso[hidden]{display:none} #aviso button{background:none;border:0;color:var(--sangre);font-weight:700;padding:0 6px}
 dialog{width:min(94vw,560px);max-height:92vh;padding:18px;border:1px solid var(--oro);border-radius:12px;background:var(--panel);color:var(--claro)} dialog::backdrop{background:#000a} dialog h2{font-size:1.7rem;margin-bottom:12px} dialog .fila{margin-top:8px} dialog .fila button{flex:1 1 auto}
@@ -118,7 +118,7 @@ html,body{height:auto;background:#fff;color:var(--tinta);color-scheme:light}
 #hoja.blanco .nc{break-before:column;margin-top:0}
 #hoja .c{display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #6d5432;margin-right:2mm;font:700 9pt/3mm Crimson;text-align:center;vertical-align:.2mm}
 #hoja h3{font-size:12.5pt;margin:3mm 0 .5mm;color:var(--tinta);break-after:avoid}
-#hoja .fichas{display:flex;flex-wrap:wrap;gap:2mm 5mm;break-inside:avoid} #hoja .fichas .gota{width:5mm;height:5mm;vertical-align:-1mm;fill:#a3161f} #hoja .fichas i{font:normal 15pt/1 Simbolos}
+#hoja .fichas{display:flex;flex-wrap:wrap;gap:2mm 5mm;break-inside:avoid} #hoja .fichas span{display:flex;align-items:center;gap:1mm} #hoja .fichas .disco{width:9mm;height:9mm}
 }
 </style>
 </head>

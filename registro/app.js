@@ -23,8 +23,7 @@ const TRAZO = {
 };
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`;
 const boton = (a, n, t, x = '') => `<button class="ico" data-a="${a}" aria-label="${t}" title="${t}" ${x}>${ico(n)}</button>`;
-const FICHAS = [['+1'], ['0'], ['−1'], ['−2'], ['−3'], ['−4'], ['−5'], ['−6'], ['−7'], ['−8'], ['Cráneo', 'n'], ['Sectario', 'b'], ['Tablilla', 'v'], ['Primigenio', 'c'], ['Fallo automático', 'z'], ['Símbolo arcano', 'x'], ['Bendición', 'l'], ['Maldición', 'm'], ['Escarcha'], ['Sangre']];
-const GOTA = '<svg class="gota" viewBox="0 0 50 50" aria-hidden="true"><path d="M21.2 6.4L23.5 12.3L21 15.1L19.6 17.8L18.9 20.5L19.3 23.4L20.6 26.3L22.8 29.1L25.3 31.1L29 32.8L28.9 33.3L27 37.1L26.7 37.2L24.9 37L23.5 40.7L21.6 41.2L21.3 40.9L20.2 36.5L18.4 36L16.8 37.1L16.4 37.1L14.9 33.5L12.8 33.1L12.5 32.9L11.2 28.9L12 25.7L10.5 27.4L9.4 29.2L8.2 31.5L7.6 33.2L7.4 34.7L7.5 36.3L7.9 37.9L8.4 39.3L9.5 40.9L10.7 42.2L12 43.2L13.5 43.9L15.1 44.5L17.2 44.9L18.9 44.9L20.8 44.7L23 44.1L24.7 43.4L26.6 42.3L28.2 41L29.8 39.3L30.9 37.5L31.9 35.3L32.2 33.6L35.8 33.9L35.7 34.3L35.1 36.8L33.6 40L31.3 42.9L29 45L26.2 46.6L22.8 47.9L19.1 48.5L16 48.3L13.3 47.7L10.8 46.6L8.7 45.1L6.8 43.1L5.3 40.9L4.5 38.9L3.9 36.3L3.9 33.6L4.8 30.5L6.8 26.5L8.4 24.4L17.7 13.4L19.3 10.8zM36.9 1.5L40.4 8.7L43.8 13.9L44.9 16.2L46 19.6L46.1 21.2L46 22.7L45.3 25.2L44.4 27L43.2 28.5L41.3 30L39.2 31.1L37.4 31.7L34.9 31.9L32.5 31.7L29.9 31L27.9 30.2L26.1 29.2L24.2 27.7L22.7 25.9L21.6 23.8L21 21.9L21 20L21.9 17.6L24 14.7L30.2 9.1zM39.4 17.7L37.5 22L35.6 22.8L34.7 26.2L33.3 26.8L32.8 26.6L31.5 23.1L30.1 22.8L28.9 24.1L28.5 24.1L27.4 21.5L25.8 21.1L24.5 19.5L24.1 20.6L24.3 22L25 23.6L26.2 25.2L27.6 26.4L29.2 27.3L31.3 28.1L33.7 28.6L35.9 28.7L37.6 28.3L39.6 27.4L41.3 25.9L42.3 24.3L42.9 22.2L43 20.6L42.5 18.7L41.4 16.1L39.9 13.7z"/></svg>'; // ficha del capítulo 2, dibujo propio
+const FICHAS = [['+1', 'mas1'], ['0', '0'], ['−1', 'menos1'], ['−2', 'menos2'], ['−3', 'menos3'], ['−4', 'menos4'], ['−5', 'menos5'], ['−6', 'menos6'], ['−7', 'menos7'], ['−8', 'menos8'], ['Cráneo', 'craneo'], ['Sectario', 'sectario'], ['Tablilla', 'tablilla'], ['Primigenio', 'primigenio'], ['Fallo automático', 'fallo'], ['Símbolo arcano', 'arcano'], ['Bendición', 'bendicion'], ['Maldición', 'maldicion'], ['Escarcha', 'escarcha'], ['Sangre', 'sangre']]; // nombre y dibujo, en fichas/
 const CLASES = { guardian: ['Guardián', 'q', '#485870'], buscador: ['Buscador', 'e', '#a3682e'], rebelde: ['Rebelde', 't', '#3e6648'], mistico: ['Místico', 'w', '#7a405a'], superviviente: ['Superviviente', 'r', '#9e3c36'], neutral: ['Neutral', 'h', '#6d6460'] }; // nombre, letra de SimbolosArkham.ttf y color
 const ESTADOS = ['En juego', 'Muerto', 'Loco', 'Retirado'], DIFICULTAD = ['Fácil', 'Normal', 'Difícil', 'Experto'];
 
@@ -147,10 +146,10 @@ function investigadores(c) {
     <button data-a="borraInv" data-i="${i.id}">Borrar</button></section>`).join('') || '<p>Añade a quien juega: su experiencia, sus traumas y su mazo.</p>'}
     <button class="prim" data-a="masInv" style="width:100%">Añadir un investigador</button>`;
 }
-const disco = ([t, g]) => `<span class="disco">${g ? `<i>${g}</i>` : t === 'Escarcha' ? '❄' : t === 'Sangre' ? GOTA : t}</span>`;
+const disco = ([t, f]) => `<img class="disco" src="fichas/${f}.webp" alt="${t}">`, conNombre = f => /[a-z]/i.test(f[0]); // las de número no necesitan el nombre debajo
 function bolsa(c) {
   const n = Object.values(c.bolsa).reduce((a, b) => a + b, 0);
-  return `<p>${n ? `La bolsa tiene <b>${n}</b> ficha${n === 1 ? '' : 's'}.` : 'Pon las fichas con las que empieza la campaña según su guía.'}</p><div class="bolsa">${FICHAS.map(f => `<div class="ficha${c.bolsa[f[0]] ? '' : ' cero'}">${disco(f)}${f[1] || f[0] === 'Escarcha' || f[0] === 'Sangre' ? `<span class="suave">${f[0]}</span>` : ''}<span class="paso"><button data-a="ficha" data-k="${f[0]}" data-d="-1" aria-label="Quitar una ficha ${f[0]}">−</button><b>${c.bolsa[f[0]] || 0}</b><button data-a="ficha" data-k="${f[0]}" data-d="1" aria-label="Añadir una ficha ${f[0]}">+</button></span></div>`).join('')}</div>`;
+  return `<p>${n ? `La bolsa tiene <b>${n}</b> ficha${n === 1 ? '' : 's'}.` : 'Pon las fichas con las que empieza la campaña según su guía.'}</p><div class="bolsa">${FICHAS.map(f => `<div class="ficha${c.bolsa[f[0]] ? '' : ' cero'}">${disco(f)}${conNombre(f) ? `<span class="suave">${f[0]}</span>` : ''}<span class="paso"><button data-a="ficha" data-k="${f[0]}" data-d="-1" aria-label="Quitar una ficha ${f[0]}">−</button><b>${c.bolsa[f[0]] || 0}</b><button data-a="ficha" data-k="${f[0]}" data-d="1" aria-label="Añadir una ficha ${f[0]}">+</button></span></div>`).join('')}</div>`;
 }
 
 // ---------- ventanas ----------
@@ -338,9 +337,9 @@ function hoja(c, blanco) {
     <h2>Investigadores</h2>${grupos.map(tabla).join('')}
     <div class="dos"><h2 style="margin-top:0">Escenarios</h2>${c.escenarios.map(e => `<div class="l"><span class="c">${e.hecho ? '×' : ''}</span>${e.int ? `<i>${esc(e.nombre)}</i>` : esc(e.nombre)}${e.resultado || e.xp ? `<small>${esc([e.resultado, e.xp ? `${e.xp} de experiencia` : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>`).join('')}
     <h2 class="nc">Notas de campaña</h2>${camp.map(linea).join('')}${vacias(blanco ? Math.max(13, c.escenarios.length) : 3)}${con.length ? `<h2>Notas de cada escenario</h2>${con.map(e => `<h3>${esc(nombreCorto(e))}</h3>${notasDe(c, e.id).map(linea).join('')}`).join('')}` : ''}</div>
-    ${fichas.length ? `<h2>Bolsa del caos</h2><div class="fichas">${fichas.map(([t, g]) => `<span>${g ? `<i>${g}</i>` : t === 'Sangre' ? GOTA + ' Sangre' : t} ${blanco ? '____' : `× ${c.bolsa[t]}`}</span>`).join('')}</div>` : ''}${xps ? `<h2>Experiencia por escenarios</h2>${xps}` : ''}</td></tr></tbody></table>`;
+    ${fichas.length ? `<h2>Bolsa del caos</h2><div class="fichas">${fichas.map(f => `<span>${disco(f)} ${conNombre(f) ? f[0] + ' ' : ''}${blanco ? '____' : `× ${c.bolsa[f[0]]}`}</span>`).join('')}</div>` : ''}${xps ? `<h2>Experiencia por escenarios</h2>${xps}` : ''}</td></tr></tbody></table>`;
   dlg.onclose = null; dlg.close(); const tit = document.title; document.title = `Registro - ${c.nombre}`;
-  document.fonts.ready.then(() => Promise.all(['16px Teutonic', '16px Crimson', 'bold 16px Crimson', 'italic 16px Crimson', '16px Simbolos'].map(f => document.fonts.load(f)))).catch(() => {}).then(() => { window.print(); pinta(); document.title = tit; });
+  document.fonts.ready.then(() => Promise.all(['16px Teutonic', '16px Crimson', 'bold 16px Crimson', 'italic 16px Crimson', '16px Simbolos'].map(f => document.fonts.load(f)).concat([...h.querySelectorAll('img')].map(i => i.decode())))).catch(() => {}).then(() => { window.print(); pinta(); document.title = tit; });
 }
 
 // ---------- órdenes ----------
