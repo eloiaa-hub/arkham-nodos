@@ -694,7 +694,7 @@ const INTERFAZ_EN = {
   "pt (1 pt = 4,1667 px a 300 ppp)": "pt (1 pt = 4.1667 px at 300 ppi)",
   "auto (negro → 0,0,0,100)": "auto (black → 0,0,0,100)",
   "C,M,Y,K en %. Vacío = automático. Si lo pones, esta capa se imprime como tinta plana.": "C,M,Y,K in %. Empty = automatic. If you set it, this layer prints as a flat ink.",
-  "Escribe aquí o usa {titulo}": "Write here or use {titulo}",
+  "Escribe aquí": "Write here",
   "Icono": "Icon",
   "Estrella": "Star",
   "¿Sustituir el {0} por una copia de esta cara?": "Replace the {0} with a copy of this side?",
@@ -5434,7 +5434,7 @@ function renderPropsL(p) {
 // ---------- acciones sobre capas ----------
 function addLayer(type) {
   const defs = {
-    text: () => N('text', 'Texto', 80, 400, 580, 80, { text: 'Escribe aquí o usa {titulo}' }),
+    text: () => N('text', 'Texto', 80, 400, 580, 80, { text: 'Escribe aquí' }),
     shape: () => N('shape', 'Forma', 270, 420, 200, 120, { fill: '#7a2a1c', stroke: '#1d1a17', strokeWidth: 4, radius: 8 }),
     image: () => N('image', 'Imagen', 120, 200, 500, 400, { src: '' }),
     icon: () => N('icon', 'Icono', 330, 480, 80, 80, { src: 'Estrella' }),
