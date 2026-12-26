@@ -1,8 +1,7 @@
 // Campañas oficiales: solo los nombres de los escenarios e interludios y su orden, según las guías de campaña en español.
-// Una línea por elemento; «~» delante = interludio, prólogo o epílogo. libre = el orden lo deciden los jugadores.
+// Una línea por elemento; «~» delante = interludio, prólogo o epílogo. libre = el orden lo deciden los jugadores; cap = capítulo del juego (sin él, el 1).
 const CAMPANAS = [
   { n: 'La noche de la fanática', e: 'I: El encuentro|II: Las máscaras de medianoche|III: El Devorador de las Profundidades' },
-  { n: 'Hermanos de las cenizas', e: 'I: Las llamas se propagan|II: Humo y espejos|III: Reina de las cenizas' },
   { n: 'El legado de Dunwich', e: '~Prólogo|I-A: Actividad extracurricular|I-B: La casa siempre gana|~Interludio I: El destino de Armitage|II: El museo Miskatonic|III: El Essex County Express|IV: Sangre en el altar|~Interludio II: Los supervivientes|V: Invisibles y sin dimensión|VI: Donde aguarda la perdición|VII: Perdidos en el tiempo y el espacio|~Epílogo' },
   { n: 'El camino a Carcosa', e: '~Prólogo|I: Se cierra el telón|II: El Último Rey|~Interludio I: Recompensa de la demencia|III: Ecos del pasado|IV: El juramento inconfesable|~Interludio II: Alma perdida|V: El Fantasma de la Verdad|VI: La máscara pálida|VII: Surgen estrellas negras|VIII: Penumbrosa Carcosa|~Epílogo' },
   { n: 'La era olvidada', e: '~Prólogo|I: Naturaleza salvaje|~Interludio I: Noches inquietas|II: La perdición de Eztli|~Interludio II: Fin de la expedición|III: Los hilos del destino|IV: El límite del otro lado|~Interludio III: La atracción de la jungla|V-A: El corazón de los ancianos, primera parte|V-B: El corazón de los ancianos, segunda parte|VI: La Ciudad de los Archivos|~Interludio IV: Los que son prisioneros|VII: Las profundidades de Yoth|~Interludio V: La oscuridad|VIII: Eones destrozados|IX: Vuelta atrás en el tiempo|~Epílogo' },
@@ -13,7 +12,8 @@ const CAMPANAS = [
   { n: 'Las llaves escarlata', libre: 1, e: 'Acertijos y lluvia|Calor muerto|Sombras sanguinas|Tratos en la oscuridad|Bailar como locos|Sobre hielo peligroso|Perros de guerra|Sombras de sufrimiento|Sin rastro|El congreso de las Llaves|~Epílogo' },
   { n: 'La fiesta del valle de la cicuta', libre: 1, e: 'Escrito en la roca|La Casa Cicuta|El páramo silencioso|La hermana perdida|La cosa de las profundidades|La hondonada retorcida|La noche más larga|El destino del Valle' },
   { n: 'La ciudad sumergida', libre: 1, e: '~Prólogo|Un último trabajo|~Interludio I: Una oferta que no puedes rechazar|~Interludio II: Expedición a R’lyeh|La muralla occidental|El barrio sumergido|El apiario|La gran cámara|La corte de los antiguos|Cañones de obsidiana|Sepulcro del durmiente|~Interludio III: El despertar|~Interludio IV: Regreso a Arkham|La perdición de Arkham, parte I|La perdición de Arkham, parte II|~Epílogo' },
+  { cap: 2, n: 'Hermanos de las cenizas', e: 'I: Las llamas se propagan|II: Humo y espejos|III: Reina de las cenizas' },
 ];
-const SUELTOS = ['La maldición del Rougarou', 'Carnevale de horrores', 'Guardianes del abismo', 'Asesinato en el Hotel Excelsior', 'Los laberintos de la demencia', 'La masa que lo devoraba todo', 'La guerra de los dioses exteriores', 'Maquinaciones por el tiempo', 'Fortuna e insensatez', 'La gala del ecuador del invierno', 'Rodaje letal'];
+const SUELTOS = ['La maldición del Rougarou', 'Carnevale de horrores', 'Guardianes del abismo', 'Asesinato en el Hotel Excelsior', 'Los laberintos de la demencia', 'La masa que lo devoraba todo', 'La guerra de los dioses exteriores', 'Barkham Horror: La intromisión de Miaulathotep', 'Maquinaciones por el tiempo', 'Fortuna e insensatez', 'La gala del ecuador del invierno', 'Rodaje letal'];
 // Nombres que el dictado suele escribir mal
 const NOMBRES = ['Yog-Sothoth', 'Cthulhu', 'Azathoth', 'Hastur', 'Nyarlathotep', 'Shub-Niggurath', 'Arkham', 'Miskatonic', 'Necronomicón'];

@@ -119,7 +119,7 @@ const dlg = $('#dlg');
 function ventana(html, alCerrar) { dlg.innerHTML = html; dlg.onclose = null; if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form')) document.activeElement?.blur(); /* sin abrir el teclado */ dlg.onclose = alCerrar || null; }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function nuevaCampana() {
-  ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
+  ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `${c.cap !== CAMPANAS[i - 1]?.cap || !i ? `<h3>Capítulo ${c.cap || 1}</h3>` : ''}<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<h3>Otras</h3><button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
 }
 function crea(nombre, lineas, oficial = '') {
   const c = { id: nuevoId(), nombre, oficial, dificultad: 1, tocada: Date.now(), ahora: '', escenarios: lineas.map(deLinea), investigadores: [], notas: [], bolsa: {}, nombres: [...NOMBRES] };
