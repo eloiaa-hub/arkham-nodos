@@ -79,6 +79,9 @@ dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 /* investigadores y bolsa */
 .inv{margin:0 0 18px;padding:14px;background:#f3ebd5;border:1px solid #8a744a}
 .inv.fuera{background:#dccfa8}
+.xp{font-size:1.7rem;padding-right:6px} .xpb{margin:8px 0 6px} .xpb button{flex:1 1 140px}
+.hist h4{margin:10px 0 0;font-size:18px} .hist ul{list-style:none;margin:0;padding:0} .hist li button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:6px 0;border:0;border-bottom:1px solid var(--raya);border-radius:0;background:none} .hist li span{overflow-wrap:anywhere} .hist li b{white-space:nowrap} .hist p{margin:4px 0 0;text-align:right}
+.mpto,.mtxt{flex-wrap:nowrap;margin:0 0 12px} .mpto input{text-align:center;font-weight:700} dialog .mpto button{flex:0 0 58px} dialog .mtxt button{flex:none} label[for=mpto],label[for=mtxt]{margin-bottom:3px}
 .sello{display:block;width:112px;height:112px;margin:8px auto 18px}
 .banda{display:flex;align-items:center;gap:8px;margin:-14px -14px 12px;padding:6px 14px;min-height:42px;background:var(--clase,#4a3f31);color:#fff6df} .banda i{font:normal 25px/1 Simbolos} .banda b{margin-left:auto}
 .clases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px} .clases button{padding:0;height:48px;color:var(--clase);border-color:var(--clase)} .clases i{font:normal 27px/1 Simbolos;display:block} .clases [aria-pressed=true]{background:var(--clase);color:#fff6df}
@@ -106,6 +109,7 @@ html,body{height:auto;background:#fff;color:var(--tinta);color-scheme:light}
 #hoja h2{font-size:16pt;color:var(--sangre);margin:5mm 0 1.5mm;break-after:avoid}
 #hoja .invs{width:100%;border-collapse:collapse;table-layout:fixed;break-inside:avoid;margin-bottom:3mm} #hoja .invs td{border:.3mm solid #6d5432;padding:1mm 2mm;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;height:9mm} #hoja .invs .alto td{height:19mm} #hoja .invs small{display:block;font-size:8pt;color:var(--suave)}
 #hoja .cl{display:inline-block;width:5mm;height:5mm;border-radius:50%;color:#fff;font:normal 9.5pt/5mm Simbolos;text-align:center}
+#hoja .px{break-inside:auto} #hoja .px tr{break-inside:avoid} #hoja .px td{height:auto}
 #hoja .dos{columns:2;column-gap:8mm;column-rule:.2mm solid #a08a5c}
 #hoja .l{border-bottom:.2mm solid #bfae84;padding:1mm 0 .6mm;min-height:6.6mm;break-inside:avoid;overflow-wrap:anywhere} #hoja .l.t{text-decoration:line-through} #hoja .l small{display:block;font-size:9.5pt;color:var(--suave)}
 #hoja.blanco .nc{break-before:column;margin-top:0}

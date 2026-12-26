@@ -12,7 +12,7 @@ function guarda() {
   const c = actual(); if (c) c.tocada = Date.now();
   try { localStorage.setItem(CLAVE, JSON.stringify(D)); return true; } catch { aviso('No se ha podido guardar: el móvil no deja más sitio. Guarda una copia.'); return false; }
 }
-window.addEventListener('storage', e => { if (e.key === CLAVE && e.newValue) { D = JSON.parse(e.newValue); pinta(); } });
+window.addEventListener('storage', e => { if (e.key === CLAVE && e.newValue) { D = JSON.parse(e.newValue); ponAlDia(); pinta(); } });
 
 // ---------- piezas ----------
 const TRAZO = {
@@ -35,11 +35,26 @@ const clave = t => nombreCorto({ nombre: t }).normalize('NFD').replace(/[\u0300-
 const icono = e => { const u = ICONOS[clave(e.nombre)]; return u ? `<img class="simbolo" src="${esc(u)}" alt="">` : ''; };
 const deLinea = l => ({ id: nuevoId(), nombre: l.replace(/^~/, ''), int: l[0] === '~' });
 const notasDe = (c, id) => c.notas.filter(n => (n.esc || '') === id);
-const investigador = nombre => ({ id: nuevoId(), nombre, clase: '', jugador: '', xp: 0, fisico: 0, mental: 0, estado: 0, mazo: '', historia: '' });
+const investigador = nombre => ({ id: nuevoId(), nombre, clase: '', jugador: '', xp: 0, mov: [], fisico: 0, mental: 0, estado: 0, mazo: '', historia: '' });
+
+// ---------- experiencia ----------
+// Cada investigador lleva sus movimientos: mov = [{id, tipo, esc, n, txt}], con n en negativo si se gasta o se pierde. xp es siempre su suma.
+// tipo: 'esc' (repartida en un escenario), 'gasto', 'extra' o 'previa' (la que ya había antes de tener historial).
+const suma = l => l.reduce((a, m) => a + m.n, 0), signo = n => n < 0 ? `−${-n}` : `+${n}`, saldo = n => n < 0 ? `−${-n}` : `${n}`;
+const cuentas = l => { const g = -suma(l.filter(m => m.tipo === 'gasto')); return { gastada: g, ganada: suma(l) + g }; };
+const cuadra = i => { i.xp = suma(i.mov); };
+function conMov(i) { i.mov ||= []; const d = (i.xp || 0) - suma(i.mov); if (d) i.mov.push({ id: nuevoId(), tipo: 'previa', esc: '', n: d, txt: '' }); return i; } // campañas y copias de antes del historial
+function ponAlDia() { D.campanas.forEach(c => c.investigadores.forEach(conMov)); }
+ponAlDia();
+const queEs = m => m.txt || { esc: 'Experiencia del escenario', gasto: 'Gasto', extra: m.n < 0 ? 'Perdida' : 'Extra', previa: 'Apuntada antes del historial' }[m.tipo];
+function historial(c, i) { // por escenarios, en su orden, con lo que queda después de cada uno
+  let queda = 0; return [{ id: '', nombre: 'Sin escenario' }, ...c.escenarios].map(e => ({ e, l: i.mov.filter(m => m.esc === e.id) })).filter(g => g.l.length).map(g => ({ ...g, ...cuentas(g.l), queda: queda += suma(g.l) }));
+}
+const ultimoJugado = c => c.escenarios.findLast(e => e.hecho || e.sumada)?.id || '';
 
 let relojAviso;
 function aviso(t, deshacer) {
-  const a = $('#aviso'); clearTimeout(relojAviso); a.textContent = t; a.hidden = false;
+  const a = $('#aviso'); clearTimeout(relojAviso); (dlg.open ? dlg : document.body).append(a); /* con una ventana abierta, encima de ella */ a.textContent = t; a.hidden = false;
   if (deshacer) { const b = document.createElement('button'); b.textContent = 'Deshacer'; b.onclick = () => { a.hidden = true; deshacer(); }; a.append(b); }
   relojAviso = setTimeout(() => a.hidden = true, deshacer ? 8000 : 4500);
 }
@@ -100,13 +115,19 @@ function escenario(c, id) {
     <h3 style="margin-top:22px">Notas de este escenario</h3>${l.length ? listaNotas(l) : '<p class="suave">Todavía no hay. Se dictan en «Notas».</p>'}
     <div class="fila"><button data-a="sube" data-e="${e.id}" data-d="-1"${i ? '' : ' disabled'}>Subir</button><button data-a="sube" data-e="${e.id}" data-d="1"${i < c.escenarios.length - 1 ? '' : ' disabled'}>Bajar</button><button data-a="borraEsc" data-e="${e.id}">Borrar</button></div>`;
 }
+function experiencia(c, i) {
+  const t = cuentas(i.mov), h = historial(c, i);
+  return `<div class="pasos"><span>Experiencia sin gastar<br><small class="suave">Ganada ${saldo(t.ganada)} · Gastada ${saldo(t.gastada)}</small></span><b class="xp">${saldo(i.xp)}</b></div>
+    <div class="fila xpb"><button data-a="gasto" data-i="${i.id}">Apuntar un gasto</button><button data-a="extra" data-i="${i.id}">Extra o pérdida</button></div>
+    ${h.length ? `<details class="hist" data-e="h${i.id}"${V['abh' + i.id] ? ' open' : ''}><summary><h3>Historial</h3></summary>${h.map(g => `<h4>${esc(nombreCorto(g.e))}</h4><ul>${g.l.map(m => `<li><button data-a="movim" data-i="${i.id}" data-m="${m.id}"><span>${esc(queEs(m))}</span><b>${signo(m.n)}</b></button></li>`).join('')}</ul><p class="suave">Quedan ${saldo(g.queda)}</p>`).join('')}</details>` : ''}`;
+}
 function investigadores(c) {
   return `${c.investigadores.map(i => `<section class="inv${i.estado ? ' fuera' : ''}"${CLASES[i.clase] ? ` style="--clase:${CLASES[i.clase][2]}"` : ''}>
     ${CLASES[i.clase] || c.jefe === i.id ? `<div class="banda">${CLASES[i.clase] ? `<i>${CLASES[i.clase][1]}</i>${CLASES[i.clase][0]}` : ''}${c.jefe === i.id ? '<b>★ Investigador jefe</b>' : ''}</div>` : ''}<label>Investigador<input data-c="inv.nombre" data-i="${i.id}" value="${esc(i.nombre)}" autocapitalize="words"></label>
     <div class="clases" role="group" aria-label="Clase">${Object.entries(CLASES).map(([k, [t, g, col]]) => `<button data-a="clase" data-k="${k}" data-i="${i.id}" style="--clase:${col}" aria-pressed="${i.clase === k}" aria-label="${t}" title="${t}"><i>${g}</i></button>`).join('')}</div>
     ${i.estado ? '' : `<button data-a="jefe" data-i="${i.id}" aria-pressed="${c.jefe === i.id}" style="width:100%;margin-bottom:12px">${c.jefe === i.id ? 'Quitar como investigador jefe' : 'Hacer investigador jefe'}</button>`}
     <div class="fila" style="flex-wrap:nowrap"><label style="flex:1">Jugador<input data-c="inv.jugador" data-i="${i.id}" value="${esc(i.jugador)}" autocapitalize="words"></label><label style="flex:1">Estado<select data-c="inv.estado" data-i="${i.id}">${ESTADOS.map((t, k) => `<option value="${k}"${k === i.estado ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
-    ${paso('inv', 'xp', i.id, i.xp, 'Experiencia sin gastar')}${paso('inv', 'fisico', i.id, i.fisico, 'Trauma físico')}${paso('inv', 'mental', i.id, i.mental, 'Trauma mental')}
+    ${experiencia(c, i)}${paso('inv', 'fisico', i.id, i.fisico, 'Trauma físico')}${paso('inv', 'mental', i.id, i.mental, 'Trauma mental')}
     <label style="margin-top:12px">Apoyos y debilidades de historia<textarea data-c="inv.historia" data-i="${i.id}" rows="1">${esc(i.historia)}</textarea></label>
     <label>Mazo<textarea data-c="inv.mazo" data-i="${i.id}" rows="1" placeholder="Enlace o cartas mejoradas">${esc(i.mazo)}</textarea></label>
     <button data-a="borraInv" data-i="${i.id}">Borrar</button></section>`).join('') || '<p>Añade a quien juega: su experiencia, sus traumas y su mazo.</p>'}
@@ -120,7 +141,7 @@ function bolsa(c) {
 
 // ---------- ventanas ----------
 const dlg = $('#dlg');
-function ventana(html, alCerrar) { dlg.innerHTML = html; dlg.onclose = null; if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form')) document.activeElement?.blur(); /* sin abrir el teclado */ dlg.onclose = alCerrar || null; }
+function ventana(html, alCerrar) { document.body.append($('#aviso')); dlg.innerHTML = html; dlg.onclose = null; if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form')) document.activeElement?.blur(); /* sin abrir el teclado */ dlg.onclose = alCerrar || null; }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function nuevaCampana() {
   ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `${c.cap !== CAMPANAS[i - 1]?.cap || !i ? `<h3>Capítulo ${c.cap || 1}</h3>` : ''}<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<h3>Otras</h3><button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
@@ -136,6 +157,27 @@ function propia() {
 function pide(titulo, etiqueta, f) {
   ventana(`<form method="dialog" id="fp"><h2>${titulo}</h2><label>${etiqueta}<input id="pval" required autocapitalize="words" autocomplete="off"></label><div class="fila"><button type="button" data-a="cierra">Cancelar</button><button class="prim">Añadir</button></div></form>`);
   $('#fp').onsubmit = e => { e.preventDefault(); const v = $('#pval').value.trim(); if (v) { dlg.close(); f(v); } };
+}
+// Apuntar o corregir un movimiento de experiencia
+function movimiento(c, i, tipo, m) {
+  const gasto = tipo === 'gasto', extra = tipo === 'extra', e = m ? m.esc : extra ? escActual(c)?.id || ultimoJugado(c) : ultimoJugado(c), resta = m && m.n < 0;
+  ventana(`<form method="dialog" id="fmov"><h2>${m ? 'Corregir' : gasto ? 'Apuntar un gasto' : 'Extra o pérdida'}</h2><p class="suave">${esc(i.nombre)} · sin gastar: ${saldo(i.xp)}</p>
+    ${gasto ? '' : `<label>Qué ha pasado<select id="msig"><option value="1">Gana experiencia</option><option value="-1"${resta ? ' selected' : ''}>Pierde experiencia</option></select></label>`}
+    <label for="mpto">Puntos</label><div class="fila mpto"><button type="button" data-a="punto" data-d="-1" aria-label="Un punto menos">−</button><input id="mpto" type="number" inputmode="numeric" min="1" max="999" step="1" required value="${m ? Math.abs(m.n) : 1}"><button type="button" data-a="punto" data-d="1" aria-label="Un punto más">+</button></div>
+    ${tipo === 'esc' ? '' : `<label for="mtxt">${gasto ? 'En qué carta (si quieres)' : 'Por qué (si quieres)'}</label><div class="fila mtxt"><input id="mtxt" value="${esc(m?.txt)}" autocapitalize="sentences" autocomplete="off">${boton('mic', 'mic', 'Dictar', 'type="button" data-k="mtxt"').replace('class="ico"', 'class="ico mic"')}</div>
+    <label>Escenario<select id="mesc"><option value="">Ninguno en concreto</option>${c.escenarios.map(x => `<option value="${x.id}"${x.id === e ? ' selected' : ''}>${esc(nombreCorto(x))}</option>`).join('')}</select></label>`}
+    <div class="fila"><button type="button" data-a="cierra">Cancelar</button>${m ? `<button type="button" data-a="borraMov" data-i="${i.id}" data-m="${m.id}">Borrar</button>` : ''}<button class="prim">Guardar</button></div></form>`, () => oye?.stop());
+  if (!m) document.activeElement?.blur();
+  $('#fmov').onsubmit = ev => {
+    ev.preventDefault(); const n = num($('#mpto').value) * (gasto ? -1 : +$('#msig').value), o = m || { id: nuevoId(), tipo, esc: '', txt: '' };
+    o.n = n; if (tipo !== 'esc') { o.txt = $('#mtxt').value.trim(); o.esc = $('#mesc').value; } if (!m) i.mov.push(o);
+    cuadra(i); guarda(); dlg.close(); pinta(); aviso(i.xp < 0 ? `A ${i.nombre} le faltan ${-i.xp}: mira si queda experiencia de algún escenario por sumar.` : `A ${i.nombre} le quedan ${i.xp}.`);
+  };
+}
+const NUMEROS = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+function ponDictado(id, t) { // «Tres puntos en Machete» rellena los puntos y la carta
+  const q = $('#' + id); if (!q) return; const r = id === 'mtxt' && t.match(/^(?:(?:he )?gast\S+ )?(\d{1,3}|[a-záéíóú]+)(?: puntos?)?(?: de experiencia)? (?:en|por|para) (.+)$/i), p = r && r[1].toLowerCase().replace(/^un[oa]$/, 'un'), n = r && (+p || NUMEROS.indexOf(p));
+  if (n > 0) { $('#mpto').value = n; t = r[2].charAt(0).toUpperCase() + r[2].slice(1); } q.value = t;
 }
 function menu(c) {
   ventana(`<h2>${esc(c.nombre)}</h2><label>Nombre<input data-c="camp.nombre" value="${esc(c.nombre)}"></label><label>Dificultad<select data-c="camp.dificultad">${DIFICULTAD.map((t, k) => `<option value="${k}"${k === c.dificultad ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -187,17 +229,19 @@ async function bienvenidaMicro() {
   ventana('<h2>¿Quieres dictar las notas?</h2><p>Para eso hace falta el micrófono. Ahora el navegador te pedirá permiso: elige «Permitir». Solo escucha cuando tú tocas el botón de dictar.</p><div class="fila"><button data-a="cierra">Ahora no</button><button class="prim" data-a="compruebaMicro">Permitir el micrófono</button></div>');
 }
 let pidiendo = false;
-async function dicta() {
+async function dicta({ k = 'nota' } = {}) { // k: dónde va lo dictado
+  const suelta = k !== 'nota';
   if (oye) { oye.stop(); return; } if (pidiendo) return;
-  const teclado = m => { aviso(m); $('#nota')?.focus(); }, conTeclado = `${TECLADO}.`;
+  const teclado = m => { aviso(m); $('#' + k)?.focus(); }, conTeclado = `${TECLADO}.`;
+  const falla = q => suelta ? teclado(`No puedo usar el micrófono: ${conTeclado}`) : ayudaMicro(q); // sin cerrar la ventana a medio rellenar
   if (!Voz) { teclado(`Este navegador no sabe dictar: ${conTeclado}`); return; }
   if (!navigator.onLine) { teclado(`Sin conexión: ${conTeclado}`); return; }
-  if (permiso !== 'granted') { pidiendo = true; const q = await pideMicro(); pidiendo = false; if (q) { ayudaMicro(q); return; } }
-  const t = $('#nota'); if (!t) return;
+  if (permiso !== 'granted') { pidiendo = true; const q = await pideMicro(); pidiendo = false; if (q) { falla(q); return; } }
+  const t = $('#' + k); if (!t) return;
   const base = t.value.trim(), r = oye = new Voz(); r.lang = 'es-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; s = s.trim(); if (!base) s = s.charAt(0).toUpperCase() + s.slice(1); V.borrador = (base ? base + ' ' : '') + s; const q = $('#nota'); if (q) q.value = V.borrador; };
+  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; s = s.trim(); if (!base) s = s.charAt(0).toUpperCase() + s.slice(1); s = (base ? base + ' ' : '') + s; if (suelta) { ponDictado(k, s); return; } V.borrador = s; const q = $('#nota'); if (q) q.value = s; };
   r.onerror = async e => {
-    if (e.error === 'not-allowed' || e.error === 'audio-capture') { const q = await pideMicro(); if (q) ayudaMicro(q); else teclado(`El micrófono funciona, pero el navegador no deja dictar aquí: ${conTeclado}`); }
+    if (e.error === 'not-allowed' || e.error === 'audio-capture') { const q = await pideMicro(); if (q) falla(q); else teclado(`El micrófono funciona, pero el navegador no deja dictar aquí: ${conTeclado}`); }
     else if (e.error === 'service-not-allowed') teclado(`El navegador no deja dictar aquí: ${conTeclado}`);
     else if (e.error === 'network' || e.error === 'language-not-supported') teclado(`El dictado no responde: ${conTeclado}`);
     else if (e.error === 'no-speech') aviso('No he oído nada. Prueba otra vez.');
@@ -229,10 +273,10 @@ async function elige() { // un campo de archivo sin tipo pide cámara y micrófo
   if (window.showOpenFilePicker) { try { return await (await showOpenFilePicker())[0].getFile(); } catch (e) { if (e.name === 'AbortError') return null; } }
   return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => ok(i.files[0]); i.click(); });
 }
-const txt = v => typeof v === 'string' ? v : '', num = v => Math.max(0, Math.min(999, Math.round(+v) || 0)), lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+const txt = v => typeof v === 'string' ? v : '', num = v => Math.max(0, Math.min(999, Math.round(+v) || 0)), ent = v => Math.max(-999, Math.min(999, Math.round(+v) || 0)), lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
 function sana(c) { // lo que viene de un archivo se copia campo a campo, con identificadores nuevos
   const m = new Map(), escenarios = lista(c.escenarios).map(e => { const id = nuevoId(); m.set(e.id, id); return { id, nombre: txt(e.nombre) || 'Escenario', int: !!e.int, hecho: !!e.hecho, resultado: txt(e.resultado), xp: num(e.xp), sumada: num(e.sumada) }; });
-  const investigadores = lista(c.investigadores).map(i => { const id = nuevoId(); m.set(i.id, id); return { id, nombre: txt(i.nombre), clase: Object.hasOwn(CLASES, i.clase) ? i.clase : '', jugador: txt(i.jugador), xp: num(i.xp), fisico: num(i.fisico), mental: num(i.mental), estado: Math.min(3, num(i.estado)), mazo: txt(i.mazo), historia: txt(i.historia) }; });
+  const investigadores = lista(c.investigadores).map(i => { const id = nuevoId(); m.set(i.id, id); return conMov({ id, nombre: txt(i.nombre), clase: Object.hasOwn(CLASES, i.clase) ? i.clase : '', jugador: txt(i.jugador), xp: ent(i.xp), mov: lista(i.mov).map(x => ({ id: nuevoId(), tipo: ['esc', 'gasto', 'extra'].includes(x.tipo) ? x.tipo : 'previa', esc: m.get(x.esc) || '', n: ent(x.n), txt: txt(x.txt) })).filter(x => x.n), fisico: num(i.fisico), mental: num(i.mental), estado: Math.min(3, num(i.estado)), mazo: txt(i.mazo), historia: txt(i.historia) }); });
   return { id: nuevoId(), nombre: txt(c.nombre) || 'Campaña', oficial: txt(c.oficial), dificultad: Math.min(3, num(c.dificultad)), tocada: Date.now(), ahora: m.get(c.ahora) || '', escenarios,
     investigadores, jefe: m.get(c.jefe) || '',
     notas: lista(c.notas).map(n => ({ id: nuevoId(), texto: txt(n.texto), esc: m.get(n.esc) || '', tachada: !!n.tachada, t: +n.t || Date.now() })), bolsa: Object.fromEntries(FICHAS.map(([k]) => [k, num(c.bolsa?.[k])]).filter(x => x[1])), nombres: (Array.isArray(c.nombres) ? c.nombres : NOMBRES).filter(x => typeof x === 'string') };
@@ -254,14 +298,19 @@ function hoja(c, blanco) {
   const vacias = n => '<div class="l"></div>'.repeat(n), linea = n => `<div class="l${n.tachada ? ' t' : ''}">${esc(n.texto)}</div>`, grupos = [];
   for (let i = 0; i < inv.length; i += 4) grupos.push(inv.slice(i, i + 4)); if (grupos.at(-1)) while (grupos.at(-1).length < 4) grupos.at(-1).push(null);
   const fila = (g, t, f, alto) => `<tr class="${alto ? 'alto' : ''}">${g.map(i => `<td><small>${t}</small>${i ? esc(f(i)) : ''}</td>`).join('')}</tr>`;
-  const tabla = g => `<table class="invs">${fila(g, 'Jugador', i => i.jugador)}${fila(g, 'Investigador', i => i.nombre + (i.estado ? ` (${ESTADOS[i.estado].toLowerCase()})` : '') + (c.jefe === i.id ? '\n★ Investigador jefe' : ''))}<tr>${g.map(i => `<td><small>Clase</small>${i && CLASES[i.clase] ? `<span class="cl" style="background:${CLASES[i.clase][2]}">${CLASES[i.clase][1]}</span> ${CLASES[i.clase][0]}` : ''}</td>`).join('')}</tr>${fila(g, 'Experiencia sin gastar', i => i.xp)}${fila(g, 'Traumas', i => `Físicos: ${i.fisico}   Mentales: ${i.mental}`)}${fila(g, 'Apoyos y debilidades de historia', i => i.historia, 1)}${fila(g, 'Mazo', i => i.mazo, 1)}</table>`;
+  const tabla = g => `<table class="invs">${fila(g, 'Jugador', i => i.jugador)}${fila(g, 'Investigador', i => i.nombre + (i.estado ? ` (${ESTADOS[i.estado].toLowerCase()})` : '') + (c.jefe === i.id ? '\n★ Investigador jefe' : ''))}<tr>${g.map(i => `<td><small>Clase</small>${i && CLASES[i.clase] ? `<span class="cl" style="background:${CLASES[i.clase][2]}">${CLASES[i.clase][1]}</span> ${CLASES[i.clase][0]}` : ''}</td>`).join('')}</tr>${fila(g, 'Experiencia', i => { const t = cuentas(i.mov); return `Ganada: ${saldo(t.ganada)}   Gastada: ${saldo(t.gastada)}\nSin gastar: ${saldo(i.xp)}`; })}${fila(g, 'Traumas', i => `Físicos: ${i.fisico}   Mentales: ${i.mental}`)}${fila(g, 'Apoyos y debilidades de historia', i => i.historia, 1)}${fila(g, 'Mazo', i => i.mazo, 1)}</table>`;
+  const px = g => { // experiencia por escenarios, una columna por investigador
+    const hs = g.map(i => i ? historial(c, i) : []), es = [{ id: '', nombre: 'Sin escenario' }, ...c.escenarios].filter(e => hs.some(h => h.some(x => x.e.id === e.id))); if (!es.length) return '';
+    return `<table class="invs px"><tr><td></td>${g.map(i => `<td><b>${i ? esc(i.nombre) : ''}</b></td>`).join('')}</tr>${es.map(e => `<tr><td>${esc(nombreCorto(e))}</td>${hs.map(h => { const x = h.find(y => y.e.id === e.id); return `<td>${x ? `${x.l.map(m => `${signo(m.n)}${m.txt ? ` ${esc(m.txt)}` : ''}`).join('<br>')}<small>Quedan ${saldo(x.queda)}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</table>`;
+  };
+  const xps = grupos.map(px).join('');
   const camp = notasDe(c, ''), con = c.escenarios.filter(e => notasDe(c, e.id).length), fichas = FICHAS.filter(f => blanco || c.bolsa[f[0]]);
   const h = $('#hoja'); h.className = blanco ? 'blanco' : '';
   h.innerHTML = `<div class="marco"></div><table><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><h1>Registro de campaña</h1><p class="sub">${esc(c.nombre)}${blanco ? '' : ` · ${DIFICULTAD[c.dificultad]}`}</p>
     <h2>Investigadores</h2>${grupos.map(tabla).join('')}
     <div class="dos"><h2 style="margin-top:0">Escenarios</h2>${c.escenarios.map(e => `<div class="l"><span class="c">${e.hecho ? '×' : ''}</span>${e.int ? `<i>${esc(e.nombre)}</i>` : esc(e.nombre)}${e.resultado || e.xp ? `<small>${esc([e.resultado, e.xp ? `${e.xp} de experiencia` : ''].filter(Boolean).join(' · '))}</small>` : ''}</div>`).join('')}
     <h2 class="nc">Notas de campaña</h2>${camp.map(linea).join('')}${vacias(blanco ? Math.max(13, c.escenarios.length) : 3)}${con.length ? `<h2>Notas de cada escenario</h2>${con.map(e => `<h3>${esc(nombreCorto(e))}</h3>${notasDe(c, e.id).map(linea).join('')}`).join('')}` : ''}</div>
-    ${fichas.length ? `<h2>Bolsa del caos</h2><div class="fichas">${fichas.map(([t, g]) => `<span>${g ? `<i>${g}</i>` : t} ${blanco ? '____' : `× ${c.bolsa[t]}`}</span>`).join('')}</div>` : ''}</td></tr></tbody></table>`;
+    ${fichas.length ? `<h2>Bolsa del caos</h2><div class="fichas">${fichas.map(([t, g]) => `<span>${g ? `<i>${g}</i>` : t} ${blanco ? '____' : `× ${c.bolsa[t]}`}</span>`).join('')}</div>` : ''}${xps ? `<h2>Experiencia por escenarios</h2>${xps}` : ''}</td></tr></tbody></table>`;
   dlg.onclose = null; dlg.close(); const tit = document.title; document.title = `Registro - ${c.nombre}`;
   document.fonts.ready.then(() => Promise.all(['16px Teutonic', '16px Crimson', 'bold 16px Crimson', 'italic 16px Crimson', '16px Simbolos'].map(f => document.fonts.load(f)))).catch(() => {}).then(() => { window.print(); pinta(); document.title = tit; });
 }
@@ -289,10 +338,14 @@ const HAZ = {
   ahora: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); c.ahora = e.id; e.hecho = false; guarda(); pinta(); },
   sube: (d, c) => { const l = c.escenarios, i = l.findIndex(x => x.id === d.e); l.splice(i + +d.d, 0, ...l.splice(i, 1)); guarda(); pinta(); },
   masEsc: (d, c) => pide('Añadir un escenario', 'Nombre', v => { c.escenarios.push(deLinea(v)); guarda(); pinta(); }),
-  borraEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); quita(`«${nombreCorto(e)}» borrado con sus notas.`, () => { c.escenarios = c.escenarios.filter(x => x !== e); c.notas = c.notas.filter(n => n.esc !== e.id); history.replaceState(null, '', `#/${c.id}/esc`); }); },
+  borraEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); quita(`«${nombreCorto(e)}» borrado con sus notas.`, () => { c.escenarios = c.escenarios.filter(x => x !== e); c.notas = c.notas.filter(n => n.esc !== e.id); c.investigadores.forEach(i => i.mov.forEach(m => { if (m.esc === e.id) { m.esc = ''; if (m.tipo === 'esc') { m.tipo = 'extra'; m.txt = nombreCorto(e); } } })); /* la experiencia se queda */ history.replaceState(null, '', `#/${c.id}/esc`); }); },
   xpEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.i); e.xp = num((e.xp || 0) + +d.d); guarda(); pinta(); },
-  reparte: (d, c) => { const e = c.escenarios.find(x => x.id === d.e), k = (e.xp || 0) - (e.sumada || 0); c.investigadores.filter(i => !i.estado).forEach(i => i.xp = num(i.xp + k)); e.sumada = e.xp; guarda(); pinta(); aviso('Experiencia repartida.'); },
+  reparte: (d, c) => { const e = c.escenarios.find(x => x.id === d.e), k = (e.xp || 0) - (e.sumada || 0); c.investigadores.filter(i => !i.estado).forEach(i => { const m = i.mov.find(x => x.tipo === 'esc' && x.esc === e.id); if (m) m.n += k; else i.mov.push({ id: nuevoId(), tipo: 'esc', esc: e.id, n: k, txt: '' }); i.mov = i.mov.filter(x => x.n); cuadra(i); }); e.sumada = e.xp; guarda(); pinta(); aviso('Experiencia repartida.'); },
   inv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); i[d.k] = num(i[d.k] + +d.d); guarda(); pinta(); },
+  gasto: (d, c) => movimiento(c, c.investigadores.find(x => x.id === d.i), 'gasto'), extra: (d, c) => movimiento(c, c.investigadores.find(x => x.id === d.i), 'extra'),
+  movim: (d, c) => { const i = c.investigadores.find(x => x.id === d.i), m = i.mov.find(x => x.id === d.m); movimiento(c, i, m.tipo, m); },
+  punto: d => { const t = $('#mpto'); t.value = Math.max(1, num(+t.value + +d.d)); },
+  borraMov: (d, c) => { dlg.close(); const i = c.investigadores.find(x => x.id === d.i); quita('Movimiento borrado.', () => { i.mov = i.mov.filter(x => x.id !== d.m); cuadra(i); }); },
   clase: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); i.clase = i.clase === d.k ? '' : d.k; guarda(); pinta(); },
   jefe: (d, c) => { c.jefe = c.jefe === d.i ? '' : d.i; guarda(); pinta(); },
   masInv: (d, c) => pide('Añadir un investigador', 'Nombre', v => { c.investigadores.push(investigador(v)); guarda(); pinta(); }),
