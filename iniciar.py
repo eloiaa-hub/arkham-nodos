@@ -15,7 +15,7 @@ Tres programas con el mismo servidor:
   python iniciar.py --investigadores  Creador de investigadores («Iniciar Investigadores.bat» / «Iniciar Investigadores.command»)
 Solo escucha en tu ordenador (127.0.0.1); nadie más puede conectarse.
 """
-import io, json, os, re, secrets, shutil, sys, threading, time, traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
+import io, json, os, re, secrets, shutil, subprocess, sys, threading, time, traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 from contextlib import redirect_stdout
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -33,6 +33,7 @@ if sys.stdout is None or sys.stderr is None:
     sys.stdout = sys.stdout or _log
     sys.stderr = sys.stderr or _log
 VIVO = {'t': 0.0}  # último aviso de la ventana del programa (modo aplicación)
+MONTADOR = (ROOT / 'abrir.pyw', ROOT / 'Montador A4' / 'montador.py')  # programa aparte, que no viene en la descarga: si está en la carpeta, sale su botón
 PAGINAS_WEB = {'/index.html', '/index-en.html', '/que-es.html', '/que-es-en.html', '/primera-carta.html', '/primera-carta-en.html'}
 IMG_EXT = {'.tif', '.tiff', '.png', '.jpg', '.jpeg', '.svg', '.webp'}
 FONT_EXT = {'.ttf', '.otf', '.woff', '.woff2'}
@@ -49,6 +50,10 @@ except Exception as e:  # pragma: no cover
 
 def rel(p):
     return p.relative_to(ROOT).as_posix()
+
+
+def hay_montador():
+    return not getattr(sys, 'frozen', False) and all(p.is_file() for p in MONTADOR)
 
 
 def safe(path_str):
@@ -670,7 +675,7 @@ class H(SimpleHTTPRequestHandler):
                 return self.send_json({'ok': True, 'librerias': HAVE_LIBS, 'error_librerias': LIB_ERROR, 'fuentes': fonts, 'archivos_fuentes': files,
                                        'fuentes_en_uso': en_uso, 'oficiales': oficiales,
                                        'piezas': pieces(), 'perfiles': {'cmyk': rel(cmyk) if cmyk else None, 'rgb': rel(rgb) if rgb else None},
-                                       'carpeta': str(ROOT)})
+                                       'carpeta': str(ROOT), 'montador': hay_montador()})
             if u.path == '/api/fuentes':
                 ver = q.get('ver', [''])[0]
                 en_uso, oficiales = fuentes_en_uso(ver if ver in ('oficiales', 'gratuitas') else '')
@@ -773,8 +778,13 @@ class H(SimpleHTTPRequestHandler):
                 if sys.platform == 'win32':
                     os.startfile(DIRS['salida'])
                 else:
-                    import subprocess
                     subprocess.Popen(['open' if sys.platform == 'darwin' else 'xdg-open', str(DIRS['salida'])])
+                return self.send_json({'ok': True})
+            if u.path == '/api/montador':  # v0.94 abre el Montador A4 en su ventana; si ya está abierto, la trae delante
+                if not hay_montador():
+                    return self.send_json({'ok': False, 'error': 'No encuentro el Montador A4 en la carpeta del programa.'})
+                py = Path(sys.executable).with_name('pythonw.exe')  # sin pantalla negra
+                subprocess.Popen([str(py) if py.is_file() else sys.executable, str(MONTADOR[0]), '--montador'], cwd=ROOT)
                 return self.send_json({'ok': True})
             if u.path == '/api/fuente-modo':
                 datos = json.loads(self.body().decode('utf-8'))
@@ -887,7 +897,6 @@ def buscar_navegador():
 
 def abrir_ventana(url, nombre='ventana'):
     """Abre el maquetador en una ventana de aplicación con su propio perfil. Devuelve el proceso (o None)."""
-    import subprocess
     nav = buscar_navegador()
     if not nav:
         webbrowser.open(url); return None
