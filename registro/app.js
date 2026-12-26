@@ -63,17 +63,17 @@ function quita(t, f) { const antes = JSON.stringify(D); f(); guarda(); pinta(); 
 
 // ---------- pantallas ----------
 function pinta() {
-  const [id, tab = 'notas', sub] = ruta(), c = actual(); if (id && !c) { location.replace('#/'); return; }
+  const [id, tab = 'notas', sub, mas] = ruta(), c = actual(); if (id && !c) { location.replace('#/'); return; }
   const m = $('main'), y = m?.dataset.r === location.hash ? m.scrollTop : 0;
-  const p = !c ? inicio() : sub && tab === 'esc' ? escenario(c, sub) : { notas, esc: escenarios, inv: investigadores, bolsa }[tab]?.(c) || notas(c);
+  const p = !c ? inicio() : sub && tab === 'esc' ? (mas === 'antes' ? antes : escenario)(c, sub) : { notas, esc: escenarios, inv: investigadores, bolsa }[tab]?.(c) || notas(c);
   const nav = c ? `<nav>${[['notas', 'Notas'], ['esc', 'Escenarios'], ['inv', 'Investigadores'], ['bolsa', 'Bolsa']].map(([k, t]) => `<a href="#/${c.id}/${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${ico(k)}${t}</a>`).join('')}</nav>` : '';
-  app.innerHTML = `<header>${c ? `<a class="ico" href="${sub ? `#/${c.id}/esc` : '#/'}" aria-label="Volver" style="color:inherit">${ico('atras')}</a>` : ''}<h1>${esc(c ? c.nombre : 'Registro de campaña')}</h1>${c && tab === 'notas' ? boton('busca', 'lupa', 'Buscar en las notas') : ''}${boton(c ? 'menu' : 'menuInicio', 'mas', 'Más opciones')}</header>
+  app.innerHTML = `<header>${c ? `<a class="ico" href="${mas ? `#/${c.id}/esc/${sub}` : sub ? `#/${c.id}/esc` : '#/'}" aria-label="Volver" style="color:inherit">${ico('atras')}</a>` : ''}<h1>${esc(c ? c.nombre : 'Registro de campaña')}</h1>${c && tab === 'notas' ? boton('busca', 'lupa', 'Buscar en las notas') : ''}${boton(c ? 'menu' : 'menuInicio', 'mas', 'Más opciones')}</header>
     <main class="${c ? 'papel' : ''}" data-r="${esc(location.hash)}">${p}</main>${c && tab === 'notas' && V.busca == null ? redactor(c) : ''}${nav}`;
   $('main').scrollTop = y; document.title = c ? c.nombre : 'Registro de campaña';
 }
 function inicio() {
   const l = [...D.campanas].sort((a, b) => b.tocada - a.tocada);
-  return `<img class="sello" src="icono-192.png" alt="">${l.map(c => { const e = escActual(c), n = c.escenarios.filter(x => !x.int); return `<a class="camp" href="#/${c.id}"><h2>${esc(c.nombre)}</h2><span>${n.filter(x => x.hecho).length} de ${n.length} escenarios${e ? ` · ahora: ${esc(nombreCorto(e))}` : ''}</span></a>`; }).join('') || '<h2 style="font-size:2.2rem;margin:12px 0 10px;color:#f3e8cb">Lo que pasó, dicho en voz alta</h2><p>Elige tu campaña y dicta las notas durante la partida. Se guardan en este móvil y también funciona sin internet.</p>'}
+  return `<img class="sello" src="icono-192.png" alt="">${l.map(c => { const e = escActual(c), n = c.escenarios.filter(x => !x.int); return `<a class="camp" href="#/${c.id}"><h2>${esc(c.nombre)}</h2><span>${n.filter(x => x.hecho).length} de ${n.length} escenarios${e ? ` · ahora: ${esc(nombreCorto(e))}` : ''}${c.sinCopia ? '<br>Falta guardar una copia' : ''}</span></a>`; }).join('') || '<h2 style="font-size:2.2rem;margin:12px 0 10px;color:#f3e8cb">Lo que pasó, dicho en voz alta</h2><p>Elige tu campaña y dicta las notas durante la partida. Se guardan en este móvil y también funciona sin internet.</p>'}
     <button class="prim" data-a="nueva" style="width:100%;min-height:56px;margin-top:6px">Nueva campaña</button>
     <div class="fila pie">${instalar ? '<button data-a="instala">Instalar en el móvil</button>' : ''}<button data-a="abre">Abrir una copia</button></div>
     <p class="suave" style="margin-top:18px">Proyecto de aficionados, gratuito, sin relación con Fantasy Flight Games ni Asmodee.</p>`;
@@ -108,13 +108,26 @@ const paso = (o, k, id, v, t) => `<div class="pasos"><span>${t}</span><span clas
 function escenario(c, id) {
   const e = c.escenarios.find(x => x.id === id), i = c.escenarios.indexOf(e); if (!e) return '<p>Este escenario ya no está.</p>';
   const vivos = c.investigadores.filter(x => !x.estado), falta = (e.xp || 0) - (e.sumada || 0), act = escActual(c) === e, l = notasDe(c, e.id);
-  return `<label>Nombre<input data-c="esc.nombre" data-i="${e.id}" value="${esc(e.nombre)}"></label>
-    <div class="fila" style="margin-bottom:14px"><button data-a="ahora" data-e="${e.id}" class="${act ? '' : 'prim'}"${act ? ' disabled' : ''}>${act ? 'Jugando ahora' : 'Jugar ahora'}</button><button data-a="hecho" data-e="${e.id}">${e.hecho ? 'Marcar como pendiente' : 'Marcar como terminado'}</button></div>
+  return `${act ? '<p class="suave">Jugando ahora</p>' : ''}<label>Nombre<input data-c="esc.nombre" data-i="${e.id}" value="${esc(e.nombre)}"></label>
+    <div class="fila" style="margin-bottom:14px"><button data-a="ahora" data-e="${e.id}" class="prim">${act ? 'Antes de empezar' : 'Jugar ahora'}</button><button data-a="hecho" data-e="${e.id}">${e.hecho ? 'Marcar como pendiente' : 'Marcar como terminado'}</button></div>
     <label>Resultado<textarea data-c="esc.resultado" data-i="${e.id}" rows="1" placeholder="Resolución 1">${esc(e.resultado)}</textarea></label>
     ${paso('xpEsc', 'xp', e.id, e.xp || 0, 'Experiencia ganada')}
     <p style="margin-top:10px">${!vivos.length ? '<span class="suave">Añade a los investigadores para repartirla.</span>' : falta ? `<button class="prim" data-a="reparte" data-e="${e.id}">${falta > 0 ? 'Sumar' : 'Restar'} ${Math.abs(falta)} a cada investigador</button>` : e.xp ? '<span class="suave">Ya está sumada a cada investigador.</span>' : ''}</p>
     <h3 style="margin-top:22px">Notas de este escenario</h3>${l.length ? listaNotas(l) : '<p class="suave">Todavía no hay. Se dictan en «Notas».</p>'}
     <div class="fila"><button data-a="sube" data-e="${e.id}" data-d="-1"${i ? '' : ' disabled'}>Subir</button><button data-a="sube" data-e="${e.id}" data-d="1"${i < c.escenarios.length - 1 ? '' : ' disabled'}>Bajar</button><button data-a="borraEsc" data-e="${e.id}">Borrar</button></div>`;
+}
+function antes(c, id) { // lo que hay que repasar antes de jugar, en una pantalla
+  const e = c.escenarios.find(x => x.id === id); if (!e) return '<p>Este escenario ya no está.</p>';
+  const vivos = c.investigadores.filter(i => !i.estado), viva = n => !n.tachada, l = l => `<ul class="repaso">${l.map(n => `<li>${esc(n.texto)}</li>`).join('')}</ul>`;
+  const camp = notasDe(c, '').filter(viva), suyas = notasDe(c, e.id).filter(viva), fichas = FICHAS.filter(f => c.bolsa[f[0]]), ult = c.escenarios.slice(0, c.escenarios.indexOf(e)).findLast(x => x.hecho && x.resultado);
+  const faltan = c.escenarios.filter(x => x.hecho && (x.xp || 0) !== (x.sumada || 0)), trauma = i => [i.fisico ? `${i.fisico} físico${i.fisico > 1 ? 's' : ''}` : '', i.mental ? `${i.mental} mental${i.mental > 1 ? 'es' : ''}` : ''].filter(Boolean).join(' y ');
+  return `<p class="suave" style="margin:0">Antes de empezar</p><h2 class="tit">${icono(e)}${esc(nombreCorto(e))}</h2>
+    ${ult ? `<p><b>${esc(nombreCorto(ult))}:</b> ${esc(ult.resultado)}</p>` : ''}
+    <h3>Para recordar</h3>${camp.length ? l(camp) : '<p class="suave">No hay notas de campaña sin tachar.</p>'}${suyas.length ? `<h3>Notas de este escenario</h3>${l(suyas)}` : ''}
+    <h3>Investigadores</h3>${vivos.length ? `<ul class="repaso inv2">${vivos.map(i => `<li${CLASES[i.clase] ? ` style="--clase:${CLASES[i.clase][2]}"` : ''}><b>${CLASES[i.clase] ? `<i>${CLASES[i.clase][1]}</i> ` : ''}${esc(i.nombre)}${c.jefe === i.id ? ' ★' : ''}</b><span>${trauma(i) ? `Trauma: ${trauma(i)}` : 'Sin traumas'} · ${saldo(i.xp)} de experiencia sin gastar</span>${i.historia ? `<span>${esc(i.historia)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="suave">Todavía no hay investigadores.</p>'}
+    ${vivos.length ? faltan.map(x => `<p class="falta">Falta sumar la experiencia de <a href="#/${c.id}/esc/${x.id}">${esc(nombreCorto(x))}</a>.</p>`).join('') : ''}
+    <h3>Bolsa del caos</h3>${fichas.length ? `<div class="mini">${fichas.map(f => `<span title="${f[0]}">${disco(f)}× ${c.bolsa[f[0]]}</span>`).join('')}</div>` : '<p class="suave">Está vacía.</p>'}
+    <button class="prim" data-a="empieza" data-e="${e.id}" style="width:100%;min-height:56px;margin-top:18px">Empezar</button>`;
 }
 function experiencia(c, i) {
   const t = cuentas(i.mov), h = historial(c, i);
@@ -182,7 +195,7 @@ function ponDictado(id, t) { // «Tres puntos en Machete» rellena los puntos y 
 }
 function menu(c) {
   ventana(`<h2>${esc(c.nombre)}</h2><label>Nombre<input data-c="camp.nombre" value="${esc(c.nombre)}"></label><label>Dificultad<select data-c="camp.dificultad">${DIFICULTAD.map((t, k) => `<option value="${k}"${k === c.dificultad ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-    <div class="lista"><button class="prim" data-a="pdf">PDF o imprimir en A4</button><button data-a="pdfBlanco">Hoja en blanco para escribir a mano</button><button data-a="copia">Guardar una copia de esta campaña</button><button data-a="borraCamp">Borrar la campaña</button></div><div class="fila"><button data-a="cierra">Cerrar</button></div>`, pinta);
+    <div class="lista"><button class="prim" data-a="pdf">PDF o imprimir en A4</button><button data-a="pdfBlanco">Hoja en blanco para escribir a mano</button>${botonesCopia(c)}<button data-a="borraCamp">Borrar la campaña</button></div><div class="fila"><button data-a="cierra">Cerrar</button></div>`, pinta);
 }
 function nombres(c) {
   ventana(`<h2>Nombres con un toque</h2><p class="suave">Uno en cada línea. Los investigadores salen solos.</p><textarea id="lnom" rows="8" style="min-height:10em" aria-label="Nombres" autocapitalize="words">${esc(c.nombres.join('\n'))}</textarea><div class="fila"><button class="prim" data-a="cierra">Listo</button></div>`, () => { c.nombres = [...new Set($('#lnom').value.split('\n').map(x => x.trim()).filter(Boolean))]; guarda(); pinta(); });
@@ -268,11 +281,25 @@ app.addEventListener('mousedown', e => { if (e.target.closest('[data-nombre], [d
 // ---------- copias ----------
 async function baja(o, nombre) {
   const f = new File([JSON.stringify(o)], nombre, { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); aviso(`Copia guardada en las descargas: ${nombre}`);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); if (dlg.open) dlg.close(); aviso(`Copia guardada en las descargas: ${nombre}`);
+}
+// Copia de una campaña: se manda con el menú de compartir del móvil (Drive, WhatsApp…) o se baja.
+// Va en un .txt porque los navegadores no dejan compartir archivos .json; «Abrir una copia» lee los dos.
+const nombreCopia = c => `registro-${clave(c.nombre).replace(/ /g, '-') || 'campana'}-${hoy()}`;
+const archivoCopia = c => new File([JSON.stringify({ registro: 1, campanas: [c] })], `${nombreCopia(c)}.txt`, { type: 'text/plain' });
+const puedeEnviar = c => { try { return !!navigator.canShare?.({ files: [archivoCopia(c)] }); } catch { return false; } };
+const botonesCopia = c => { const p = puedeEnviar(c); return `${p ? '<button data-a="envia">Enviar una copia a Drive, WhatsApp…</button>' : ''}<button data-a="copia">Guardar una copia en este ${esAndroid || esIOS ? 'móvil' : 'equipo'}</button>`; };
+function copiada(c) { delete c.sinCopia; guarda(); if (dlg.open) dlg.close(); pinta(); }
+async function envia(c) {
+  try { await navigator.share({ files: [archivoCopia(c)], title: `Registro: ${c.nombre}` }); copiada(c); aviso('Copia enviada.'); }
+  catch (e) { if (e.name !== 'AbortError') aviso('No se ha podido enviar. Guárdala en el móvil.'); } // si se cierra el menú de compartir, la ventana sigue abierta
+}
+function pideCopia(c, e) {
+  ventana(`<h2>${esc(nombreCorto(e))}, terminado</h2><p>Guarda una copia de la campaña. Si cambias de móvil o borras los datos del navegador, es la única forma de recuperarla.</p><div class="lista">${botonesCopia(c).replace('<button', '<button class="prim"')}</div><div class="fila"><button data-a="cierra">Ahora no</button></div>`);
 }
 async function elige() { // un campo de archivo sin tipo pide cámara y micrófono en Android
   if (window.showOpenFilePicker) { try { return await (await showOpenFilePicker())[0].getFile(); } catch (e) { if (e.name === 'AbortError') return null; } }
-  return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => ok(i.files[0]); i.click(); });
+  return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.txt,application/json,text/plain'; i.onchange = () => ok(i.files[0]); i.click(); });
 }
 const txt = v => typeof v === 'string' ? v : '', num = v => Math.max(0, Math.min(999, Math.round(+v) || 0)), ent = v => Math.max(-999, Math.min(999, Math.round(+v) || 0)), lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
 function sana(c) { // lo que viene de un archivo se copia campo a campo, con identificadores nuevos
@@ -323,8 +350,8 @@ const HAZ = {
   suelto: d => crea(d.k, [d.k], d.k),
   menuInicio: () => ventana(`<h2>Registro de campaña</h2><div class="lista"><button data-a="copiaTodo"${D.campanas.length ? '' : ' disabled'}>Guardar una copia de todo</button><button data-a="abre">Abrir una copia o los iconos</button><button data-a="compruebaMicro">Comprobar el micrófono</button></div><p class="suave">Todo está solo en este móvil. Si borras los datos del navegador, se pierde: guarda una copia de vez en cuando.</p><div class="fila"><button data-a="cierra">Cerrar</button></div>`),
   menu: (d, c) => menu(c), nombres: (d, c) => nombres(c),
-  copiaTodo: () => { dlg.close(); baja({ registro: 1, campanas: D.campanas }, `registro-campanas-${hoy()}.json`); },
-  copia: (d, c) => { dlg.close(); baja({ registro: 1, campanas: [c] }, `registro-${clave(c.nombre).replace(/ /g, '-') || 'campana'}-${hoy()}.json`); },
+  copiaTodo: () => { dlg.close(); baja({ registro: 1, campanas: D.campanas }, `registro-campanas-${hoy()}.json`); D.campanas.forEach(c => delete c.sinCopia); guarda(); pinta(); },
+  copia: (d, c) => { baja({ registro: 1, campanas: [c] }, `${nombreCopia(c)}.json`); copiada(c); }, envia: (d, c) => envia(c),
   pdf: (d, c) => hoja(c), pdfBlanco: (d, c) => hoja({ ...c, investigadores: [], notas: [], bolsa: {}, escenarios: c.escenarios.map(e => ({ ...e, hecho: false, resultado: '', xp: 0 })) }, true),
   borraCamp: (d, c) => { dlg.onclose = null; dlg.close(); quita(`«${c.nombre}» borrada.`, () => { D.campanas = D.campanas.filter(x => x !== c); history.replaceState(null, '', '#/'); }); },
   instala: async () => { const i = instalar; instalar = null; await i.prompt(); pinta(); },
@@ -335,8 +362,9 @@ const HAZ = {
   tacha: (d, c) => { const n = c.notas.find(x => x.id === d.n); n.tachada = !n.tachada; guarda(); pinta(); },
   borraNota: (d, c) => { V.edita = ''; quita('Nota borrada.', () => c.notas = c.notas.filter(n => n.id !== d.n)); },
   mueveNota: (d, c) => { const n = c.notas.find(x => x.id === d.n), a = escActual(c); if (!n.esc && !a) { aviso('No hay ningún escenario en juego.'); return; } n.esc = n.esc ? '' : a.id; V.edita = ''; guarda(); pinta(); aviso(n.esc ? `Pasada a ${nombreCorto(a)}.` : 'Pasada a toda la campaña.'); },
-  hecho: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); e.hecho = !e.hecho; if (e.hecho && c.ahora === e.id) c.ahora = ''; guarda(); pinta(); },
-  ahora: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); c.ahora = e.id; e.hecho = false; guarda(); pinta(); },
+  hecho: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); e.hecho = !e.hecho; if (e.hecho && c.ahora === e.id) c.ahora = ''; if (e.hecho && !e.int) c.sinCopia = true; guarda(); pinta(); if (e.hecho && !e.int) pideCopia(c, e); },
+  ahora: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); c.ahora = e.id; e.hecho = false; guarda(); location.hash = `#/${c.id}/esc/${e.id}/antes`; },
+  empieza: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); c.ahora = e.id; e.hecho = false; V.para = 'esc'; guarda(); location.hash = `#/${c.id}/notas`; },
   sube: (d, c) => { const l = c.escenarios, i = l.findIndex(x => x.id === d.e); l.splice(i + +d.d, 0, ...l.splice(i, 1)); guarda(); pinta(); },
   masEsc: (d, c) => pide('Añadir un escenario', 'Nombre', v => { c.escenarios.push(deLinea(v)); guarda(); pinta(); }),
   borraEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.e); quita(`«${nombreCorto(e)}» borrado con sus notas.`, () => { c.escenarios = c.escenarios.filter(x => x !== e); c.notas = c.notas.filter(n => n.esc !== e.id); c.investigadores.forEach(i => i.mov.forEach(m => { if (m.esc === e.id) { m.esc = ''; if (m.tipo === 'esc') { m.tipo = 'extra'; m.txt = nombreCorto(e); } } })); /* la experiencia se queda */ history.replaceState(null, '', `#/${c.id}/esc`); }); },
