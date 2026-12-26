@@ -57,7 +57,7 @@ function pinta() {
 }
 function inicio() {
   const l = [...D.campanas].sort((a, b) => b.tocada - a.tocada);
-  return `${l.map(c => { const e = escActual(c), n = c.escenarios.filter(x => !x.int); return `<a class="camp" href="#/${c.id}"><h2>${esc(c.nombre)}</h2><span>${n.filter(x => x.hecho).length} de ${n.length} escenarios${e ? ` · ahora: ${esc(nombreCorto(e))}` : ''}</span></a>`; }).join('') || '<h2 style="font-size:2.2rem;margin:20px 0 10px;color:#f3e8cb">Lo que pasó, dicho en voz alta</h2><p>Elige tu campaña y dicta las notas durante la partida. Se guardan en este móvil y también funciona sin internet.</p>'}
+  return `<img class="sello" src="icono-192.png" alt="">${l.map(c => { const e = escActual(c), n = c.escenarios.filter(x => !x.int); return `<a class="camp" href="#/${c.id}"><h2>${esc(c.nombre)}</h2><span>${n.filter(x => x.hecho).length} de ${n.length} escenarios${e ? ` · ahora: ${esc(nombreCorto(e))}` : ''}</span></a>`; }).join('') || '<h2 style="font-size:2.2rem;margin:12px 0 10px;color:#f3e8cb">Lo que pasó, dicho en voz alta</h2><p>Elige tu campaña y dicta las notas durante la partida. Se guardan en este móvil y también funciona sin internet.</p>'}
     <button class="prim" data-a="nueva" style="width:100%;min-height:56px;margin-top:6px">Nueva campaña</button>
     <div class="fila pie">${instalar ? '<button data-a="instala">Instalar en el móvil</button>' : ''}<button data-a="abre">Abrir una copia</button></div>
     <p class="suave" style="margin-top:18px">Proyecto de aficionados, gratuito, sin relación con Fantasy Flight Games ni Asmodee.</p>`;

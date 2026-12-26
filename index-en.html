@@ -22,7 +22,9 @@ h1{font-size:clamp(3.2rem,11vw,6.6rem);line-height:.95;color:#f3e8cb;text-shadow
 .filete{display:block;width:min(340px,70vw);height:auto;margin:18px auto 20px}
 .cabecera p{max-width:36em;margin:0 auto;font-size:1.1em;color:#f3e8cb;text-shadow:0 1px 4px #000,0 0 18px #000}
 main{max-width:1060px;margin:-150px auto 0;padding:0 22px 60px;position:relative}
-.programas{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.programas{display:grid;gap:26px}
+@media (min-width:620px){.programas{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.programas{grid-template-columns:repeat(4,1fr);gap:20px;width:min(1240px,100vw - 60px);margin-left:50%;transform:translateX(-50%)}}
 /* cada programa es una carta: ilustración arriba, medallón en la divisoria y texto sobre pergamino */
 .programas a{display:flex;flex-direction:column;color:var(--tinta);text-decoration:none;background:radial-gradient(circle at 50% 70%,var(--papel) 40%,var(--papel2));border:9px solid #14100c;border-radius:16px;outline:1px solid #6b5a35;box-shadow:0 14px 34px #000a;transition:transform .15s}
 .programas a:hover,.programas a:focus-visible{transform:translateY(-6px);outline:2px solid var(--oro)}
@@ -67,6 +69,7 @@ footer a{color:inherit}
 <a href="arkham-nodos.html?en"><div class="foto" style="background-image:url('piezas/Imagenes/Ejemplo/Escena noche IA.jpg');background-position:50% 30%"></div><img src="app/icono.png" alt=""><div class="txt"><h3>Scenario creator</h3><p>The scenario cards, the location map, the campaign log and the campaign guide.</p></div></a>
 <a href="investigadores.html?en"><div class="foto" style="background-image:url('piezas/Imagenes/Ejemplo/Retrato cartografa IA.jpg');background-position:50% 22%"></div><img src="app/icono-investigadores.png" alt=""><div class="txt"><h3>Investigator Creator</h3><p>Investigators and player cards by class, with their levels.</p></div></a>
 <a href="maquetador.html?en"><div class="foto" style="background-image:url('piezas/Imagenes/Ejemplo/Talento libro IA.jpg');background-position:50% 70%"></div><img src="app/icono-maquetador.png" alt=""><div class="txt"><h3>Card designer</h3><p>The design of the templates: layers, measurements and texts.</p></div></a>
+<a href="registro/"><div class="foto" style="background-image:url('piezas/Imagenes/Ejemplo/Retrato erudito IA.jpg');background-position:50% 42%"></div><img src="registro/icono-192.png" alt=""><div class="txt"><h3>Campaign log</h3><p>For your phone: dictate notes while you play, even offline. In Spanish only.</p></div></a>
 </div>
 <p class="aviso">To create cards, open it on a computer, ideally with Chrome or Edge. The first visit downloads about 20 MB of frames and fonts.</p>
 <div class="pliego"><i></i><i></i><i></i><i></i>
@@ -75,7 +78,7 @@ footer a{color:inherit}
 <a href="primera-carta-en.html"><b>Your first card in 5 steps</b>Make an enemy from scratch, with a screenshot of each step. Start here.</a>
 <a href="que-es-en.html"><b>How it works, in pictures</b>What each program does, with screenshots and example cards you can open.</a>
 <a href="guia-simbolos-en.html"><b>Symbol guide</b>How to write every icon and every format in the text, with a card to try it on.</a>
-<a href="manual-en.html"><b>Manual</b>Everything the three programs do, step by step.</a>
+<a href="manual-en.html"><b>Manual</b>Everything the three card programs do, step by step.</a>
 </div>
 
 <h2>Save your projects to a file</h2>
