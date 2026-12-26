@@ -66,6 +66,8 @@ details>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;l
 .para button{flex:1;border:0;border-radius:0;background:none;min-height:42px;padding:2px 8px;font-size:17px;line-height:1.1;color:var(--claro2)} .para .on{background:var(--claro);color:var(--tinta)}
 .escribe{display:flex;gap:8px;align-items:flex-end}
 .mic{width:54px;height:54px;border-radius:50%} .mic.on{background:var(--sangre);border-color:#fff6df;animation:late 1.2s infinite} @keyframes late{50%{box-shadow:0 0 0 8px #7a1f1866}}
+.mic.no{position:relative;color:var(--claro2)} .mic.no::after{content:"";position:absolute;width:34px;height:3px;background:#e0a090;transform:rotate(-45deg);border-radius:2px}
+dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 /* escenarios */
 .esc{list-style:none;margin:0;padding:0}
 .esc li{display:flex;align-items:center;border-bottom:1px solid var(--raya)}
@@ -86,6 +88,7 @@ details>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;l
 #aviso{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:#f3e8cb;color:var(--tinta);border-radius:9px;box-shadow:0 6px 24px #000a;z-index:9} #aviso[hidden]{display:none} #aviso button{background:none;border:0;color:var(--sangre);font-weight:700;padding:0 6px}
 dialog{width:min(94vw,560px);max-height:92vh;padding:18px;border:1px solid var(--oro);border-radius:12px;background:var(--panel);color:var(--claro)} dialog::backdrop{background:#000a} dialog h2{font-size:1.7rem;margin-bottom:12px} dialog .fila{margin-top:8px} dialog .fila button{flex:1 1 auto}
 .lista button{display:block;width:100%;margin:0 0 8px;text-align:left}
+.lista h3{margin:14px 0 8px;font-size:1.25rem;color:var(--claro2)}
 #hoja{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{

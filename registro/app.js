@@ -80,7 +80,7 @@ function redactor(c) {
   const a = escActual(c); if (!a) V.para = 'camp';
   return `<div class="comp"><div class="para" role="group" aria-label="Para qué es la nota"><button data-a="para" data-p="camp" class="${V.para === 'camp' ? 'on' : ''}" aria-pressed="${V.para === 'camp'}">Toda la campaña</button>${a ? `<button data-a="para" data-p="esc" class="${V.para === 'esc' ? 'on' : ''}" aria-pressed="${V.para === 'esc'}">Solo ${esc(nombreCorto(a))}</button>` : ''}</div>
     <div class="chips" aria-label="Nombres para poner con un toque">${todosNombres(c).map(n => `<button data-nombre="${esc(n)}">${esc(n)}</button>`).join('')}<button data-a="nombres">+ Nombre</button></div>
-    <div class="escribe"><textarea id="nota" rows="1" enterkeyhint="done" autocapitalize="sentences" placeholder="Nueva nota" aria-label="Nueva nota">${esc(V.borrador)}</textarea>${boton('mic', 'mic', 'Dictar').replace('class="ico"', `class="ico mic${oye ? ' on' : ''}"`)}${boton('anota', 'ok', 'Guardar la nota').replace('class="ico"', 'class="ico prim mic"')}</div></div>`;
+    <div class="escribe"><textarea id="nota" rows="1" enterkeyhint="done" autocapitalize="sentences" placeholder="Nueva nota" aria-label="Nueva nota">${esc(V.borrador)}</textarea>${boton('mic', 'mic', 'Dictar').replace('class="ico"', `class="ico mic${oye ? ' on' : ''}${permiso === 'denied' ? ' no' : ''}"`)}${boton('anota', 'ok', 'Guardar la nota').replace('class="ico"', 'class="ico prim mic"')}</div></div>`;
 }
 function escenarios(c) {
   const a = escActual(c), of = CAMPANAS.find(x => x.n === c.oficial);
@@ -119,7 +119,7 @@ const dlg = $('#dlg');
 function ventana(html, alCerrar) { dlg.innerHTML = html; dlg.onclose = null; if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form')) document.activeElement?.blur(); /* sin abrir el teclado */ dlg.onclose = alCerrar || null; }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function nuevaCampana() {
-  ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
+  ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `${c.cap !== CAMPANAS[i - 1]?.cap || !i ? `<h3>Capítulo ${c.cap || 1}</h3>` : ''}<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<h3>Otras</h3><button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
 }
 function crea(nombre, lineas, oficial = '') {
   const c = { id: nuevoId(), nombre, oficial, dificultad: 1, tocada: Date.now(), ahora: '', escenarios: lineas.map(deLinea), investigadores: [], notas: [], bolsa: {}, nombres: [...NOMBRES] };
@@ -144,15 +144,62 @@ function nombres(c) {
 // ---------- dictado ----------
 // El botón usa el reconocimiento de voz del navegador, que suele necesitar conexión. Sin ella se dicta con el micrófono del teclado.
 const Voz = window.SpeechRecognition || window.webkitSpeechRecognition; let oye = null;
-function dicta() {
-  const t = $('#nota'); if (oye) { oye.stop(); return; }
-  const teclado = m => { aviso(m); $('#nota')?.focus(); };
-  if (!Voz || !navigator.onLine) { teclado('Sin conexión: toca el micrófono del teclado y habla.'); return; }
+const esAndroid = /Android/.test(navigator.userAgent), esIOS = /iPhone|iPad/.test(navigator.userAgent), esWindows = /Windows/.test(navigator.userAgent);
+const TECLADO = esWindows ? 'pulsa la tecla Windows + H y habla' : esAndroid || esIOS ? 'toca el micrófono del teclado y habla' : 'usa el dictado del teclado';
+let permiso = 'prompt'; // granted, denied o prompt
+async function miraPermiso() {
+  try { const q = await navigator.permissions.query({ name: 'microphone' }), pon = () => { permiso = q.state; $('.mic[data-a=mic]')?.classList.toggle('no', permiso === 'denied'); }; q.onchange = pon; pon(); } catch { /* el navegador no deja preguntarlo: se sabrá al dictar */ }
+}
+// Pide el micrófono (el navegador enseña su aviso si hace falta) y lo suelta enseguida. Devuelve '' si se puede usar, o qué pasa.
+async function pideMicro() {
+  if (!navigator.mediaDevices?.getUserMedia) return 'no hay';
+  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); permiso = 'granted'; $('.mic')?.classList.remove('no'); return ''; }
+  catch (e) {
+    await miraPermiso();
+    return e.name === 'NotFoundError' ? 'no hay' : e.name !== 'NotAllowedError' ? 'ocupado' : /system/i.test(e.message) || permiso === 'granted' ? 'sistema' : permiso === 'denied' ? 'sitio' : 'cerrado';
+  }
+}
+const PASOS_SITIO = esAndroid ? ['Abre Chrome, toca ⋮ y «Configuración».', 'Toca «Configuración de sitios» y «Micrófono».', `Busca <b>${esc(location.hostname)}</b> en los bloqueados, tócalo y elige «Permitir».`]
+  : esIOS ? ['Abre los Ajustes del iPhone y busca Safari.', 'Entra en «Micrófono» y elige «Permitir».'] : ['Pulsa el icono que hay a la izquierda de la dirección, arriba.', 'Activa «Micrófono».', 'Recarga la página.'];
+const PASOS_SISTEMA = esAndroid ? ['Abre los Ajustes de Android y entra en «Aplicaciones» y «Chrome».', 'Toca «Permisos», «Micrófono» y «Permitir solo mientras se usa la aplicación».', 'Mira también que el acceso al micrófono no esté apagado en los ajustes rápidos, al bajar la barra de arriba.']
+  : esWindows ? ['Abre la Configuración de Windows y entra en «Privacidad y seguridad» y «Micrófono».', 'Activa «Acceso al micrófono» y el permiso de las aplicaciones de escritorio.', 'Cierra el navegador y vuelve a abrirlo.'] : ['Abre los ajustes del sistema y busca los permisos del micrófono.', 'Da permiso al navegador.'];
+function ayudaMicro(que) {
+  const lista = l => `<ol>${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const [t, h] = { sitio: ['El micrófono está bloqueado', `<p>El navegador tiene guardado que esta página no puede usarlo, y por eso ya no lo pregunta. Para cambiarlo:</p>${lista(PASOS_SITIO)}<p>Si sigue igual, puede que lo bloquee el sistema:</p>${lista(PASOS_SISTEMA)}`],
+    sistema: ['El sistema bloquea el micrófono', `<p>Esta página tiene permiso, pero el navegador no.</p>${lista(PASOS_SISTEMA)}`],
+    cerrado: ['Falta tu permiso', '<p>El permiso no se ha llegado a dar. Pulsa «Comprobar otra vez» y elige «Permitir» en el aviso del navegador.</p>'],
+    'no hay': ['No encuentro ningún micrófono', '<p>Conecta uno, o unos auriculares que lo lleven, y pulsa «Comprobar otra vez».</p>'],
+    ocupado: ['El micrófono no responde', '<p>Puede que lo esté usando otra aplicación, como una llamada. Ciérrala y pulsa «Comprobar otra vez».</p>'] }[que];
+  ventana(`<h2>${t}</h2>${h}<p class="suave">Mientras tanto puedes dictar sin este permiso: toca el hueco de la nota y ${TECLADO}.</p><div class="fila"><button data-a="cierra">Cerrar</button><button class="prim" data-a="compruebaMicro">Comprobar otra vez</button></div>`);
+}
+async function compruebaMicro() {
+  const q = await pideMicro(); if (q) { ayudaMicro(q); return; }
+  if (dlg.open) dlg.close(); aviso(Voz ? 'Micrófono listo. Ya puedes dictar.' : `El micrófono funciona, pero este navegador no sabe dictar: ${TECLADO}.`);
+}
+// La primera vez que se abre: se explica para qué es y se pide
+async function bienvenidaMicro() {
+  await miraPermiso(); if (!Voz || permiso !== 'prompt' || localStorage.getItem(CLAVE + '.mic') || dlg.open) return;
+  localStorage.setItem(CLAVE + '.mic', '1');
+  ventana('<h2>¿Quieres dictar las notas?</h2><p>Para eso hace falta el micrófono. Ahora el navegador te pedirá permiso: elige «Permitir». Solo escucha cuando tú tocas el botón de dictar.</p><div class="fila"><button data-a="cierra">Ahora no</button><button class="prim" data-a="compruebaMicro">Permitir el micrófono</button></div>');
+}
+let pidiendo = false;
+async function dicta() {
+  if (oye) { oye.stop(); return; } if (pidiendo) return;
+  const teclado = m => { aviso(m); $('#nota')?.focus(); }, conTeclado = `${TECLADO}.`;
+  if (!Voz) { teclado(`Este navegador no sabe dictar: ${conTeclado}`); return; }
+  if (!navigator.onLine) { teclado(`Sin conexión: ${conTeclado}`); return; }
+  if (permiso !== 'granted') { pidiendo = true; const q = await pideMicro(); pidiendo = false; if (q) { ayudaMicro(q); return; } }
+  const t = $('#nota'); if (!t) return;
   const base = t.value.trim(), r = oye = new Voz(); r.lang = 'es-ES'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; s = s.trim(); if (!base) s = s.charAt(0).toUpperCase() + s.slice(1); V.borrador = (base ? base + ' ' : '') + s; const q = $('#nota'); if (q) q.value = V.borrador; };
-  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') teclado('El navegador no tiene permiso para el micrófono. Usa el del teclado.'); else if (e.error === 'network' || e.error === 'language-not-supported') teclado('Sin conexión: toca el micrófono del teclado y habla.'); else if (e.error === 'no-speech') aviso('No he oído nada. Prueba otra vez.'); };
+  r.onerror = async e => {
+    if (e.error === 'not-allowed' || e.error === 'audio-capture') { const q = await pideMicro(); if (q) ayudaMicro(q); else teclado(`El micrófono funciona, pero el navegador no deja dictar aquí: ${conTeclado}`); }
+    else if (e.error === 'service-not-allowed') teclado(`El navegador no deja dictar aquí: ${conTeclado}`);
+    else if (e.error === 'network' || e.error === 'language-not-supported') teclado(`El dictado no responde: ${conTeclado}`);
+    else if (e.error === 'no-speech') aviso('No he oído nada. Prueba otra vez.');
+  };
   r.onend = () => { oye = null; $('.mic')?.classList.remove('on'); };
-  try { r.start(); $('.mic').classList.add('on'); } catch { oye = null; teclado('Toca el micrófono del teclado y habla.'); }
+  try { r.start(); $('.mic').classList.add('on'); } catch { oye = null; teclado(`El dictado no arranca: ${conTeclado}`); }
 }
 function anota() {
   const c = actual(), t = $('#nota'), x = t.value.replace(/\s+/g, ' ').trim(); if (!x) { t.focus(); return; }
@@ -216,10 +263,10 @@ function hoja(c, blanco) {
 
 // ---------- órdenes ----------
 const HAZ = {
-  nueva: nuevaCampana, cierra: () => dlg.close(), abre: () => { if (dlg.open) dlg.close(); abre(); }, mic: dicta, anota,
+  nueva: nuevaCampana, cierra: () => dlg.close(), abre: () => { if (dlg.open) dlg.close(); abre(); }, mic: dicta, compruebaMicro, anota,
   crea: d => { if (d.k === 'p') propia(); else if (d.k === 's') ventana(`<h2>Un escenario suelto</h2><div class="lista">${SUELTOS.map(n => `<button data-a="suelto" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="fila"><button data-a="cierra">Cancelar</button></div>`); else { const c = CAMPANAS[d.k]; crea(c.n, c.e.split('|'), c.n); } },
   suelto: d => crea(d.k, [d.k], d.k),
-  menuInicio: () => ventana(`<h2>Registro de campaña</h2><div class="lista"><button data-a="copiaTodo"${D.campanas.length ? '' : ' disabled'}>Guardar una copia de todo</button><button data-a="abre">Abrir una copia o los iconos</button></div><p class="suave">Todo está solo en este móvil. Si borras los datos del navegador, se pierde: guarda una copia de vez en cuando.</p><div class="fila"><button data-a="cierra">Cerrar</button></div>`),
+  menuInicio: () => ventana(`<h2>Registro de campaña</h2><div class="lista"><button data-a="copiaTodo"${D.campanas.length ? '' : ' disabled'}>Guardar una copia de todo</button><button data-a="abre">Abrir una copia o los iconos</button><button data-a="compruebaMicro">Comprobar el micrófono</button></div><p class="suave">Todo está solo en este móvil. Si borras los datos del navegador, se pierde: guarda una copia de vez en cuando.</p><div class="fila"><button data-a="cierra">Cerrar</button></div>`),
   menu: (d, c) => menu(c), nombres: (d, c) => nombres(c),
   copiaTodo: () => { dlg.close(); baja({ registro: 1, campanas: D.campanas }, `registro-campanas-${hoy()}.json`); },
   copia: (d, c) => { dlg.close(); baja({ registro: 1, campanas: [c] }, `registro-${clave(c.nombre).replace(/ /g, '-') || 'campana'}-${hoy()}.json`); },
@@ -265,3 +312,4 @@ let instalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (!actual()) pinta(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 pinta();
+bienvenidaMicro();
