@@ -123,7 +123,8 @@ async function webDescargar() {
   closeInPlace?.(true);
   const o = JSON.parse(JSON.stringify(paraArchivo(P))); o.library ||= {};
   for (const i of piezasUsadas().filter(i => i.propia)) { const k = Object.keys(ASSET_INFO).find(k => ASSET_INFO[k] === i); o.library[k] ||= { src: await readURL(await (await fetch(ASSETS[k])).blob()), w: i.w, h: i.h }; }
-  download(new Blob([JSON.stringify(o)], { type: 'application/json' }), (slug(P.nombre) || 'proyecto') + '.arkham.json'); copiaHecha(); status('Proyecto descargado');
+  const nombre = (slug(P.nombre) || 'proyecto') + '.arkham.json'; download(new Blob([JSON.stringify(o)], { type: 'application/json' }), nombre); copiaHecha(); status('Proyecto descargado');
+  if (!INV) avisoGuardado('Proyecto descargado', nombre, `<p>📱 Este archivo también se puede leer en el móvil. <a href="leer.html" target="_blank">Cómo se hace</a></p>`, 12000);
 }
 
 // ---------- recordatorio: el trabajo solo está en este navegador hasta que se descarga ----------
