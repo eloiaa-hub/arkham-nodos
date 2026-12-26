@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Dibuja los iconos de los programas: un medallón de pergamino con una estrella grabada y un símbolo de fuentes/SimbolosArkham.ttf.
-El del Montador A4 lleva un dibujo propio: una hoja con sus nueve cartas y una gota de tinta.
+El del Montador A4 lleva un dibujo propio: una prensa de imprenta.
 Hace app/icono*.png y los .ico.
 
   python herramientas/iconos.py [ruta de un Chromium ya instalado]        (mismas librerías que piezas.py)
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).parent))
 from piezas import CREMA, RAIZ, TINTA, camino, glifo, mancha  # noqa: E402
-from simbolos import estrella, redondo, trazo  # noqa: E402
+from simbolos import box, circ, estrella, linea, redondo, suave, une  # noqa: E402
 
 # archivo PNG, archivo ICO, letra del símbolo («montador» es el dibujo de abajo), color claro y oscuro de la estrella
 LISTA = (('icono', 'Arkham-Nodos', 'x', '#3d6b57', '#12291f'), ('icono-investigadores', 'Investigadores', 'h', '#8f3a2e', '#3a100c'),
@@ -23,11 +23,12 @@ LISTA = (('icono', 'Arkham-Nodos', 'x', '#3d6b57', '#12291f'), ('icono-investiga
 
 
 def montador():
-    contorno = f'fill="{CREMA}" stroke="{TINTA}" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"'
-    cartas = ''.join(mancha(redondo(36.5 + 9.7 * i, 31.7 + 12.9 * j, 7.6, 10.8, .9), TINTA) for i in range(3) for j in range(3))
-    gota = trazo('M66 52.6C69.1 58.8 73.3 63 73.3 68.2C73.3 72.3 70.2 75.4 66 75.4C61.8 75.4 58.7 72.3 58.7 68.2C58.7 63 62.9 58.8 66 52.6Z')
-    return (f'<g transform="translate(-3 -1) rotate(-8 50 50)"><path {contorno} d="{camino(redondo(34, 28, 32, 44, 2))}"/>{cartas}</g>'
-            f'<path {contorno} d="{camino(gota)}"/>')
+    """Prensa de imprenta: marco, husillo con su palanca, platina y mesa."""
+    prensa = une(redondo(29, 24, 42, 7, 1.5), redondo(31, 24, 6.5, 50, 1), redondo(63, 24, 6.5, 50, 1), redondo(26, 70, 48, 6, 1.5), redondo(31, 59, 38, 5, 1),
+                 box(47, 30, 53, 44), redondo(38, 49, 24, 5.5, 1.2), redondo(43, 43, 14, 7, 1.5), linea(4, (50, 37), (77, 32)), circ(78, 32, 3.6))
+    rosca = une(*(box(45.6, y, 54.4, y + 1.2) for y in (33, 36.3, 39.6)))
+    return (f'<g transform="translate(5 5) scale(.88)"><path fill="{CREMA}" stroke="{TINTA}" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" '
+            f'fill-rule="evenodd" d="{camino(suave(prensa, .5))}"/>{mancha(rosca, TINTA)}</g>')
 
 
 def medallon(letra, claro, oscuro):
