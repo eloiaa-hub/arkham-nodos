@@ -24,6 +24,7 @@ const TRAZO = {
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${TRAZO[n]}</svg>`;
 const boton = (a, n, t, x = '') => `<button class="ico" data-a="${a}" aria-label="${t}" title="${t}" ${x}>${ico(n)}</button>`;
 const FICHAS = [['+1'], ['0'], ['−1'], ['−2'], ['−3'], ['−4'], ['−5'], ['−6'], ['−7'], ['−8'], ['Cráneo', 'n'], ['Sectario', 'b'], ['Tablilla', 'v'], ['Primigenio', 'c'], ['Fallo automático', 'z'], ['Símbolo arcano', 'x'], ['Bendición', 'l'], ['Maldición', 'm'], ['Escarcha']];
+const CLASES = { guardian: ['Guardián', 'q', '#485870'], buscador: ['Buscador', 'e', '#a3682e'], rebelde: ['Rebelde', 't', '#3e6648'], mistico: ['Místico', 'w', '#7a405a'], superviviente: ['Superviviente', 'r', '#9e3c36'], neutral: ['Neutral', 'h', '#6d6460'] }; // nombre, letra de SimbolosArkham.ttf y color
 const ESTADOS = ['En juego', 'Muerto', 'Loco', 'Retirado'], DIFICULTAD = ['Fácil', 'Normal', 'Difícil', 'Experto'];
 
 const ruta = () => location.hash.replace(/^#\/?/, '').split('/');
@@ -34,7 +35,7 @@ const clave = t => nombreCorto({ nombre: t }).normalize('NFD').replace(/[\u0300-
 const icono = e => { const u = ICONOS[clave(e.nombre)]; return u ? `<img class="simbolo" src="${esc(u)}" alt="">` : ''; };
 const deLinea = l => ({ id: nuevoId(), nombre: l.replace(/^~/, ''), int: l[0] === '~' });
 const notasDe = (c, id) => c.notas.filter(n => (n.esc || '') === id);
-const investigador = nombre => ({ id: nuevoId(), nombre, jugador: '', xp: 0, fisico: 0, mental: 0, estado: 0, mazo: '', historia: '' });
+const investigador = nombre => ({ id: nuevoId(), nombre, clase: '', jugador: '', xp: 0, fisico: 0, mental: 0, estado: 0, mazo: '', historia: '' });
 
 let relojAviso;
 function aviso(t, deshacer) {
@@ -100,7 +101,10 @@ function escenario(c, id) {
     <div class="fila"><button data-a="sube" data-e="${e.id}" data-d="-1"${i ? '' : ' disabled'}>Subir</button><button data-a="sube" data-e="${e.id}" data-d="1"${i < c.escenarios.length - 1 ? '' : ' disabled'}>Bajar</button><button data-a="borraEsc" data-e="${e.id}">Borrar</button></div>`;
 }
 function investigadores(c) {
-  return `${c.investigadores.map(i => `<section class="inv${i.estado ? ' fuera' : ''}"><label>Investigador<input data-c="inv.nombre" data-i="${i.id}" value="${esc(i.nombre)}" autocapitalize="words"></label>
+  return `${c.investigadores.map(i => `<section class="inv${i.estado ? ' fuera' : ''}"${CLASES[i.clase] ? ` style="--clase:${CLASES[i.clase][2]}"` : ''}>
+    ${CLASES[i.clase] || c.jefe === i.id ? `<div class="banda">${CLASES[i.clase] ? `<i>${CLASES[i.clase][1]}</i>${CLASES[i.clase][0]}` : ''}${c.jefe === i.id ? '<b>★ Investigador jefe</b>' : ''}</div>` : ''}<label>Investigador<input data-c="inv.nombre" data-i="${i.id}" value="${esc(i.nombre)}" autocapitalize="words"></label>
+    <div class="clases" role="group" aria-label="Clase">${Object.entries(CLASES).map(([k, [t, g, col]]) => `<button data-a="clase" data-k="${k}" data-i="${i.id}" style="--clase:${col}" aria-pressed="${i.clase === k}" aria-label="${t}" title="${t}"><i>${g}</i></button>`).join('')}</div>
+    ${i.estado ? '' : `<button data-a="jefe" data-i="${i.id}" aria-pressed="${c.jefe === i.id}" style="width:100%;margin-bottom:12px">${c.jefe === i.id ? 'Quitar como investigador jefe' : 'Hacer investigador jefe'}</button>`}
     <div class="fila" style="flex-wrap:nowrap"><label style="flex:1">Jugador<input data-c="inv.jugador" data-i="${i.id}" value="${esc(i.jugador)}" autocapitalize="words"></label><label style="flex:1">Estado<select data-c="inv.estado" data-i="${i.id}">${ESTADOS.map((t, k) => `<option value="${k}"${k === i.estado ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
     ${paso('inv', 'xp', i.id, i.xp, 'Experiencia sin gastar')}${paso('inv', 'fisico', i.id, i.fisico, 'Trauma físico')}${paso('inv', 'mental', i.id, i.mental, 'Trauma mental')}
     <label style="margin-top:12px">Apoyos y debilidades de historia<textarea data-c="inv.historia" data-i="${i.id}" rows="1">${esc(i.historia)}</textarea></label>
@@ -122,7 +126,7 @@ function nuevaCampana() {
   ventana(`<h2>Nueva campaña</h2><div class="lista">${CAMPANAS.map((c, i) => `${c.cap !== CAMPANAS[i - 1]?.cap || !i ? `<h3>Capítulo ${c.cap || 1}</h3>` : ''}<button data-a="crea" data-k="${i}">${esc(c.n)}</button>`).join('')}<h3>Otras</h3><button data-a="crea" data-k="s">Un escenario suelto</button><button data-a="crea" data-k="p" class="prim">Una campaña propia</button></div><div class="fila"><button data-a="cierra">Cancelar</button></div>`);
 }
 function crea(nombre, lineas, oficial = '') {
-  const c = { id: nuevoId(), nombre, oficial, dificultad: 1, tocada: Date.now(), ahora: '', escenarios: lineas.map(deLinea), investigadores: [], notas: [], bolsa: {}, nombres: [...NOMBRES] };
+  const c = { id: nuevoId(), nombre, oficial, dificultad: 1, tocada: Date.now(), ahora: '', jefe: '', escenarios: lineas.map(deLinea), investigadores: [], notas: [], bolsa: {}, nombres: [...NOMBRES] };
   D.campanas.push(c); guarda(); dlg.close(); location.hash = `#/${c.id}/inv`; navigator.storage?.persist?.();
 }
 function propia() {
@@ -228,8 +232,9 @@ async function elige() { // un campo de archivo sin tipo pide cámara y micrófo
 const txt = v => typeof v === 'string' ? v : '', num = v => Math.max(0, Math.min(999, Math.round(+v) || 0)), lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
 function sana(c) { // lo que viene de un archivo se copia campo a campo, con identificadores nuevos
   const m = new Map(), escenarios = lista(c.escenarios).map(e => { const id = nuevoId(); m.set(e.id, id); return { id, nombre: txt(e.nombre) || 'Escenario', int: !!e.int, hecho: !!e.hecho, resultado: txt(e.resultado), xp: num(e.xp), sumada: num(e.sumada) }; });
+  const investigadores = lista(c.investigadores).map(i => { const id = nuevoId(); m.set(i.id, id); return { id, nombre: txt(i.nombre), clase: Object.hasOwn(CLASES, i.clase) ? i.clase : '', jugador: txt(i.jugador), xp: num(i.xp), fisico: num(i.fisico), mental: num(i.mental), estado: Math.min(3, num(i.estado)), mazo: txt(i.mazo), historia: txt(i.historia) }; });
   return { id: nuevoId(), nombre: txt(c.nombre) || 'Campaña', oficial: txt(c.oficial), dificultad: Math.min(3, num(c.dificultad)), tocada: Date.now(), ahora: m.get(c.ahora) || '', escenarios,
-    investigadores: lista(c.investigadores).map(i => ({ id: nuevoId(), nombre: txt(i.nombre), jugador: txt(i.jugador), xp: num(i.xp), fisico: num(i.fisico), mental: num(i.mental), estado: Math.min(3, num(i.estado)), mazo: txt(i.mazo), historia: txt(i.historia) })),
+    investigadores, jefe: m.get(c.jefe) || '',
     notas: lista(c.notas).map(n => ({ id: nuevoId(), texto: txt(n.texto), esc: m.get(n.esc) || '', tachada: !!n.tachada, t: +n.t || Date.now() })), bolsa: Object.fromEntries(FICHAS.map(([k]) => [k, num(c.bolsa?.[k])]).filter(x => x[1])), nombres: (Array.isArray(c.nombres) ? c.nombres : NOMBRES).filter(x => typeof x === 'string') };
 }
 async function abre() {
@@ -249,7 +254,7 @@ function hoja(c, blanco) {
   const vacias = n => '<div class="l"></div>'.repeat(n), linea = n => `<div class="l${n.tachada ? ' t' : ''}">${esc(n.texto)}</div>`, grupos = [];
   for (let i = 0; i < inv.length; i += 4) grupos.push(inv.slice(i, i + 4)); if (grupos.at(-1)) while (grupos.at(-1).length < 4) grupos.at(-1).push(null);
   const fila = (g, t, f, alto) => `<tr class="${alto ? 'alto' : ''}">${g.map(i => `<td><small>${t}</small>${i ? esc(f(i)) : ''}</td>`).join('')}</tr>`;
-  const tabla = g => `<table class="invs">${fila(g, 'Jugador', i => i.jugador)}${fila(g, 'Investigador', i => i.nombre + (i.estado ? ` (${ESTADOS[i.estado].toLowerCase()})` : ''))}${fila(g, 'Experiencia sin gastar', i => i.xp)}${fila(g, 'Traumas', i => `Físicos: ${i.fisico}   Mentales: ${i.mental}`)}${fila(g, 'Apoyos y debilidades de historia', i => i.historia, 1)}${fila(g, 'Mazo', i => i.mazo, 1)}</table>`;
+  const tabla = g => `<table class="invs">${fila(g, 'Jugador', i => i.jugador)}${fila(g, 'Investigador', i => i.nombre + (i.estado ? ` (${ESTADOS[i.estado].toLowerCase()})` : '') + (c.jefe === i.id ? '\n★ Investigador jefe' : ''))}<tr>${g.map(i => `<td><small>Clase</small>${i && CLASES[i.clase] ? `<span class="cl" style="background:${CLASES[i.clase][2]}">${CLASES[i.clase][1]}</span> ${CLASES[i.clase][0]}` : ''}</td>`).join('')}</tr>${fila(g, 'Experiencia sin gastar', i => i.xp)}${fila(g, 'Traumas', i => `Físicos: ${i.fisico}   Mentales: ${i.mental}`)}${fila(g, 'Apoyos y debilidades de historia', i => i.historia, 1)}${fila(g, 'Mazo', i => i.mazo, 1)}</table>`;
   const camp = notasDe(c, ''), con = c.escenarios.filter(e => notasDe(c, e.id).length), fichas = FICHAS.filter(f => blanco || c.bolsa[f[0]]);
   const h = $('#hoja'); h.className = blanco ? 'blanco' : '';
   h.innerHTML = `<div class="marco"></div><table><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><h1>Registro de campaña</h1><p class="sub">${esc(c.nombre)}${blanco ? '' : ` · ${DIFICULTAD[c.dificultad]}`}</p>
@@ -288,8 +293,10 @@ const HAZ = {
   xpEsc: (d, c) => { const e = c.escenarios.find(x => x.id === d.i); e.xp = num((e.xp || 0) + +d.d); guarda(); pinta(); },
   reparte: (d, c) => { const e = c.escenarios.find(x => x.id === d.e), k = (e.xp || 0) - (e.sumada || 0); c.investigadores.filter(i => !i.estado).forEach(i => i.xp = num(i.xp + k)); e.sumada = e.xp; guarda(); pinta(); aviso('Experiencia repartida.'); },
   inv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); i[d.k] = num(i[d.k] + +d.d); guarda(); pinta(); },
+  clase: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); i.clase = i.clase === d.k ? '' : d.k; guarda(); pinta(); },
+  jefe: (d, c) => { c.jefe = c.jefe === d.i ? '' : d.i; guarda(); pinta(); },
   masInv: (d, c) => pide('Añadir un investigador', 'Nombre', v => { c.investigadores.push(investigador(v)); guarda(); pinta(); }),
-  borraInv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); quita(`${i.nombre} ya no está.`, () => c.investigadores = c.investigadores.filter(x => x !== i)); },
+  borraInv: (d, c) => { const i = c.investigadores.find(x => x.id === d.i); quita(`${i.nombre} ya no está.`, () => { c.investigadores = c.investigadores.filter(x => x !== i); if (c.jefe === i.id) c.jefe = ''; }); },
   ficha: (d, c) => { c.bolsa[d.k] = num((c.bolsa[d.k] || 0) + +d.d); if (!c.bolsa[d.k]) delete c.bolsa[d.k]; guarda(); pinta(); },
 };
 document.addEventListener('click', e => {
@@ -304,7 +311,7 @@ document.addEventListener('input', e => {
   else if (t.dataset.c) { const [q, k] = t.dataset.c.split('.'), o = q === 'camp' ? c : (q === 'esc' ? c.escenarios : c.investigadores).find(x => x.id === t.dataset.i); if (k === 'nombre' && !t.value.trim()) return; o[k] = t.tagName === 'SELECT' ? +t.value : t.value; guarda(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { if (e.target.id === 'nota') { e.preventDefault(); anota(); } else if (e.target.id === 'edita') { e.preventDefault(); HAZ.finEdita(); } } });
-document.addEventListener('change', e => { if (e.target.dataset.c === 'inv.estado') pinta(); });
+document.addEventListener('change', e => { if (e.target.dataset.c !== 'inv.estado') return; const c = actual(); if (+e.target.value && c.jefe === e.target.dataset.i) { c.jefe = ''; guarda(); aviso('Era el investigador jefe: elige a otro.'); } pinta(); });
 document.addEventListener('toggle', e => { if (e.target.dataset?.e) V['ab' + e.target.dataset.e] = e.target.open; }, true);
 window.addEventListener('hashchange', () => { if (oye) oye.stop(); if (dlg.open) { dlg.onclose = null; dlg.close(); } V.busca = null; V.edita = ''; pinta(); });
 

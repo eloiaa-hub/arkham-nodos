@@ -79,6 +79,8 @@ dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 /* investigadores y bolsa */
 .inv{margin:0 0 18px;padding:14px;background:#f3ebd5;border:1px solid #8a744a}
 .inv.fuera{background:#dccfa8}
+.banda{display:flex;align-items:center;gap:8px;margin:-14px -14px 12px;padding:6px 14px;min-height:42px;background:var(--clase,#4a3f31);color:#fff6df} .banda i{font:normal 25px/1 Simbolos} .banda b{margin-left:auto}
+.clases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px} .clases button{padding:0;height:48px;color:var(--clase);border-color:var(--clase)} .clases i{font:normal 27px/1 Simbolos;display:block} .clases [aria-pressed=true]{background:var(--clase);color:#fff6df}
 .pasos{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--raya)}
 .paso{display:flex;align-items:center;gap:4px} .paso b{min-width:2.1em;text-align:center;font-size:1.35rem;font-variant-numeric:lining-nums tabular-nums} .paso button{width:48px;padding:0;font-size:1.4rem;line-height:1}
 .bolsa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
@@ -102,6 +104,7 @@ html,body{height:auto;background:#fff;color:var(--tinta);color-scheme:light}
 #hoja h1{font-size:25pt;color:var(--sangre);text-align:center;margin:0 0 1mm} #hoja .sub{text-align:center;margin:0 0 4mm}
 #hoja h2{font-size:16pt;color:var(--sangre);margin:5mm 0 1.5mm;break-after:avoid}
 #hoja .invs{width:100%;border-collapse:collapse;table-layout:fixed;break-inside:avoid;margin-bottom:3mm} #hoja .invs td{border:.3mm solid #6d5432;padding:1mm 2mm;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;height:9mm} #hoja .invs .alto td{height:19mm} #hoja .invs small{display:block;font-size:8pt;color:var(--suave)}
+#hoja .cl{display:inline-block;width:5mm;height:5mm;border-radius:50%;color:#fff;font:normal 9.5pt/5mm Simbolos;text-align:center}
 #hoja .dos{columns:2;column-gap:8mm;column-rule:.2mm solid #a08a5c}
 #hoja .l{border-bottom:.2mm solid #bfae84;padding:1mm 0 .6mm;min-height:6.6mm;break-inside:avoid;overflow-wrap:anywhere} #hoja .l.t{text-decoration:line-through} #hoja .l small{display:block;font-size:9.5pt;color:var(--suave)}
 #hoja.blanco .nc{break-before:column;margin-top:0}
