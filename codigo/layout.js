@@ -541,8 +541,8 @@ function editTextInPlace(n) {
   const c = L.cardId && gnode(L.cardId), isC = !!c && templateOf(c).id === ltpl().id;
   const keys = fieldsIn([n]), editable = keys.filter(k => !AUTO_FIELDS.includes(k));
   let get, set, label, multi, campo, antes;
-  if (keys.length === 1 && editable.length === 1) {
-    const k = keys[0], store = isC ? c.props.data : ltpl().props.defaults;
+  if (editable.length === 1) { // también con datos automáticos al lado, como la estrella del nombre
+    const k = editable[0], store = isC ? c.props.data : ltpl().props.defaults;
     const resolved = lctx(); const fd = faceDataOf(resolved, L.face);
     const enIng = isC && IDIOMA === 'en' && traducible(k, c);
     get = () => (enIng ? c.props.en?.[k] : store[k]) ?? fd[k] ?? ''; set = v => { if (enIng) ponEN(c, k, v); else if (v === '' && isC) delete store[k]; else store[k] = v; };
