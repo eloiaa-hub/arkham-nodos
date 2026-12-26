@@ -2580,5 +2580,9 @@ const INTERFAZ_EN = {
   "Carta anterior · ← (sin una capa elegida) o RePág": "Previous card · ← (with no layer selected) or PgUp",
   "Carta siguiente · → (sin una capa elegida) o AvPág": "Next card · → (with no layer selected) or PgDn",
   "Es la primera carta": "This is the first card",
-  "Es la última carta": "This is the last card"
+  "Es la última carta": "This is the last card",
+  "Pantalla completa": "Full screen",
+  "Salir de pantalla completa": "Exit full screen",
+  "📱 Este archivo también se puede leer en el móvil.": "📱 You can also read this file on your phone.",
+  "Cómo se hace": "How to do it"
 };

@@ -398,11 +398,11 @@ async function saveProject(encima) {
   else noGuardado('El proyecto', r.error);
 }
 // Ventana corta que confirma que se ha guardado: se cierra sola, con Aceptar o con un clic. Si falla, se queda hasta que la cierras
-function avisoGuardado(titulo, archivo) {
+function avisoGuardado(titulo, archivo, mas = '', ms = 5000) {
   $('#avisoGuardado')?.remove();
   const d = document.createElement('div'); d.id = 'avisoGuardado'; d.setAttribute('role', 'status');
-  d.innerHTML = `<i>✔</i><div><b>${esc(titulo)}</b><small>${esc(archivo || '')} · ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</small></div><button class="primary">Aceptar</button>`;
-  d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 5000);
+  d.innerHTML = `<i>✔</i><div><b>${esc(titulo)}</b><small>${esc(archivo || '')} · ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</small>${mas}</div><button class="primary">Aceptar</button>`;
+  d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), ms);
 }
 function noGuardado(que, error) {
   $('#avisoGuardado')?.remove(); status('⚠ No se ha guardado');
