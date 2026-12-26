@@ -37,7 +37,7 @@ html{scroll-padding-top:58px} @media print{.tope{display:none}}
 <div class="tope"><a class="casa" href="index-en.html">⬡ Back to home</a><a href="primera-carta-en.html">Your first card</a><a href="que-es-en.html">How it works</a><a href="guia-simbolos-en.html">Symbol guide</a><a class="otro" href="manual.html" lang="es" hreflang="es" onclick="try{localStorage.setItem('arkham.idioma','es')}catch(e){}">Español</a></div>
 <header>
   <h1>☩ Arkham Nodos · Manual</h1>
-  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.92)</p>
+  <p>Scenario creator and Card designer, with CMYK output for professional printing (version 0.93)</p>
 </header>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px">An unofficial program made by fans. It is not affiliated with or endorsed by Fantasy Flight Games. Arkham Horror: The Card Game is a trademark of Fantasy Flight Games.</p>
 <p style="max-width:1100px;margin:10px auto;padding:0 28px;font-size:14px"><b>On the website</b> there is nothing to install: projects, assets and templates are saved in your browser, and “⇩ Download” saves the project to a file. “⇩ Export CMYK” and “🎲 TTS” download a ZIP; open it with the <a href="https://github.com/eloiaa-hub/arkham-nodos/releases/latest/download/Arkham-Exportador.exe">exporter</a> to get the CMYK TIFFs and PDFs, measure the ink or take the scenario to Tabletop Simulator. What this manual says about folders, TIFFs and full backups applies to the downloadable version.</p>
@@ -313,7 +313,7 @@ Each list shows the assets in its folder first and then the other assets. An ass
 <ol>
   <li>Click <b>Export CMYK</b>. The program prepares each side (the texts are rendered as masks at the chosen resolution: 300 or 600 ppi) and the server assembles the final card.</li>
   <li>Each Image layer is replaced by the original CMYK TIFF from <code>piezas/</code> with the same name.</li>
-  <li>The result appears in <code>salida/YYYYMMDD-HHMMSS/</code>: one CMYK TIFF per side (<code>182-Dreams_of_Rlyeh-a.tif</code>, <code>-b</code> for the back) and <code>cartas.pdf</code> with all the sides, with an output profile, trim box (TrimBox) and bleed box (BleedBox).</li>
+  <li>The result appears in <code>salida/YYYYMMDD-HHMMSS/</code>: one CMYK TIFF per side (<code>182-Dreams_of_Rlyeh-a.tif</code>, <code>-b</code> for the back) and <code>cartas.pdf</code> with all the sides, with an output profile, trim box (TrimBox) and bleed box (BleedBox). A back shared by several cards, such as the encounter back, is saved only once (<code>Trasera_….tif</code>) and <code>traseras.json</code> says which cards use it.</li>
 </ol>
 <div class="note">When it finishes you will see a log. If an image had no TIFF, it appears under “AVISO” (warning) and its converted PNG/SVG version was used.</div>
 <h3 id="tinta">Lowering the ink (v0.50)</h3>
