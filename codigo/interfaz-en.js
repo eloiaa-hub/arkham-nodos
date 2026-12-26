@@ -488,7 +488,7 @@ const INTERFAZ_EN = {
   "pt (1 pt = 4,1667 px a 300 ppp)": "pt (1 pt = 4.1667 px at 300 ppi)",
   "auto (negro → 0,0,0,100)": "auto (black → 0,0,0,100)",
   "C,M,Y,K en %. Vacío = automático. Si lo pones, esta capa se imprime como tinta plana.": "C,M,Y,K in %. Empty = automatic. If you set it, this layer prints as a flat ink.",
-  "Escribe aquí o usa {titulo}": "Write here or use {titulo}",
+  "Escribe aquí": "Write here",
   "Icono": "Icon",
   "Estrella": "Star",
   "¿Sustituir el {0} por una copia de esta cara?": "Replace the {0} with a copy of this side?",
