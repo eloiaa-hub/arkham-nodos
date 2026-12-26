@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1210">
+<title>Registro de campaña</title>
+<meta name="description" content="Lleva en el móvil el registro de tus campañas de Arkham Horror: El juego de cartas. Dicta las notas, funciona sin conexión y sale en PDF.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-android.png">
+<style>
+@font-face{font-family:Crimson;src:url(../fuentes/CrimsonPro-Regular.ttf)}
+@font-face{font-family:Crimson;font-style:italic;src:url(../fuentes/CrimsonPro-Italic.ttf)}
+@font-face{font-family:Crimson;font-weight:700;src:url(../fuentes/CrimsonPro-Bold.ttf)}
+@font-face{font-family:Teutonic;src:url(../fuentes/Teutonic.ttf)}
+@font-face{font-family:Simbolos;src:url(../fuentes/SimbolosArkham.ttf)}
+:root{--noche:#0c1210;--panel:#1b2421;--claro:#eadfc3;--claro2:#c9bd9f;--papel:#eadfc3;--papel2:#dccfa8;--tinta:#1f1812;--suave:#5a4a36;--raya:#bfae84;--oro:#c9a961;--sangre:#7a1f18;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--claro);font:19px/1.4 Crimson,Georgia,serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+h1,h2,h3{font-family:Teutonic,serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0 0 12px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;padding:6px 16px;border:1px solid #6b5a35;border-radius:9px;background:var(--panel);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+:is(button,input,textarea,select,summary,a):focus-visible{outline:3px solid var(--oro);outline-offset:1px}
+.prim{background:var(--sangre);border-color:var(--oro);color:#fff6df;font-weight:700}
+.ico{width:46px;padding:0;display:inline-grid;place-items:center;flex:none}
+.ico svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100%;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header h1{flex:1;font-size:1.6rem;color:#f3e8cb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 28px}
+main.papel{background:var(--papel);color:var(--tinta);color-scheme:light}
+.papel button{background:#f3ebd5;border-color:#8a744a}
+.papel .prim{background:var(--sangre);color:#fff6df}
+nav{display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #6b5a35}
+nav a{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--claro2);text-decoration:none;font-size:15px;line-height:1.1;border-top:3px solid transparent}
+nav a.on{color:#fff6df;border-color:var(--oro)}
+input,textarea,select{width:100%;min-height:46px;padding:8px 11px;border:1px solid #6b5a35;border-radius:8px;background:#121a17}
+.papel :is(input,textarea,select){background:#f7f0dd;border-color:#a08a5c}
+textarea{resize:none;field-sizing:content;line-height:1.35}
+label{display:block;margin:0 0 12px;color:var(--claro2);font-size:17px} .papel label{color:var(--suave)}
+label>:is(input,textarea,select){margin-top:3px;font-size:19px;color:var(--claro)} .papel label>:is(input,textarea,select){color:var(--tinta)}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.suave{color:var(--claro2);font-size:17px} .papel .suave{color:var(--suave)}
+/* inicio */
+.camp{display:block;margin:0 0 12px;padding:14px 18px;color:var(--tinta);text-decoration:none;background:linear-gradient(var(--papel),var(--papel2));border:1px solid #000;box-shadow:inset 0 0 0 5px var(--papel2),inset 0 0 0 6px #8a744a}
+.camp h2{font-size:1.65rem;color:var(--sangre)} .camp span{color:var(--suave);font-size:17px}
+.pie{margin-top:26px} .pie button{flex:1 1 150px}
+/* notas */
+.notas{list-style:none;margin:0 0 20px;padding:0}
+.notas li{display:flex;align-items:flex-start;border-bottom:1px solid var(--raya)}
+.notas .txt{flex:1;padding:10px 4px 9px 0;overflow-wrap:anywhere;text-align:left;border:0;border-radius:0;background:none;min-height:46px;line-height:1.3}
+.notas .tach .txt{text-decoration:line-through;text-decoration-color:var(--sangre);text-decoration-thickness:2px;color:#6f6046}
+.notas .ico{border:0;background:none;color:var(--suave)}
+main h3{font-size:1.4rem;color:#f3e8cb;margin:0 0 4px} .papel h3{color:var(--sangre)}
+details>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;list-style:none} details>summary h3::after{content:" ▸";font:18px Crimson} details[open]>summary h3::after{content:" ▾"}
+.edita{flex:1;padding:8px 0}
+.comp{background:var(--panel);border-top:1px solid #6b5a35;padding:8px 12px 10px}
+.comp textarea{max-height:32vh;font-size:20px;overflow-y:auto}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;margin:0 -12px;padding-inline:12px} .chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:3px 13px;border-radius:20px;font-size:17px}
+.para{display:flex;margin:0 0 8px;border:1px solid #6b5a35;border-radius:9px;overflow:hidden}
+.para button{flex:1;border:0;border-radius:0;background:none;min-height:42px;padding:2px 8px;font-size:17px;line-height:1.1;color:var(--claro2)} .para .on{background:var(--claro);color:var(--tinta)}
+.escribe{display:flex;gap:8px;align-items:flex-end}
+.mic{width:54px;height:54px;border-radius:50%} .mic.on{background:var(--sangre);border-color:#fff6df;animation:late 1.2s infinite} @keyframes late{50%{box-shadow:0 0 0 8px #7a1f1866}}
+/* escenarios */
+.esc{list-style:none;margin:0;padding:0}
+.esc li{display:flex;align-items:center;border-bottom:1px solid var(--raya)}
+.esc a{flex:1;display:block;padding:11px 8px;color:inherit;text-decoration:none;line-height:1.2} .esc small{display:block;font-size:16px;color:var(--suave)}
+.esc .int a{font-style:italic} .esc .hecho a>b{font-weight:400} .esc b{font-weight:700} .esc .int b{font-weight:400}
+.esc .ahora{background:#f7f0dd;margin:0 -16px;padding:0 16px;box-shadow:inset 5px 0 var(--sangre)}
+.marca{width:30px;min-height:30px;height:30px;padding:0;border:2px solid #6d5432!important;border-radius:4px;background:none!important;color:var(--sangre);font-weight:700;line-height:1;position:relative;flex:none} .marca::after{content:"";position:absolute;inset:-9px}
+.simbolo{width:34px;height:34px;object-fit:contain;flex:none;margin-left:8px}
+/* investigadores y bolsa */
+.inv{margin:0 0 18px;padding:14px;background:#f3ebd5;border:1px solid #8a744a}
+.inv.fuera{background:#dccfa8}
+.pasos{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--raya)}
+.paso{display:flex;align-items:center;gap:4px} .paso b{min-width:2.1em;text-align:center;font-size:1.35rem;font-variant-numeric:lining-nums tabular-nums} .paso button{width:48px;padding:0;font-size:1.4rem;line-height:1}
+.bolsa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.ficha{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:1px solid #8a744a;background:#f3ebd5}
+.ficha.cero{opacity:.62} .disco{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2b2620;color:#f3e8cb;font:700 23px/1 Crimson;font-variant-numeric:lining-nums} .disco i{font:normal 28px/1 Simbolos}
+/* aviso */
+#aviso{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;padding:8px 14px;background:#f3e8cb;color:var(--tinta);border-radius:9px;box-shadow:0 6px 24px #000a;z-index:9} #aviso[hidden]{display:none} #aviso button{background:none;border:0;color:var(--sangre);font-weight:700;padding:0 6px}
+dialog{width:min(94vw,560px);max-height:92vh;padding:18px;border:1px solid var(--oro);border-radius:12px;background:var(--panel);color:var(--claro)} dialog::backdrop{background:#000a} dialog h2{font-size:1.7rem;margin-bottom:12px} dialog .fila{margin-top:8px} dialog .fila button{flex:1 1 auto}
+.lista button{display:block;width:100%;margin:0 0 8px;text-align:left}
+#hoja{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{
+@page{size:A4;margin:0}
+html,body{height:auto;background:#fff;color:var(--tinta);color-scheme:light}
+#app,#aviso,dialog{display:none!important}
+#hoja{display:block;font-size:11.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#hoja .marco{position:fixed;inset:0;height:297mm;background:#f3ebd5} #hoja.blanco .marco{background:#fff}
+#hoja .marco::before{content:"";position:absolute;inset:6mm;border:1.2mm double #6d5432}
+#hoja>table{position:relative;width:210mm;border-collapse:collapse} #hoja>table>:is(thead,tfoot) td{height:13mm;padding:0} #hoja>table>tbody>tr>td{padding:0 14mm}
+#hoja h1{font-size:25pt;color:var(--sangre);text-align:center;margin:0 0 1mm} #hoja .sub{text-align:center;margin:0 0 4mm}
+#hoja h2{font-size:16pt;color:var(--sangre);margin:5mm 0 1.5mm;break-after:avoid}
+#hoja .invs{width:100%;border-collapse:collapse;table-layout:fixed;break-inside:avoid;margin-bottom:3mm} #hoja .invs td{border:.3mm solid #6d5432;padding:1mm 2mm;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;height:9mm} #hoja .invs .alto td{height:19mm} #hoja .invs small{display:block;font-size:8pt;color:var(--suave)}
+#hoja .dos{columns:2;column-gap:8mm;column-rule:.2mm solid #a08a5c}
+#hoja .l{border-bottom:.2mm solid #bfae84;padding:1mm 0 .6mm;min-height:6.6mm;break-inside:avoid;overflow-wrap:anywhere} #hoja .l.t{text-decoration:line-through} #hoja .l small{display:block;font-size:9.5pt;color:var(--suave)}
+#hoja.blanco .nc{break-before:column;margin-top:0}
+#hoja .c{display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #6d5432;margin-right:2mm;font:700 9pt/3mm Crimson;text-align:center;vertical-align:.2mm}
+#hoja h3{font-size:12.5pt;margin:3mm 0 .5mm;color:var(--tinta);break-after:avoid}
+#hoja .fichas{display:flex;flex-wrap:wrap;gap:2mm 5mm;break-inside:avoid} #hoja .fichas i{font:normal 15pt/1 Simbolos}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="aviso" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="hoja"></div>
+<script src="campanas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
