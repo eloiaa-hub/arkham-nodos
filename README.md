@@ -50,7 +50,7 @@ El programa se abre en el navegador (mejor Chrome o Edge) y solo funciona en tu 
 | `iniciar.py`, `exportar_cmyk.py`, `ventana.py` | Servidor local, exportación en CMYK y ventana propia |
 | `web/` | Lo que lee la página web: los marcos en WEBP y `recursos.json`. Lo hace `python herramientas/web.py`; repítelo si cambias `piezas/`, `fuentes/` o las plantillas |
 | `leer.html`, `leer-sw.js` | El lector para el móvil: abre el archivo de un escenario y enseña sus cartas y su guía, también sin conexión |
-| `registro/` | El registro de campaña para el móvil: escenarios, investigadores, bolsa del caos y notas dictadas, con hoja A4. Es una página aparte, se instala y funciona sin conexión |
+| `registro/` | Lleva al registro de campaña para el móvil, que está ahora en [su propio repositorio](https://github.com/eloiaa-hub/registro-arkham). Aquí quedan su icono, que usa la portada, y la página que redirige |
 | `index.html` | La portada de la página web |
 | `que-es.html` | Cómo funciona, con capturas. Las imágenes (`ayuda/`) las hace `python herramientas/capturas.py` |
 | `primera-carta.html` | Tu primera carta en 5 pasos, con capturas. Las hace `python herramientas/primera_carta.py`, que sigue esos mismos pasos |

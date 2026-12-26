@@ -1,16 +1,12 @@
-// El registro funciona sin conexión: se guarda entero al abrirlo la primera vez. Con conexión se pide siempre la versión nueva (4 segundos de espera como mucho).
-const CAJA = 'arkham-registro', TODO = ['./', 'app.js', 'campanas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', '../fuentes/Teutonic.ttf', '../fuentes/CrimsonPro-Regular.ttf', '../fuentes/CrimsonPro-Italic.ttf', '../fuentes/CrimsonPro-Bold.ttf', '../fuentes/SimbolosArkham.ttf',
-  ...'mas1 0 menos1 menos2 menos3 menos4 menos5 menos6 menos7 menos8 craneo sectario tablilla primigenio fallo arcano bendicion maldicion escarcha sangre'.split(' ').map(n => `fichas/${n}.webp`)];
+// El registro está ahora en su propio repositorio. Esto solo borra lo que guardaba la versión de aquí y deja la página que lleva a la nueva, también sin conexión.
+const CAJA = 'arkham-registro', TODO = ['./', 'icono-192.png'], AQUI = new URL('./', self.location).href;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CAJA).then(c => c.addAll(TODO.map(u => new Request(u, { cache: 'reload' }))))); });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const c = await caches.open(CAJA), quedan = TODO.map(u => new URL(u, AQUI).href), fuentes = new URL('../fuentes/', AQUI).href;
+  for (const r of await c.keys()) if ((r.url.startsWith(AQUI) || r.url.startsWith(fuentes)) && !quedan.includes(r.url)) await c.delete(r);
+  await self.clients.claim();
+})()));
 self.addEventListener('fetch', e => {
-  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin) return;
-  const clave = u.origin + u.pathname.replace(/index\.html$/, '');
-  e.respondWith((async () => {
-    const c = await caches.open(CAJA), guardado = await c.match(clave);
-    const red = fetch(r).then(async x => { if (x.ok && x.status === 200) await c.put(clave, x.clone()); return x; }); e.waitUntil(red.catch(() => {}));
-    if (!guardado) return red;
-    if (/\.(ttf|png|webp)$/.test(clave)) return guardado;
-    return Promise.race([red.then(x => x.ok ? x : guardado), new Promise(ok => setTimeout(ok, 4000, guardado))]).catch(() => guardado);
-  })());
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(AQUI)) return;
+  e.respondWith(fetch(e.request).catch(async () => await (await caches.open(CAJA)).match(u.origin + u.pathname.replace(/index\.html$/, '')) || Response.error()));
 });
