@@ -66,6 +66,8 @@ details>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;l
 .para button{flex:1;border:0;border-radius:0;background:none;min-height:42px;padding:2px 8px;font-size:17px;line-height:1.1;color:var(--claro2)} .para .on{background:var(--claro);color:var(--tinta)}
 .escribe{display:flex;gap:8px;align-items:flex-end}
 .mic{width:54px;height:54px;border-radius:50%} .mic.on{background:var(--sangre);border-color:#fff6df;animation:late 1.2s infinite} @keyframes late{50%{box-shadow:0 0 0 8px #7a1f1866}}
+.mic.no{position:relative;color:var(--claro2)} .mic.no::after{content:"";position:absolute;width:34px;height:3px;background:#e0a090;transform:rotate(-45deg);border-radius:2px}
+dialog ol{margin:0 0 12px;padding-left:1.3em} dialog li{margin:5px 0}
 /* escenarios */
 .esc{list-style:none;margin:0;padding:0}
 .esc li{display:flex;align-items:center;border-bottom:1px solid var(--raya)}
