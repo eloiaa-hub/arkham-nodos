@@ -6215,6 +6215,7 @@ function boardAdd(kind) {
 }
 // Cinta de componentes (debajo de las pestañas): lo que se puede añadir en la pestaña actual
 const COMP_ICO = { portada: '▣', carta_historia: '✎', completa: '▦', referencia: '☰', plan: '⧗', acto: '➤', lugar: '⌂', traicion: '✠', enemigo: '⚔', enemigo_unico: '★', debilidad: '✖', personaje: '☺', apoyo: '⚒', apoyo_historia: '☻', evento: '✦', habilidad: '◆', debilidad_apoyo: '✖', debilidad_evento: '✖', debilidad_habilidad: '✖', debilidad_enemigo: '✖', especial: '❖', especiales: '❖', apoyos: '⚒', investigadores: '☺', coleccion: '◈', historia: '⇶', lugares: '⌘', traiciones: '✠', enemigos: '⚔', otros: '✖' };
+const EN_OTRAS = ['carta_historia', 'completa', 'portada']; // v0.95 · sus botones ya los pone otrasBtns() (con «especial»): sin esto salían dos veces en las colecciones
 function renderCinta() {
   const box = $('#comps'); if (!box) return;
   const comp = (k, extra = '') => `<button class="comp" data-comp="${k}" style="--c:${KINDS[k].color}" title="${esc(KINDS[k].hint)}"><span class="ico">${COMP_ICO[k] || '●'}</span>${KINDS[k].label}${extra}</button>`;
@@ -6235,10 +6236,10 @@ function renderCinta() {
     html = referencias().length ? '' : comp('referencia');
     pista = '+ Añadir: nodos · doble clic: abrir su pestaña · ▶: ver cartas';
   } else {
-    html = TAB === 'investigador' ? invClaseBtns('comp') : TAB === 'apoyos' ? apoyosBtns() : TAB === 'otros' ? DEB_OPC.map(([k, lbl, txt], i) => `<button class="comp" data-debi="${i}" style="--c:${KINDS.otros.color}" title="${esc(txt)}"><span class="ico">${i === 2 ? '★' : '✖'}</span>${esc(lbl)}</button>`).join('') : TAB === 'otras' ? otrasBtns() : BOARD_KINDS[TAB].map(k => k === 'apoyo_historia' ? apoyosBtns() : k === 'especial' ? otrasBtns() : comp(k)).join('');
+    html = TAB === 'investigador' ? invClaseBtns('comp') : TAB === 'apoyos' ? apoyosBtns() : TAB === 'otros' ? DEB_OPC.map(([k, lbl, txt], i) => `<button class="comp" data-debi="${i}" style="--c:${KINDS.otros.color}" title="${esc(txt)}"><span class="ico">${i === 2 ? '★' : '✖'}</span>${esc(lbl)}</button>`).join('') : TAB === 'otras' ? otrasBtns() : BOARD_KINDS[TAB].filter(k => !EN_OTRAS.includes(k)).map(k => k === 'apoyo_historia' ? apoyosBtns() : k === 'especial' ? otrasBtns() : comp(k)).join('');
     pista = TAB === 'apoyos' ? 'Apoyos Historia: personajes y objetos que se encuentran durante la historia. El tipo de reverso se elige en el panel de la carta' : TAB === 'otras' ? 'Cartas especiales: el anverso y el reverso se eligen en cada carta' : TAB === 'col' ? 'Cartas de la colección, de cualquier tipo' : TAB === 'mapa' ? 'Añade lugares, defínelos a la derecha y conéctalos con el «+»' : GALERIA[TAB] ? 'Todas las cartas de este grupo, de cualquier colección' : 'Añade Planes y Actos y encadénalos con el «+»';
   }
-  box.innerHTML = html + `<span class="pistaCinta">${pista}</span>`; box.classList.toggle('solo', !html);
+  box.innerHTML = html + `<span class="pistaCinta">${pista}</span>`; box.classList.toggle('solo', !html); box.classList.toggle('filas', MODE !== 'layout' && TAB === 'col');
 }
 function bindCinta() {
   $('#comps').onclick = e => {
